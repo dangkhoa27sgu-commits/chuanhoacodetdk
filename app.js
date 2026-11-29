@@ -538,9 +538,25 @@
 			const lo = dsK.slice(s0, s0 + LO);
 			try { dem += await vaMotLo(ls, lo); } catch (e) { if (!dem && s0 === 0) throw e; }
 		}
-		if (dem) { let code = ls.join("\n"); if (coBo("lintLatex")) code = bo().lintLatex(code).tex; ta.value = code; kqTex.code = code; capNhatLint(); }
+		// khối Gemini trả về GIỮ NGUYÊN (không chạy linter tự sửa — tránh chèn $ cắt ngang \textbf/\immini); chỉ báo cảnh báo ngoặc { } và $
+		if (dem) { const code = ls.join("\n"); ta.value = code; kqTex.code = code; capNhatLint(); }
 		return dem;
 	}
+	// chỉ đo, không sửa: trả về chuỗi cảnh báo nếu { } hoặc $ lệch
+	function canhBaoCanBang(tex) {
+		let d = 0, am = false, dola = 0;
+		for (const l of String(tex).split("\n")) {
+			for (let i = 0; i < l.length; i++) {
+				const c = l[i];
+				if (c === "\\") { i++; continue; }
+				if (c === "%") break;
+				if (c === "{") d++; else if (c === "}") { d--; if (d < 0) am = true; } else if (c === "$") { if (l[i + 1] === "$") { i++; continue; } dola ^= 1; }
+			}
+		}
+		const kq = []; if (d !== 0 || am) kq.push("ngoặc { } lệch"); if (dola) kq.push("số $ lẻ");
+		return kq.join(", ");
+	}
+	const canhBaoVa = [];
 	async function vaMotLo(ls, dsK) {
 		const yc = "Bạn sửa lỗi biên dịch pdflatex cho các câu LaTeX dùng gói ex_test (\\begin{ex}…\\end{ex}, \\choice, \\choiceTF, \\loigiai, \\immini, \\heva…). CHỈ sửa lỗi cú pháp được nêu, GIỮ NGUYÊN nội dung toán, chữ và cấu trúc ex_test; không thêm gói mới, không đổi đáp án. Trả về JSON dạng [{\"id\":0,\"tex\":\"...\"}], mỗi tex là TOÀN BỘ câu đã sửa, bắt đầu bằng \\begin{ex} và kết thúc bằng \\end{ex}.\n\n" +
 			dsK.map((k, i) => "### id " + i + "\nLỗi pdflatex: " + k.loi.join("; ") + "\n```latex\n" + ls.slice(k.a, k.b + 1).join("\n") + "\n```").join("\n\n");
@@ -549,6 +565,7 @@
 		for (let i = dsK.length - 1; i >= 0; i--) {
 			const m = (Array.isArray(kqAI) ? kqAI : []).find(x => +x.id === i), t = m && typeof m.tex === "string" ? m.tex.trim() : "";
 			if (!/^\\begin\{ex\}/.test(t) || !/\\end\{ex\}$/.test(t)) continue;
+			const cb = canhBaoCanBang(t); if (cb) canhBaoVa.push("câu " + (i + 1) + " Gemini trả về: " + cb);
 			ls.splice(dsK[i].a, dsK[i].b - dsK[i].a + 1, ...t.split("\n")); dem++;
 		}
 		return dem;
@@ -560,13 +577,16 @@
 			tt.textContent = vong ? "Biên dịch lại sau lần vá " + vong + "…" : "Kiểm chứng pdflatex…"; tt.className = "cdTrangThai";
 			kq = await bienDichMot();
 			if (kq.soLoi === 0 && kq.pdf) { if (vong) ghiChu = "đã tự vá " + vong + " vòng"; break; }
+			console.info("[kiemChung] soLoi=" + kq.soLoi + ", vong=" + vong + ", nguon=" + AI.nguon + ", coKhoaGemini=" + dsKhoaGemini().length);
 			if (vong >= 3) { ghiChu = "đã thử tự vá 3 vòng"; break; }
-			if (AI.nguon !== "gemini" || !dsKhoaGemini().length) { ghiChu = "chưa có khoá Gemini nên không tự vá"; break; }
+			if (AI.nguon !== "gemini") { ghiChu = "nguồn AI hiện là “" + AI.nguon + "”, không phải Gemini nên không tự vá"; break; }
+			if (!dsKhoaGemini().length) { ghiChu = "chưa có khoá Gemini nên không tự vá"; break; }
 			tt.textContent = "Còn " + kq.soLoi + " lỗi — Gemini đang vá các câu lỗi (vòng " + (vong + 1) + "/3)…";
 			let n = 0; try { n = await vaCauLoi(kq); } catch (e) { ghiChu = "tự vá dừng: " + e.message; break; }
 			if (!n) { ghiChu = "Gemini không vá được"; break; }
 			vong++;
 		}
+		if (canhBaoVa.length) { ghiChu += (ghiChu ? " · " : "") + "⚠ " + canhBaoVa.join("; "); canhBaoVa.length = 0; }
 		hienKetQua(kq, ghiChu);
 		const d = kq.dsMa.find(l => l.dongMa); if (d && kq.soLoi) nhayDong(d.dongMa);
 		return kq;
