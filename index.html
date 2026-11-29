@@ -298,6 +298,8 @@
 					<button class="nut chinh" id="ptBienDich" type="button">Biên dịch thử PDF</button>
 					<button class="nut" id="ptNapMain" type="button">Dùng main.tex mẫu khác…</button>
 					<input type="file" id="ptMainFile" accept=".tex,text/x-tex,text/plain" hidden>
+					<button class="nut" id="ptNapSty" type="button" title="Mặc định dùng mau/ex_test.sty">Dùng ex_test.sty khác…</button>
+					<input type="file" id="ptStyFile" accept=".sty,text/plain" hidden>
 					<span class="ptMauTen" id="ptMauTen">main.tex: mẫu có sẵn</span>
 				</div>
 				<div class="cdHang ptCauNoi"><span class="ptDen" id="ptDen" data-tt="tat" title="Trạng thái cầu nối TeX Live"></span><label for="ptUrlCau">Cầu nối biên dịch:</label><input type="text" id="ptUrlCau" class="ptUrlCau" value="http://127.0.0.1:8765" spellcheck="false" autocomplete="off"><button class="nut" id="ptKiemCau" type="button">Kiểm tra</button><label class="ptKiemChung"><input type="checkbox" id="ptKiemChung" checked> Kiểm chứng pdflatex — 0 lỗi mới trả sản phẩm</label></div>
@@ -2000,7 +2002,7 @@ Lớp: ...</textarea></div>
 <script src="tronde.js?v=20261124u"></script>
 <script src="tronde-mau.js?v=20261124u"></script>
 <script src="tronde-goi.js?v=20261124u"></script>
-<script src="app.js?v=20261129b"></script>
+<script src="app.js?v=20261129c"></script>
 
 </body>
 </html>
