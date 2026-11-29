@@ -300,7 +300,10 @@
 					<input type="file" id="ptMainFile" accept=".tex,text/x-tex,text/plain" hidden>
 					<span class="ptMauTen" id="ptMauTen">main.tex: mẫu có sẵn</span>
 				</div>
-				<div class="cdTrangThai" id="ptTrangThaiPdf" role="status">Chờ nối cầu nối pdflatex (sẽ hoạt động ở Đợt B). Hiện có thể tải gói .zip chuẩn rồi biên dịch trên máy.</div>
+				<div class="cdHang ptCauNoi"><span class="ptDen" id="ptDen" data-tt="tat" title="Trạng thái cầu nối TeX Live"></span><label for="ptUrlCau">Cầu nối biên dịch:</label><input type="text" id="ptUrlCau" class="ptUrlCau" value="http://127.0.0.1:8765" spellcheck="false" autocomplete="off"><button class="nut" id="ptKiemCau" type="button">Kiểm tra</button><label class="ptKiemChung"><input type="checkbox" id="ptKiemChung" checked> Kiểm chứng pdflatex — 0 lỗi mới trả sản phẩm</label></div>
+					<div class="cdTrangThai" id="ptTrangThaiPdf" role="status">Chưa bật cầu nối: nhấp đúp <b>cau-noi-tex/chay-cau-noi.bat</b> rồi bấm Kiểm tra. Hiện vẫn có thể tải gói .zip chuẩn.</div>
+					<div class="ptNhanSach" id="ptNhanSach" hidden>✔ Biên dịch sạch 0 lỗi</div>
+					<div class="cdKetQua ptDsLoi" id="ptDsLoi" hidden></div>
 				<iframe class="ptKhungPdf" id="ptKhungPdf" title="Xem trước PDF" hidden></iframe>
 				<pre class="ptLog" id="ptLog" hidden></pre>
 			</div>

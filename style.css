@@ -2727,3 +2727,16 @@ select option,select optgroup{background:#0F172A!important;color:#E2E8F0!importa
 #tabTronDe #trdTexHop { display: grid; gap: 8px; } #tabTronDe #trdTexHop[hidden] { display: none; }
 #tabTronDe .trdGiay { max-height: 70vh; overflow: auto; }
 
+
+/* Đợt B: cầu nối pdflatex */
+.ptCauNoi { align-items: center; gap: 6px; flex-wrap: wrap; }
+.ptUrlCau { flex: 1 1 180px; min-width: 140px; font-family: var(--f-code); font-size: 12px; padding: 4px 6px; }
+.ptDen { width: 12px; height: 12px; border-radius: 50%; background: #9aa0a6; display: inline-block; flex: none; }
+.ptDen[data-tt="ok"] { background: #1fa34a; box-shadow: 0 0 6px #1fa34a; }
+.ptKiemChung { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.ptNhanSach { background: #e6f6ec; color: #11692f; border: 1px solid #1fa34a; border-radius: 6px; padding: 6px 10px; font-weight: 600; }
+.ptNhanSach[hidden], .ptDsLoi[hidden] { display: none; }
+.ptNhanSach.loi { background: #fdecea; color: #a12622; border-color: #d9534f; }
+.ptDsLoi { max-height: 160px; overflow: auto; border-left-color: #d9534f; }
+.ptDsLoi li { cursor: pointer; }
+#ptTaiZip.sang { box-shadow: 0 0 0 3px rgba(31,163,74,.45); }

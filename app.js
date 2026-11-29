@@ -424,23 +424,140 @@
 			if (r.thieuSty) toast("Gói chưa có ex_test.sty (không tìm thấy bản mẫu) — hãy chép thêm cạnh main.tex");
 		} catch (er) { bao("ttPdfTex", "Không tạo được gói .zip: " + er.message, "loi"); }
 	});
-	// Biên dịch thử PDF: Đợt A chỉ có chỗ nối. Đợt B gán window.KM_PDFLATEX({ "main.tex": "...", ... }) → { pdf: Blob|ArrayBuffer, log: "..." }
-	let urlPdf = "";
-	$("ptBienDich").addEventListener("click", async function () {
-		const tt = $("ptTrangThaiPdf"), lg = $("ptLog");
-		if (!kqTex) return;
-		if (typeof window.KM_PDFLATEX !== "function") { tt.textContent = "Chưa nối cầu nối pdflatex — sẽ hoạt động ở Đợt B. Tạm thời hãy tải gói .zip chuẩn và biên dịch 2 lần trên máy."; tt.className = "cdTrangThai"; return; }
-		this.disabled = true; tt.textContent = "Đang biên dịch…"; tt.className = "cdTrangThai"; lg.hidden = true;
+	/* ===== Đợt B: cầu nối pdflatex (TeX Live trên máy) + vòng lặp "0 lỗi mới trả sản phẩm" ===== */
+	let urlPdf = "", cauSan = false, khoaXoay = 0;
+	const KHOA_URL_CAU = "km_urlCauNoi";
+	const urlCau = () => ($("ptUrlCau").value.trim() || "http://127.0.0.1:8765").replace(/\/+$/, "");
+	try { const u = localStorage.getItem(KHOA_URL_CAU); if (u) $("ptUrlCau").value = u; } catch (e) { }
+	function mangSangB64(u8) { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+	async function baiSangB64(x) {
+		if (x == null) return "";
+		if (typeof x === "string") return x.replace(/^data:[^,]*,/, "");
+		if (x instanceof Blob) x = await x.arrayBuffer();
+		return mangSangB64(x instanceof ArrayBuffer ? new Uint8Array(x) : new Uint8Array(x.buffer, x.byteOffset, x.byteLength));
+	}
+	function b64SangBlob(b64) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: "application/pdf" }); }
+	async function kiemCau(im) {
+		const den = $("ptDen"), tt = $("ptTrangThaiPdf");
+		try { localStorage.setItem(KHOA_URL_CAU, urlCau()); } catch (e) { }
 		try {
-			kqTex.code = $("raPdfTex").value;
-			const r = await taoGoiZip(kqTex.code), tep = {};
-			for (const k of Object.keys(r.z.files)) if (!r.z.files[k].dir) tep[k] = await r.z.files[k].async("uint8array");
-			const kq = await window.KM_PDFLATEX(tep), log = String(kq && kq.log || "");
-			const loi = log.split("\n").filter(l => /^!|Runaway|Emergency stop|Fatal error/.test(l)).slice(0, 12);
-			lg.textContent = loi.length ? loi.join("\n") : "(không có lỗi nghiêm trọng)"; lg.hidden = false;
-			if (kq && kq.pdf) { if (urlPdf) URL.revokeObjectURL(urlPdf); urlPdf = URL.createObjectURL(kq.pdf instanceof Blob ? kq.pdf : new Blob([kq.pdf], { type: "application/pdf" })); $("ptKhungPdf").src = urlPdf; $("ptKhungPdf").hidden = false; }
-			tt.textContent = loi.length ? "Biên dịch có " + loi.length + " lỗi — xem log bên dưới." : "Biên dịch xong."; tt.className = "cdTrangThai " + (loi.length ? "loi" : "ok");
-		} catch (er) { tt.textContent = "Không biên dịch được: " + er.message; tt.className = "cdTrangThai loi"; }
+			const r = await fetch(urlCau() + "/ping", { signal: AbortSignal.timeout(4000) }), j = await r.json();
+			cauSan = !!j.ok; den.dataset.tt = cauSan ? "ok" : "tat";
+			den.title = cauSan ? "TeX Live sẵn sàng: " + j.pdflatex : "Cầu nối chạy nhưng không thấy pdflatex";
+			if (!im) { tt.textContent = cauSan ? "TeX Live sẵn sàng (" + j.pdflatex + ")." : "Cầu nối chạy nhưng máy chưa có pdflatex trong PATH."; tt.className = "cdTrangThai " + (cauSan ? "ok" : "loi"); }
+		} catch (e) {
+			cauSan = false; den.dataset.tt = "tat"; den.title = "Chưa bật chay-cau-noi.bat";
+			if (!im) { tt.textContent = "Không nối được " + urlCau() + " — hãy nhấp đúp cau-noi-tex/chay-cau-noi.bat rồi bấm Kiểm tra."; tt.className = "cdTrangThai"; }
+		}
+		return cauSan;
+	}
+	$("ptKiemCau").addEventListener("click", () => kiemCau(false));
+	$("ptUrlCau").addEventListener("change", () => kiemCau(false));
+	kiemCau(true);
+	// gọi /compile; goi = { mainTex, deBaiTex, exTestSty?(b64), hinh:[{ten,base64}] }
+	window.KM_PDFLATEX = async function (goi) {
+		const r = await fetch(urlCau() + "/compile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(goi), signal: AbortSignal.timeout(300000) });
+		const kq = await r.json();
+		kq.pdf = kq.pdfBase64 ? b64SangBlob(kq.pdfBase64) : null;
+		return kq;
+	};
+	// dòng của noidung/de_bai.tex → dòng trong ô mã bên trái (khớp theo nội dung + thứ tự xuất hiện)
+	function dongTrongMa(deTex, dong, code) {
+		const de = deTex.split("\n"), ma = code.split("\n"), L = (de[dong - 1] || "").trim();
+		if (!L) return 0;
+		let nth = 0; for (let i = 0; i < dong - 1; i++) if (de[i].trim() === L) nth++;
+		for (let i = 0; i < ma.length; i++) if (ma[i].trim() === L && nth-- === 0) return i + 1;
+		return 0;
+	}
+	function nhayDong(n) {
+		const ta = $("raPdfTex"), ls = ta.value.split("\n"); n = Math.min(Math.max(1, n), ls.length);
+		let pos = 0; for (let i = 0; i < n - 1; i++) pos += ls[i].length + 1;
+		chonKhungHai("ma"); ta.focus(); ta.setSelectionRange(pos, pos + (ls[n - 1] || "").length); ta.scrollTop = Math.max(0, (n - 4) * 20);
+	}
+	$("ptDsLoi").addEventListener("click", e => { const li = e.target.closest("li"); if (li && +li.dataset.d) nhayDong(+li.dataset.d); });
+	async function bienDichMot() {
+		kqTex.code = $("raPdfTex").value;
+		const r = await taoGoiZip(kqTex.code), m = await layMau(), hinh = [];
+		for (const k of Object.keys(kqTex.anh || {})) hinh.push({ ten: k.replace(/^.*[\\/]/, ""), base64: await baiSangB64(kqTex.anh[k].png) });
+		const kq = await window.KM_PDFLATEX({ mainTex: r.mainTex, deBaiTex: r.deTex, exTestSty: m.sty ? await baiSangB64(m.sty) : "", hinh });
+		kq.deTex = r.deTex; kq.dsMa = (kq.danhSachLoi || []).map(l => Object.assign({}, l, { dongMa: l.dong ? dongTrongMa(r.deTex, l.dong, kqTex.code) : 0 }));
+		return kq;
+	}
+	function hienKetQua(kq, ghiChu) {
+		const tt = $("ptTrangThaiPdf"), lg = $("ptLog"), nhan = $("ptNhanSach"), ds = $("ptDsLoi");
+		if (kq.pdf) { if (urlPdf) URL.revokeObjectURL(urlPdf); urlPdf = URL.createObjectURL(kq.pdf); $("ptKhungPdf").src = urlPdf; $("ptKhungPdf").hidden = false; }
+		lg.textContent = kq.logRutGon || "(không có lỗi nghiêm trọng)"; lg.hidden = !kq.logRutGon;
+		const sach = kq.soLoi === 0 && !!kq.pdf;
+		nhan.hidden = false; nhan.className = "ptNhanSach" + (sach ? "" : " loi");
+		nhan.textContent = sach ? "✔ Biên dịch sạch 0 lỗi" + (ghiChu ? " — " + ghiChu : "") : "✖ Còn " + kq.soLoi + " lỗi cứng" + (ghiChu ? " — " + ghiChu : "") + ". Bấm từng dòng lỗi để nhảy tới mã, sửa tay rồi bấm “Biên dịch thử PDF”.";
+		$("ptTaiZip").classList.toggle("sang", sach);
+		ds.innerHTML = sach ? "" : "<b>pdflatex báo " + kq.soLoi + " lỗi</b><ul>" + kq.dsMa.map(l => '<li data-d="' + l.dongMa + '">' + (l.dongMa ? "dòng " + l.dongMa + ": " : "(ngoài đề) ") + esc(l.thongBao) + (l.nguCanh ? " — <code>" + esc(l.nguCanh) + "</code>" : "") + "</li>").join("") + "</ul>";
+		ds.hidden = sach;
+		tt.textContent = sach ? "Biên dịch xong, không lỗi." : "Biên dịch có " + kq.soLoi + " lỗi cứng."; tt.className = "cdTrangThai " + (sach ? "ok" : "loi");
+	}
+	// gọi Gemini (xoay vòng nhiều khoá) trả về text
+	async function geminiVan(prompt) {
+		const ds = dsKhoaGemini(); let loi = new Error("Chưa có khoá Gemini");
+		for (let i = 0; i < ds.length; i++) {
+			const idx = (khoaXoay + i) % ds.length;
+			try {
+				const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + AI.mhGemini + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": ds[idx] }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, responseMimeType: "application/json" } }) });
+				if (!r.ok) { loi = new Error("Gemini báo " + r.status); continue; }
+				const j = await r.json(); khoaXoay = (idx + 1) % ds.length;
+				return ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || "").join("");
+			} catch (e) { loi = e; }
+		}
+		throw loi;
+	}
+	// sửa CHỈ các khối \begin{ex}…\end{ex} có lỗi; trả về số khối đã thay
+	async function vaCauLoi(kq) {
+		const ta = $("raPdfTex"), ls = ta.value.split("\n"), khoi = new Map();
+		for (const l of kq.dsMa) {
+			if (!l.dongMa) continue;
+			let a = l.dongMa - 1, b = l.dongMa - 1;
+			while (a >= 0 && !/\\begin\{ex\}/.test(ls[a])) a--;
+			while (b < ls.length && !/\\end\{ex\}/.test(ls[b])) b++;
+			if (a < 0 || b >= ls.length) continue;
+			const o = khoi.get(a) || { a, b, loi: [] }; o.loi.push("dòng " + (l.dongMa - a) + " trong câu: " + l.thongBao + (l.nguCanh ? " (gần: " + l.nguCanh + ")" : "")); khoi.set(a, o);
+		}
+		const dsK = [...khoi.values()].sort((x, y) => x.a - y.a); if (!dsK.length) return 0;
+		const yc = "Bạn sửa lỗi biên dịch pdflatex cho các câu LaTeX dùng gói ex_test (\\begin{ex}…\\end{ex}, \\choice, \\choiceTF, \\loigiai, \\immini, \\heva…). CHỈ sửa lỗi cú pháp được nêu, GIỮ NGUYÊN nội dung toán, chữ và cấu trúc ex_test; không thêm gói mới, không đổi đáp án. Trả về JSON dạng [{\"id\":0,\"tex\":\"...\"}], mỗi tex là TOÀN BỘ câu đã sửa, bắt đầu bằng \\begin{ex} và kết thúc bằng \\end{ex}.\n\n" +
+			dsK.map((k, i) => "### id " + i + "\nLỗi pdflatex: " + k.loi.join("; ") + "\n```latex\n" + ls.slice(k.a, k.b + 1).join("\n") + "\n```").join("\n\n");
+		let kqAI; try { kqAI = JSON.parse(String(await geminiVan(yc)).replace(/^```json\s*|```\s*$/g, "").trim()); } catch (e) { throw new Error("Gemini không trả JSON hợp lệ"); }
+		let dem = 0;
+		for (let i = dsK.length - 1; i >= 0; i--) {
+			const m = (Array.isArray(kqAI) ? kqAI : []).find(x => +x.id === i), t = m && typeof m.tex === "string" ? m.tex.trim() : "";
+			if (!/^\\begin\{ex\}/.test(t) || !/\\end\{ex\}$/.test(t)) continue;
+			ls.splice(dsK[i].a, dsK[i].b - dsK[i].a + 1, ...t.split("\n")); dem++;
+		}
+		if (dem) { let code = ls.join("\n"); if (coBo("lintLatex")) code = bo().lintLatex(code).tex; ta.value = code; kqTex.code = code; capNhatLint(); }
+		return dem;
+	}
+	// vòng lặp: biên dịch → (lỗi) Gemini vá đúng câu lỗi → linter → biên dịch lại, tối đa 3 vòng
+	async function kiemChung(tt) {
+		let kq, vong = 0, ghiChu = "";
+		for (;;) {
+			tt.textContent = vong ? "Biên dịch lại sau lần vá " + vong + "…" : "Kiểm chứng pdflatex…"; tt.className = "cdTrangThai";
+			kq = await bienDichMot();
+			if (kq.soLoi === 0 && kq.pdf) { if (vong) ghiChu = "đã tự vá " + vong + " vòng"; break; }
+			if (vong >= 3) { ghiChu = "đã thử tự vá 3 vòng"; break; }
+			if (AI.nguon !== "gemini" || !dsKhoaGemini().length) { ghiChu = "chưa có khoá Gemini nên không tự vá"; break; }
+			tt.textContent = "Còn " + kq.soLoi + " lỗi — Gemini đang vá các câu lỗi (vòng " + (vong + 1) + "/3)…";
+			let n = 0; try { n = await vaCauLoi(kq); } catch (e) { ghiChu = "tự vá dừng: " + e.message; break; }
+			if (!n) { ghiChu = "Gemini không vá được"; break; }
+			vong++;
+		}
+		hienKetQua(kq, ghiChu);
+		const d = kq.dsMa.find(l => l.dongMa); if (d && kq.soLoi) nhayDong(d.dongMa);
+		return kq;
+	}
+	$("ptBienDich").addEventListener("click", async function () {
+		const tt = $("ptTrangThaiPdf");
+		if (!kqTex) return;
+		if (!(await kiemCau(true))) { kiemCau(false); return; }
+		this.disabled = true; tt.textContent = "Đang biên dịch…"; tt.className = "cdTrangThai";
+		try { hienKetQua(await bienDichMot()); }
+		catch (er) { tt.textContent = "Không biên dịch được: " + er.message; tt.className = "cdTrangThai loi"; }
 		finally { this.disabled = false; }
 	});
 	$("nutPdfTex").addEventListener("click", async function () {
@@ -463,7 +580,8 @@
 			const soAnh = Object.keys(r.anh).length;
 			$("ptTaiAnh").hidden = !soAnh;
 			bao("ttPdfTex", "Đã chuyển " + r.soTrang + " trang" + (soAnh ? ", " + soAnh + " hình" : "") + (soSua ? " — " + soSua + " chỗ ghi %! SỬA TAY trong code" : "") + ".", "ok");
-			dsCanhBao("kqPdfTex", r.canhBao.map(esc));
+			dsCanhBao("kqPdfTex", r.canhBao.map(esc)); $("ptTaiZip").classList.remove("sang"); $("ptNhanSach").hidden = true; $("ptDsLoi").hidden = true;
+				if ($("ptKiemChung").checked && await kiemCau(true)) { try { await kiemChung($("ptTrangThaiPdf")); } catch (e2) { $("ptTrangThaiPdf").textContent = "Kiểm chứng pdflatex dừng: " + e2.message; $("ptTrangThaiPdf").className = "cdTrangThai loi"; } }
 		} catch (er) { bao("ttPdfTex", "Không chuyển được: " + er.message, "loi"); }
 		finally { nut.disabled = false; }
 	});
