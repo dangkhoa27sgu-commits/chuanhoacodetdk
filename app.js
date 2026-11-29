@@ -463,7 +463,16 @@
 	};
 	// dòng của noidung/de_bai.tex → dòng trong ô mã bên trái (khớp theo nội dung + thứ tự xuất hiện)
 	function dongTrongMa(deTex, dong, code) {
-		const de = deTex.split("\n"), ma = code.split("\n"), L = (de[dong - 1] || "").trim();
+		const de = deTex.split("\n"), ma = code.split("\n");
+		// l.N do server báo là dòng thật của de_bai.tex → quy về khối \begin{ex} thứ n + độ lệch trong khối (không tìm mù theo chuỗi)
+		let a = Math.min(dong, de.length) - 1;
+		while (a >= 0 && !/^\s*\\begin\{ex\}/.test(de[a])) a--;
+		if (a >= 0) {
+			let nth0 = 0; for (let i = 0; i < a; i++) if (/^\s*\\begin\{ex\}/.test(de[i])) nth0++;
+			let c = 0;
+			for (let i = 0; i < ma.length; i++) if (/^\s*\\begin\{ex\}/.test(ma[i]) && c++ === nth0) return Math.min(i + 1 + (dong - 1 - a), ma.length);
+		}
+		const L = (de[dong - 1] || "").trim();
 		if (!L) return 0;
 		let nth = 0; for (let i = 0; i < dong - 1; i++) if (de[i].trim() === L) nth++;
 		for (let i = 0; i < ma.length; i++) if (ma[i].trim() === L && nth-- === 0) return i + 1;
@@ -514,13 +523,25 @@
 		const ta = $("raPdfTex"), ls = ta.value.split("\n"), khoi = new Map();
 		for (const l of kq.dsMa) {
 			if (!l.dongMa) continue;
-			let a = l.dongMa - 1, b = l.dongMa - 1;
+			let a = l.dongMa - 1, b;
 			while (a >= 0 && !/\\begin\{ex\}/.test(ls[a])) a--;
-			while (b < ls.length && !/\\end\{ex\}/.test(ls[b])) b++;
-			if (a < 0 || b >= ls.length) continue;
+			if (a < 0) continue;
+			b = a; while (b < ls.length && !/\\end\{ex\}/.test(ls[b])) b++;
+			if (b >= ls.length) b = ls.length - 1;
 			const o = khoi.get(a) || { a, b, loi: [] }; o.loi.push("dòng " + (l.dongMa - a) + " trong câu: " + l.thongBao + (l.nguCanh ? " (gần: " + l.nguCanh + ")" : "")); khoi.set(a, o);
 		}
 		const dsK = [...khoi.values()].sort((x, y) => x.a - y.a); if (!dsK.length) return 0;
+		const LO = 4; let dem = 0;
+		// gửi theo từng lô 3–5 câu lỗi để Gemini không bị cắt cụt đầu ra; lô nào hỏng thì bỏ qua, lô khác vẫn chạy
+		for (let s0 = dsK.length - (dsK.length % LO || LO) ; ; s0 -= LO) {
+			if (s0 < 0) break;
+			const lo = dsK.slice(s0, s0 + LO);
+			try { dem += await vaMotLo(ls, lo); } catch (e) { if (!dem && s0 === 0) throw e; }
+		}
+		if (dem) { let code = ls.join("\n"); if (coBo("lintLatex")) code = bo().lintLatex(code).tex; ta.value = code; kqTex.code = code; capNhatLint(); }
+		return dem;
+	}
+	async function vaMotLo(ls, dsK) {
 		const yc = "Bạn sửa lỗi biên dịch pdflatex cho các câu LaTeX dùng gói ex_test (\\begin{ex}…\\end{ex}, \\choice, \\choiceTF, \\loigiai, \\immini, \\heva…). CHỈ sửa lỗi cú pháp được nêu, GIỮ NGUYÊN nội dung toán, chữ và cấu trúc ex_test; không thêm gói mới, không đổi đáp án. Trả về JSON dạng [{\"id\":0,\"tex\":\"...\"}], mỗi tex là TOÀN BỘ câu đã sửa, bắt đầu bằng \\begin{ex} và kết thúc bằng \\end{ex}.\n\n" +
 			dsK.map((k, i) => "### id " + i + "\nLỗi pdflatex: " + k.loi.join("; ") + "\n```latex\n" + ls.slice(k.a, k.b + 1).join("\n") + "\n```").join("\n\n");
 		let kqAI; try { kqAI = JSON.parse(String(await geminiVan(yc)).replace(/^```json\s*|```\s*$/g, "").trim()); } catch (e) { throw new Error("Gemini không trả JSON hợp lệ"); }
@@ -530,7 +551,6 @@
 			if (!/^\\begin\{ex\}/.test(t) || !/\\end\{ex\}$/.test(t)) continue;
 			ls.splice(dsK[i].a, dsK[i].b - dsK[i].a + 1, ...t.split("\n")); dem++;
 		}
-		if (dem) { let code = ls.join("\n"); if (coBo("lintLatex")) code = bo().lintLatex(code).tex; ta.value = code; kqTex.code = code; capNhatLint(); }
 		return dem;
 	}
 	// vòng lặp: biên dịch → (lỗi) Gemini vá đúng câu lỗi → linter → biên dịch lại, tối đa 3 vòng
