@@ -205,6 +205,7 @@ a.nut { text-decoration: none; display: inline-block; }
 .locTrang { display: flex; flex-wrap: wrap; gap: 6px; }
 .locTrang button { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--vien); background: transparent; color: var(--chu); cursor: pointer; }
 .locTrang button:hover { border-color: var(--vang); }
+.locTrang button[aria-pressed="true"] { border-color: var(--vang); background: var(--vang); color: #1a1a1a; font-weight: 600; }
 .locTrang button:focus-visible { outline: 2px solid var(--vang); outline-offset: 1px; }
 .dsTrang { list-style: none; margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; overflow-y: auto; min-height: 0; }
 .the { position: relative; cursor: pointer; border-radius: 6px; outline: none; }

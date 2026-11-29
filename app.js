@@ -123,7 +123,7 @@
 	   CẤU HÌNH AI (dùng chung cho PDF → LaTeX và PDF → Word)
 	   ================================================================= */
 	let sampleClaude = null;
-	const AI = { nguon: window.claude ? "claude" : "gemini", khoaGemini: "", khoaAnthropic: "", mhGemini: "gemini-flash-lite-latest", mhHinhGemini: "gemini-flash-latest", mhAnthropic: "claude-sonnet-5-5", dsGemini: null, dsAnthropic: null, okGemini: false, okAnthropic: false, cheDo: "chinhxac", gop: 2, songSong: 2 };
+	const AI = { nguon: window.claude ? "claude" : "gemini", khoaGemini: "", khoaAnthropic: "", mhGemini: "gemini-flash-latest", mhHinhGemini: "gemini-flash-latest", mhAnthropic: "claude-sonnet-5-5", dsGemini: null, dsAnthropic: null, okGemini: false, okAnthropic: false, cheDo: "chinhxac", gop: 2, songSong: 2 };
 	try { Object.assign(AI, JSON.parse(docO("ai") || "{}")); } catch (e) { }
 	const luuAI = () => ghiO("ai", JSON.stringify(AI));
 	const TEN_NGUON = { gemini: "Gemini", claude: "Claude", anthropic: "Claude API", tesseract: "Tesseract" };
@@ -158,7 +158,7 @@
 		sel.innerHTML = list.map(m => '<option value="' + esc(m.id) + '">' + esc(m.id) + (m.ten && m.ten !== m.id ? " — " + esc(m.ten) : "") + "</option>").join("");
 		sel.value = chon || list[0].id;
 	}
-	const MD_GEMINI = [{ id: "gemini-flash-lite-latest", ten: "khuyên dùng, nhiều lượt miễn phí nhất" }, { id: "gemini-flash-latest", ten: "chính xác hơn, ít lượt miễn phí hơn" }];
+	const MD_GEMINI = [{ id: "gemini-flash-latest", ten: "khuyên dùng, chính xác hơn" }, { id: "gemini-flash-lite-latest", ten: "nhanh, nhiều lượt miễn phí nhất" }];
 	const MD_GEMINI_HINH = [{ id: "gemini-flash-latest", ten: "khuyên dùng cho hình" }, { id: "gemini-pro-latest", ten: "nhìn hình tốt nhất, ít lượt miễn phí" }, { id: "gemini-flash-lite-latest", ten: "nhanh, nhiều lượt" }];
 	const MD_ANTH = [{ id: "claude-sonnet-5-5", ten: "" }, { id: "claude-haiku-5-5", ten: "nhanh, rẻ" }];
 	function hienPhan() {
@@ -307,13 +307,14 @@
 	function theTrang(p) { return dsTrangEl.querySelector('.the[data-p="' + p + '"]'); }
 	function capNhatDem() {
 		if (!$("soQuet")) return;
-		const chon = W.trang.filter(t => t.chon), scan = chon.filter(t => t.scan === true);
+		const ep = epAI(), chon = W.trang.filter(t => t.chon), scan = ep ? chon : chon.filter(t => t.scan === true);
 		$("soQuet").textContent = chon.length;
 		$("nutQuet").disabled = !W.file || !chon.length || W.dangQuet;
 		if (!W.file) { $("uocTinh").textContent = "Chọn file PDF để bắt đầu."; return; }
 		const daPhan = W.trang.every(t => t.scan !== undefined);
 		const luot = AI.nguon === "tesseract" ? 0 : Math.ceil(scan.length / Math.max(1, +AI.gop || 1));
-		let h = "<b>" + (chon.length - scan.length) + "</b> trang có chữ đọc trực tiếp · <b>" + scan.length + "</b> trang scan";
+		let h = ep ? "<b>Ép đọc bằng AI</b> · <b>" + scan.length + "</b> trang" : "<b>" + (chon.length - scan.length) + "</b> trang có chữ đọc trực tiếp · <b>" + scan.length + "</b> trang scan";
+		if (W.epAI && AI.nguon === "tesseract") h += " · <i>Ép đọc bằng AI không áp dụng cho Tesseract</i>";
 		if (scan.length) h += AI.nguon === "tesseract" ? " đọc bằng Tesseract (chỉ chữ)" : " đọc bằng " + TEN_NGUON[AI.nguon] + " (khoảng <b>" + luot + "</b> lượt gọi)";
 		if (scan.length && !aiSanSang()) h += " — <b>cần cấu hình AI</b>";
 		if (!daPhan) h += " · đang phân loại trang…";
@@ -366,15 +367,24 @@
 		dsTrangEl.innerHTML = W.trang.map(t => '<li class="the" role="checkbox" aria-checked="true" tabindex="0" data-p="' + t.p + '" aria-label="Trang ' + t.p + '"><div class="to"><canvas width="30" height="42"></canvas><span class="chon" aria-hidden="true"></span><span class="nhan" hidden></span><span class="tinh"></span><span class="dau" aria-hidden="true">✓</span></div><div class="so"><span>Trang ' + t.p + '</span><span class="ghi"></span></div></li>').join("");
 		dsTrangEl.querySelectorAll(".the").forEach(el => { if (quanSat) quanSat.observe(el); else veNho(+el.dataset.p); });
 		xoaKQ(); capNhatDem();
-		// phân loại trang: có lớp chữ hay chỉ là ảnh scan
+		// phân loại trang: có lớp chữ hay chỉ là ảnh scan — cùng luật với bộ luật 18.6 (bỏ chữ ẩn mode 3 / lớp OCR, ảnh nền)
 		const pdf = W.pdf;
 		for (const t of W.trang) {
 			if (pdf !== W.pdf) return;
 			try {
 				const pg = await pdf.getPage(t.p);
-				const tc = await pg.getTextContent();
-				const soChu = tc.items.filter(it => it.str && it.str.trim()).length;
-				t.scan = soChu < 8;
+				const T = bo(), layTrang = T && T._pdf && T._pdf.layTrang;
+				let xong = false;
+				if (layTrang) try {
+					const I = await layTrang(pg, window.pdfjsLib);
+					const soChu = I.atom.filter(a => !a.cach).length, anhLon = I.anh.some(a => (a.x1 - a.x0) * (a.y1 - a.y0) > I.W * I.H * .4);
+					t.scan = soChu < 8 && (anhLon || (I.coLopAn || 0) >= 10); xong = true;
+				} catch (e) { }
+				if (!xong) {
+					const tc = await pg.getTextContent();
+					const soChu = tc.items.filter(it => it.str && it.str.trim()).length;
+					t.scan = soChu < 8;
+				}
 			} catch (e) { t.scan = false; }
 			const el = theTrang(t.p);
 			if (el) { const nh = el.querySelector(".nhan"); nh.hidden = false; nh.textContent = t.scan ? "Scan" : "Chữ"; nh.className = "nhan" + (t.scan ? " scan" : ""); nh.title = t.scan ? "Trang ảnh scan — đọc bằng AI" : "Trang có lớp chữ — đọc trực tiếp, không tốn lượt AI"; }
@@ -395,6 +405,13 @@
 		W.trang.forEach(t => chonThe(t, loc === "tat" ? true : loc === "scan" ? t.scan === true : false));
 		capNhatDem();
 	}));
+	// nút "Ép đọc bằng AI": gửi aiMoiTrang cho bộ luật — đọc mọi trang đang chọn bằng AI, kể cả trang có lớp chữ
+	function epAI() { return !!W.epAI && AI.nguon !== "tesseract"; }
+	if ($("epAIW")) $("epAIW").addEventListener("click", () => {
+		if (W.dangQuet) return;
+		W.epAI = !W.epAI; $("epAIW").setAttribute("aria-pressed", W.epAI ? "true" : "false");
+		capNhatDem();
+	});
 	oChon($("thaWord"), $("pdfWord"), null, chonTepWord);
 	$("doiTepW").addEventListener("click", () => $("pdfWord").click());
 	const dai = document.querySelector(".dai");
@@ -669,9 +686,10 @@
 		if (!coBo("pdfSangLatex")) { baoTD(CHUA_CO, "loi"); return; }
 		const chon = W.trang.filter(t => t.chon);
 		if (!chon.length) { baoTD("Chọn ít nhất một trang.", "loi"); return; }
-		const coScan = chon.some(t => t.scan === true);
-		if (coScan && !aiSanSang()) { baoTD("Có trang scan — cần cấu hình AI trước (hoặc chọn Không dùng AI).", "loi"); moHopAI(); return; }
+		const coScan = epAI() || chon.some(t => t.scan === true);
+		if (coScan && !aiSanSang()) { baoTD(epAI() ? "Ép đọc bằng AI — cần cấu hình AI trước." : "Có trang scan — cần cấu hình AI trước (hoặc chọn Không dùng AI).", "loi"); moHopAI(); return; }
 		const cfg = cauHinhQuet();
+		if (epAI() && cfg.ocr === "ai") cfg.aiMoiTrang = chon.map(t => t.p);
 		if (coScan && cfg.ocr === "ai" && !(bo()._quet && bo()._quet.docNhomAI)) { baoTD(CHUA_CO, "loi"); return; }
 		W.dangQuet = true; W.ac = new AbortController();
 		const t0 = Date.now();
