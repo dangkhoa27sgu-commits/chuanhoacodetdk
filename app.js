@@ -179,6 +179,11 @@
 		if (!tab || !tab._nhan) return;
 		e.preventDefault(); tab._nhan(ds);
 	});
+	// vị trí lỗi gọn "[hàm @ tệp:dòng:cột]" lấy từ stack — để báo đúng chỗ gây lỗi (bộ luật nạp qua new Function hiện là <anonymous>)
+	function viTriLoi(e) {
+		const st = String(e && e.stack || "").split("\n").slice(1, 4).map(l => { const m = /at\s+(?:async\s+)?([^\s(]+)?\s*\(?(.*?):(\d+):(\d+)\)?\s*$/.exec(l.trim()); return m ? (m[1] || "?") + " @ " + String(m[2]).replace(/^.*[\\/]/, "").replace(/\?.*$/, "") + ":" + m[3] + ":" + m[4] : ""; }).filter(Boolean);
+		return st.length ? " [" + st.join(" ← ") + "]" : "";
+	}
 	function dsCanhBao(id, ds) { const k = $(id); k.innerHTML = ds.length ? "<ul>" + ds.map(x => "<li>" + x + "</li>").join("") + "</ul>" : ""; k.hidden = !ds.length; }
 
 	/* =================================================================
@@ -384,9 +389,27 @@
 		MAU.main = t; MAU.ten = f.name; $("ptMauTen").textContent = "main.tex: " + f.name;
 	});
 	const PT_PHAN = [["caulc", "TN", "TN", 6], ["cauds", "TF", "TF", 2], ["caukq", "TLN", "TLN", 4], ["cautl", "TL", "", 0]];
+	// tách mã đề thành 4 phần TN/TF/TLN/TL cho gói biên dịch — KHÔNG làm rơi chữ nào:
+	// chữ/hình nằm giữa các khối ex đi kèm câu liền sau, phần đuôi đi theo câu cuối; mã không có \begin{ex} thì giữ nguyên văn
+	function tachPhanGoi(code) {
+		let t = String(code || "").replace(/\r\n?/g, "\n");
+		const bd = t.indexOf("\\begin{document}"); if (bd >= 0) { const kt = t.lastIndexOf("\\end{document}"); t = t.slice(bd + "\\begin{document}".length, kt > bd ? kt : t.length); }
+		const sach = s => s.replace(/^[ \t]*\\(?:caulc|cauds|caukq|cautl)\b[^\n]*$|^[ \t]*%TENPHAN[^\n]*$|^[ \t]*\\(?:Opensolutionfile|Closesolutionfile|indapan|dethi|ketthucdethi)\b[^\n]*$/gm, "").trim();
+		const p = ["", "", "", ""], re = /\\begin\{ex\}[\s\S]*?\\end\{ex\}/g; let m, last = 0, k = -1, cho = "";
+		while ((m = re.exec(t))) {
+			const gap = sach(t.slice(last, m.index)); last = m.index + m[0].length;
+			const e = m[0]; k = /\\choiceTF\b/.test(e) ? 1 : /\\choice\b/.test(e) ? 0 : /\\shortans\b/.test(e) ? 2 : 3;
+			p[k] += (cho ? cho + "\n\n" : "") + (gap ? gap + "\n\n" : "") + e + "\n\n"; cho = "";
+		}
+		const duoi = sach(t.slice(last));
+		if (k < 0) return { p, thuan: duoi };   // không có câu ex nào: đưa nguyên văn vào đề
+		if (duoi) p[k] += duoi + "\n\n";
+		return { p, thuan: "" };
+	}
 	function dungGoi(mainTex, code) {
-		const p = tachPhan(code), muc = [], bang = [];
+		const tp = tachPhanGoi(code), p = tp.p, bang = [];
 		let de = "% Nội dung đề — tạo bởi KMath. Mỗi câu hỏi nằm trong đúng một môi trường \\begin{ex}...\\end{ex}.\n";
+		if (tp.thuan) de += "\n" + tp.thuan + "\n";
 		p.forEach((nd, i) => {
 			nd = nd.trim(); if (!nd) return;
 			const [lenh, ten, loai, cot] = PT_PHAN[i];
@@ -593,11 +616,12 @@
 	}
 	$("ptBienDich").addEventListener("click", async function () {
 		const tt = $("ptTrangThaiPdf");
-		if (!kqTex) return;
+		if (!$("raPdfTex").value.trim()) { tt.textContent = "Ô mã đang trống — chuyển PDF hoặc dán mã LaTeX vào trước khi biên dịch."; tt.className = "cdTrangThai loi"; return; }
+		if (!kqTex) kqTex = { code: $("raPdfTex").value, anh: {} };   // mã dán tay (chưa chuyển PDF) vẫn biên dịch được
 		if (!(await kiemCau(true))) { kiemCau(false); return; }
 		this.disabled = true; tt.textContent = "Đang biên dịch…"; tt.className = "cdTrangThai";
 		try { hienKetQua(await bienDichMot()); }
-		catch (er) { tt.textContent = "Không biên dịch được: " + er.message; tt.className = "cdTrangThai loi"; }
+		catch (er) { console.error("[KMath] biên dịch lỗi:", er); tt.textContent = "Không biên dịch được: " + er.message + viTriLoi(er); tt.className = "cdTrangThai loi"; }
 		finally { this.disabled = false; }
 	});
 	$("nutPdfTex").addEventListener("click", async function () {
@@ -610,19 +634,24 @@
 			await Promise.all([napPdf(), napKatex()]);
 			const scan = $("ptScan").value === "khong" ? { ocr: "khong" } : cauHinhQuet();
 			if (scan.ocr === "ai" && !(bo()._quet && bo()._quet.docNhomAI)) throw new Error(CHUA_CO);
-			const r = await bo().pdfSangLatex(new Uint8Array(await f.arrayBuffer()), Object.assign(scan, { baoTienDo: m => bao("ttPdfTex", m), lamSachNen: $("lamSachTex").checked ? LAM_SACH : 0 }));
-			let code = r.tex, soSua = 0;
-			if ($("ptChuan").checked && coBo("chuanHoa")) { const c = bo().chuanHoa(r.tex, luatHienTai()); code = c.ketQua; soSua = c.canhBao.length; }
-			code = chuanDuongHinh(code);
-			if (coBo("lintLatex")) code = bo().lintLatex(code).tex;
+			let r;
+			try { r = await bo().pdfSangLatex(new Uint8Array(await f.arrayBuffer()), Object.assign(scan, { baoTienDo: m => bao("ttPdfTex", m), lamSachNen: $("lamSachTex").checked ? LAM_SACH : 0 })); }
+			catch (e) { e.buoc = e.buoc || "đọc PDF (bộ luật " + (bo().phienBan || "?") + ")"; throw e; }
+			r = r || {}; r.anh = r.anh || {}; r.canhBao = Array.isArray(r.canhBao) ? r.canhBao : [];
+			// mỗi bước hậu xử lí độc lập: bước nào lỗi thì giữ mã của bước trước + ghi cảnh báo, KHÔNG làm mất cả lần chuyển
+			let code = String(r.tex || ""), soSua = 0; const loiBuoc = [];
+			const buoc = (ten, fn) => { try { const x = fn(code); if (typeof x === "string") code = x; } catch (e) { console.error("[KMath] bước " + ten + " lỗi:", e); loiBuoc.push("Bước " + ten + " lỗi (" + e.message + viTriLoi(e) + ") — đã bỏ qua bước này, giữ mã của bước trước."); } };
+			if ($("ptChuan").checked && coBo("chuanHoa")) buoc("chuẩn hoá", t => { const c = bo().chuanHoa(t, luatHienTai()); soSua = (c.canhBao || []).length; return c.ketQua; });
+			buoc("đường dẫn hình", chuanDuongHinh);
+			if (coBo("lintLatex")) buoc("LaTeX Linter", t => bo().lintLatex(t).tex);
 			kqTex = { code, anh: r.anh }; tenTex = tenGoc(f);
 			$("raPdfTex").value = code; $("ptHai").hidden = false; capNhatLint();
 			const soAnh = Object.keys(r.anh).length;
 			$("ptTaiAnh").hidden = !soAnh;
-			bao("ttPdfTex", "Đã chuyển " + r.soTrang + " trang" + (soAnh ? ", " + soAnh + " hình" : "") + (soSua ? " — " + soSua + " chỗ ghi %! SỬA TAY trong code" : "") + ".", "ok");
-			dsCanhBao("kqPdfTex", r.canhBao.map(esc)); $("ptTaiZip").classList.remove("sang"); $("ptNhanSach").hidden = true; $("ptDsLoi").hidden = true;
+			bao("ttPdfTex", "Đã chuyển " + (r.soTrang || "?") + " trang" + (soAnh ? ", " + soAnh + " hình" : "") + (soSua ? " — " + soSua + " chỗ ghi %! SỬA TAY trong code" : "") + (loiBuoc.length ? " — có " + loiBuoc.length + " bước bị lỗi, xem cảnh báo" : "") + ".", loiBuoc.length ? "loi" : "ok");
+			dsCanhBao("kqPdfTex", loiBuoc.concat(r.canhBao).map(esc)); $("ptTaiZip").classList.remove("sang"); $("ptNhanSach").hidden = true; $("ptDsLoi").hidden = true;
 				if ($("ptKiemChung").checked && await kiemCau(true)) { try { await kiemChung($("ptTrangThaiPdf")); } catch (e2) { $("ptTrangThaiPdf").textContent = "Kiểm chứng pdflatex dừng: " + e2.message; $("ptTrangThaiPdf").className = "cdTrangThai loi"; } }
-		} catch (er) { bao("ttPdfTex", "Không chuyển được: " + er.message, "loi"); }
+		} catch (er) { console.error("[KMath] PDF → LaTeX lỗi:", er); bao("ttPdfTex", "Không chuyển được" + (er && er.buoc ? " ở bước " + er.buoc : "") + ": " + (er && er.message || er) + viTriLoi(er), "loi"); }
 		finally { nut.disabled = false; }
 	});
 	$("ptChep").addEventListener("click", () => {
@@ -2117,7 +2146,8 @@ Trả về DUY NHẤT JSON: {"1":{"ten":"vệ tinh","tu":["vệ tinh nhân tạo
 			$("demCBWL").textContent = new Set(cb).size;
 			capNhatKho();
 		} catch (e) {
-			baoWL((WL.ac && WL.ac.signal.aborted ? "Đã dừng." : "Không chuyển được: " + (e && e.message || e)), WL.ac && WL.ac.signal.aborted ? "" : "loi");
+			if (!(WL.ac && WL.ac.signal.aborted)) console.error("[KMath] Word → LaTeX lỗi:", e);
+			baoWL((WL.ac && WL.ac.signal.aborted ? "Đã dừng." : "Không chuyển được: " + (e && e.message || e) + viTriLoi(e)), WL.ac && WL.ac.signal.aborted ? "" : "loi");
 		} finally {
 			clearInterval(dh); WL.dang = false; $("nutChayWL").disabled = false; $("nutDungWL").hidden = true;
 			$("dongHoWL").textContent = "";
@@ -6301,7 +6331,7 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			z.file("xl/styles.xml", STYLE);
 			return z.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }); }
 		// tô kiểu cho cả vùng (để ô gộp có viền đầy đủ)
-		function vung(o, ref, s) { const [a, b] = ref.split(":"), m1 = a.match(/^([A-Z]+)(\d+)$/), m2 = (b || a).match(/^([A-Z]+)(\d+)$/); for (let r = +m1[2]; r <= +m2[2]; r++) for (let c = soCot(m1[1]); c <= soCot(m2[1]); c++) { const k = chuCot(c) + r; if (o[k] == null) o[k] = { v: "", s }; else if (typeof o[k] !== "object") o[k] = { v: o[k], s }; else if (o[k].s == null) o[k].s = s; } }
+		function vung(o, ref, s) { const [a, b] = ref.split(":"), m1 = a.match(/^([A-Z]+)(\d+)$/), m2 = (b || a).match(/^([A-Z]+)(\d+)$/); if (!m1 || !m2) return; for (let r = +m1[2]; r <= +m2[2]; r++) for (let c = soCot(m1[1]); c <= soCot(m2[1]); c++) { const k = chuCot(c) + r; if (o[k] == null) o[k] = { v: "", s }; else if (typeof o[k] !== "object") o[k] = { v: o[k], s }; else if (o[k].s == null) o[k].s = s; } }
 		// ảnh QR (PNG) cho một chuỗi
 		function qrPng(chuoi, o) { o = o || {}; const q = TDK_QR(chuoi, o.muc || "M"), s = o.o || 10, b = 4, N = (q.n + 2 * b) * s, c = document.createElement("canvas"); c.width = N; c.height = N + (o.chu ? 44 : 0); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#000"; for (let r = 0; r < q.n; r++) for (let k = 0; k < q.n; k++) if (q.den(r, k)) x.fillRect((k + b) * s, (r + b) * s, s, s); if (o.chu) { x.font = "bold 26px sans-serif"; x.textAlign = "center"; x.fillText(o.chu, N / 2, N + 26); } return new Promise(ok => c.toBlob(ok, "image/png")); }
 		return { tao, vung, soCot, chuCot, qrPng };
