@@ -338,6 +338,111 @@
 	let tepTex = null;
 	oChonPdfAnh($("thaPdfTex"), $("pdfTex"), "tenPdfTex", "lamSachTex", f => { tepTex = f; });
 	let kqTex = null, tenTex = "de-thi";
+	// \includegraphics luôn trỏ vào hinh/ (ảnh cắt được đóng gói trong thư mục hinh/ của file .zip)
+	function chuanDuongHinh(code) {
+		return String(code || "").replace(/(\\includegraphics\s*(?:\[[^\]]*\])?\s*\{)\s*([^}]*?)\s*\}/g, (m, a, p) => /^hinh\//.test(p) ? m : a + "hinh/" + p.replace(/^.*[\\/]/, "") + "}");
+	}
+	function capNhatLint() {
+		const k = $("ptLint"), ta = $("raPdfTex");
+		if (!coBo("lintLatex") || !ta.value) { k.hidden = true; return; }
+		let L; try { L = bo().lintLatex(ta.value); } catch (e) { k.hidden = true; return; }
+		const ds = L.canhBao.map((m, i) => '<li data-d="' + (/dòng (\d+)/.exec(m) || [0, 0])[1] + '">' + esc(m.replace(/^\[Linter\]\s*/, "")) + "</li>");
+		k.innerHTML = ds.length ? "<b>LaTeX Linter: " + ds.length + " cảnh báo</b><ul>" + ds.join("") + "</ul>" : "";
+		k.hidden = !ds.length;
+	}
+	$("ptLint").addEventListener("click", e => {
+		const li = e.target.closest("li"); if (!li || !+li.dataset.d) return;
+		const ta = $("raPdfTex"), ls = ta.value.split("\n"), n = Math.min(+li.dataset.d, ls.length);
+		let pos = 0; for (let i = 0; i < n - 1; i++) pos += ls[i].length + 1;
+		ta.focus(); ta.setSelectionRange(pos, pos + (ls[n - 1] || "").length);
+		ta.scrollTop = Math.max(0, (n - 4) * 20);
+	});
+	let hanLint = 0;
+	$("raPdfTex").addEventListener("input", () => { clearTimeout(hanLint); hanLint = setTimeout(capNhatLint, 400); });
+	$("ptTuVa").addEventListener("click", () => {
+		if (!coBo("lintLatex")) { toast("Chưa nạp bộ luật 18.8"); return; }
+		const ta = $("raPdfTex"), L = bo().lintLatex(ta.value); ta.value = L.tex; if (kqTex) kqTex.code = L.tex;
+		capNhatLint(); toast(L.soSua ? "Đã tự vá " + L.soSua + " chỗ" : "Không có gì cần vá");
+	});
+	// iPad / màn hẹp: chuyển tab giữa khung mã và khung PDF
+	function chonKhungHai(k) { $("ptHai").dataset.tab = k; $("ptTabMa").setAttribute("aria-selected", k === "ma"); $("ptTabPdf").setAttribute("aria-selected", k === "pdf"); $("ptTabMa").classList.toggle("chinh", k === "ma"); $("ptTabPdf").classList.toggle("chinh", k === "pdf"); }
+	$("ptTabMa").addEventListener("click", () => chonKhungHai("ma"));
+	$("ptTabPdf").addEventListener("click", () => chonKhungHai("pdf"));
+	chonKhungHai("ma");
+	/* --- gói .zip chuẩn: main.tex + noidung/de_bai.tex + hinh/ + ans/ + ex_test.sty --- */
+	const MAU = { main: null, ten: "mẫu có sẵn", sty: null };
+	async function layMau() {
+		if (MAU.main == null) { const r = await fetch("mau/main.tex"); if (!r.ok) throw new Error("Không tải được main.tex mẫu"); MAU.main = await r.text(); }
+		if (MAU.sty == null) { try { const r = await fetch("mau/ex_test.sty"); MAU.sty = r.ok ? await r.arrayBuffer() : false; } catch (e) { MAU.sty = false; } }
+		return MAU;
+	}
+	$("ptNapMain").addEventListener("click", () => $("ptMainFile").click());
+	$("ptMainFile").addEventListener("change", async function () {
+		const f = this.files && this.files[0]; this.value = ""; if (!f) return;
+		const t = await f.text();
+		if (!/\\begin\{document\}/.test(t)) { toast("File này không có \\begin{document} — không dùng làm main.tex mẫu được"); return; }
+		MAU.main = t; MAU.ten = f.name; $("ptMauTen").textContent = "main.tex: " + f.name;
+	});
+	const PT_PHAN = [["caulc", "TN", "TN", 6], ["cauds", "TF", "TF", 2], ["caukq", "TLN", "TLN", 4], ["cautl", "TL", "", 0]];
+	function dungGoi(mainTex, code) {
+		const p = tachPhan(code), muc = [], bang = [];
+		let de = "% Nội dung đề — tạo bởi KMath. Mỗi câu hỏi nằm trong đúng một môi trường \\begin{ex}...\\end{ex}.\n";
+		p.forEach((nd, i) => {
+			nd = nd.trim(); if (!nd) return;
+			const [lenh, ten, loai, cot] = PT_PHAN[i];
+			de += "\n\\" + lenh + "\n" + (ten !== "TL" ? "\\Opensolutionfile{ans}[ans/ans-" + ten + "]\n" + nd + "\n\\Closesolutionfile{ans}\n" : nd + "\n");
+			if (loai) bang.push("\t\\indapan[" + loai + "]{" + cot + "}{ans/ans-" + ten + "}");
+		});
+		let main = mainTex.replace(/\r\n?/g, "\n");
+		if (!/^[^%\n]*\\input\{noidung\/de_bai(?:\.tex)?\}/m.test(main)) {
+			const goiDe = /\\newcommand\{\\dethi\}/.test(main), goiKet = /\\newcommand\{\\ketthucdethi\}/.test(main);
+			const them = [];
+			if (goiDe && !/^[^%\n]*\\dethi\b/m.test(main.split("\\begin{document}")[1] || "")) them.push("\t\\dethi");
+			them.push("\t\\input{noidung/de_bai.tex}", ...bang);
+			if (goiKet) them.push("\t\\ketthucdethi");
+			const i = main.lastIndexOf("\\end{document}");
+			main = i >= 0 ? main.slice(0, i).replace(/\s*$/, "\n") + "\t% --- Nội dung đề (tạo tự động) ---\n" + them.join("\n") + "\n" + main.slice(i) : main + "\n" + them.join("\n") + "\n";
+		}
+		return { main, de };
+	}
+	async function taoGoiZip(code) {
+		await napZip(); const m = await layMau(), z = new window.JSZip(), g = dungGoi(m.main, code);
+		z.file("main.tex", g.main); z.folder("noidung").file("de_bai.tex", g.de);
+		const h = z.folder("hinh"); const ks = Object.keys(kqTex ? kqTex.anh : {});
+		ks.forEach(k => h.file(k.replace(/^.*[\\/]/, ""), kqTex.anh[k].png));
+		if (!ks.length) h.file("README.txt", "Thư mục chứa ảnh cắt từ đề (\\includegraphics{hinh/...}).\n");
+		z.folder("ans").file("README.txt", "Thư mục chứa file đáp án do ex_test tự sinh khi biên dịch (Opensolutionfile). Để trống.\n");
+		if (m.sty) z.file("ex_test.sty", m.sty);
+		return { z, thieuSty: !m.sty, mainTex: g.main, deTex: g.de };
+	}
+	$("ptTaiZip").addEventListener("click", async function () {
+		if (!kqTex) return;
+		try {
+			kqTex.code = $("raPdfTex").value;
+			const r = await taoGoiZip(kqTex.code);
+			await taiVe(await r.z.generateAsync({ type: "blob" }), tenTex + "-goi-latex.zip");
+			if (r.thieuSty) toast("Gói chưa có ex_test.sty (không tìm thấy bản mẫu) — hãy chép thêm cạnh main.tex");
+		} catch (er) { bao("ttPdfTex", "Không tạo được gói .zip: " + er.message, "loi"); }
+	});
+	// Biên dịch thử PDF: Đợt A chỉ có chỗ nối. Đợt B gán window.KM_PDFLATEX({ "main.tex": "...", ... }) → { pdf: Blob|ArrayBuffer, log: "..." }
+	let urlPdf = "";
+	$("ptBienDich").addEventListener("click", async function () {
+		const tt = $("ptTrangThaiPdf"), lg = $("ptLog");
+		if (!kqTex) return;
+		if (typeof window.KM_PDFLATEX !== "function") { tt.textContent = "Chưa nối cầu nối pdflatex — sẽ hoạt động ở Đợt B. Tạm thời hãy tải gói .zip chuẩn và biên dịch 2 lần trên máy."; tt.className = "cdTrangThai"; return; }
+		this.disabled = true; tt.textContent = "Đang biên dịch…"; tt.className = "cdTrangThai"; lg.hidden = true;
+		try {
+			kqTex.code = $("raPdfTex").value;
+			const r = await taoGoiZip(kqTex.code), tep = {};
+			for (const k of Object.keys(r.z.files)) if (!r.z.files[k].dir) tep[k] = await r.z.files[k].async("uint8array");
+			const kq = await window.KM_PDFLATEX(tep), log = String(kq && kq.log || "");
+			const loi = log.split("\n").filter(l => /^!|Runaway|Emergency stop|Fatal error/.test(l)).slice(0, 12);
+			lg.textContent = loi.length ? loi.join("\n") : "(không có lỗi nghiêm trọng)"; lg.hidden = false;
+			if (kq && kq.pdf) { if (urlPdf) URL.revokeObjectURL(urlPdf); urlPdf = URL.createObjectURL(kq.pdf instanceof Blob ? kq.pdf : new Blob([kq.pdf], { type: "application/pdf" })); $("ptKhungPdf").src = urlPdf; $("ptKhungPdf").hidden = false; }
+			tt.textContent = loi.length ? "Biên dịch có " + loi.length + " lỗi — xem log bên dưới." : "Biên dịch xong."; tt.className = "cdTrangThai " + (loi.length ? "loi" : "ok");
+		} catch (er) { tt.textContent = "Không biên dịch được: " + er.message; tt.className = "cdTrangThai loi"; }
+		finally { this.disabled = false; }
+	});
 	$("nutPdfTex").addEventListener("click", async function () {
 		const f = tepTex;
 		if (!coBo("pdfSangLatex")) { bao("ttPdfTex", CHUA_CO, "loi"); return; }
@@ -351,8 +456,10 @@
 			const r = await bo().pdfSangLatex(new Uint8Array(await f.arrayBuffer()), Object.assign(scan, { baoTienDo: m => bao("ttPdfTex", m), lamSachNen: $("lamSachTex").checked ? LAM_SACH : 0 }));
 			let code = r.tex, soSua = 0;
 			if ($("ptChuan").checked && coBo("chuanHoa")) { const c = bo().chuanHoa(r.tex, luatHienTai()); code = c.ketQua; soSua = c.canhBao.length; }
+			code = chuanDuongHinh(code);
+			if (coBo("lintLatex")) code = bo().lintLatex(code).tex;
 			kqTex = { code, anh: r.anh }; tenTex = tenGoc(f);
-			$("raPdfTex").value = code; $("raPdfTex").hidden = false; $("nhomPdfTex").hidden = false;
+			$("raPdfTex").value = code; $("ptHai").hidden = false; capNhatLint();
 			const soAnh = Object.keys(r.anh).length;
 			$("ptTaiAnh").hidden = !soAnh;
 			bao("ttPdfTex", "Đã chuyển " + r.soTrang + " trang" + (soAnh ? ", " + soAnh + " hình" : "") + (soSua ? " — " + soSua + " chỗ ghi %! SỬA TAY trong code" : "") + ".", "ok");
@@ -368,7 +475,7 @@
 	$("ptTaiTex").addEventListener("click", async () => { try { await taiVe($("raPdfTex").value, tenTex + ".tex", "application/x-tex"); } catch (er) { bao("ttPdfTex", er.message, "loi"); } });
 	$("ptTaiAnh").addEventListener("click", async () => {
 		if (!kqTex) return;
-		try { await napZip(); const z = new window.JSZip(); Object.keys(kqTex.anh).forEach(k => z.file(k, kqTex.anh[k].png)); await taiVe(await z.generateAsync({ type: "blob" }), tenTex + "-hinh.zip"); }
+		try { await napZip(); const z = new window.JSZip(); Object.keys(kqTex.anh).forEach(k => z.file("hinh/" + k.replace(/^.*[\\/]/, ""), kqTex.anh[k].png)); await taiVe(await z.generateAsync({ type: "blob" }), tenTex + "-hinh.zip"); }
 		catch (er) { bao("ttPdfTex", "Không tạo được file ảnh: " + er.message, "loi"); }
 	});
 	$("ptSangChuan").addEventListener("click", () => {

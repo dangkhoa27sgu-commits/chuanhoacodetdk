@@ -169,6 +169,24 @@ a.nut { text-decoration: none; display: inline-block; }
 .cdKetQua code, .cdO code { font-family: var(--f-code); font-size: 12px; }
 .cdRa { width: 100%; height: 420px; resize: vertical; border: 1px solid var(--vien); border-radius: 6px; background: var(--code); color: var(--chu); font-family: var(--f-code); font-size: 13px; line-height: 1.55; padding: 12px 14px; tab-size: 4; white-space: pre; overflow: auto; }
 .cdRa[hidden] { display: none; }
+/* PDF → LaTeX: kết quả chia đôi (máy tính) / chuyển tab (iPad, điện thoại) */
+.ptHai { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.ptHai[hidden] { display: none; }
+.ptTabHai { display: none; gap: 8px; grid-column: 1 / -1; }
+.ptCot { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ptHai .cdRa { height: 560px; }
+.ptLint { max-height: 160px; overflow: auto; border-left-color: #d9534f; }
+.ptLint li { cursor: pointer; }
+.ptKhungPdf { width: 100%; height: 560px; border: 1px solid var(--vien); border-radius: 6px; background: #fff; }
+.ptKhungPdf[hidden], .ptLog[hidden] { display: none; }
+.ptLog { margin: 0; max-height: 160px; overflow: auto; font-family: var(--f-code); font-size: 12px; background: var(--code); border: 1px solid var(--vien); border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; }
+.ptMauTen { font-size: 12px; opacity: .75; }
+@media (max-width: 1024px) {
+	.ptHai { grid-template-columns: minmax(0, 1fr); }
+	.ptTabHai { display: flex; }
+	.ptHai[data-tab="ma"] #ptCotPdf, .ptHai[data-tab="pdf"] #ptCotMa { display: none; }
+	.ptHai .cdRa, .ptKhungPdf { height: 440px; }
+}
 .nut[disabled] { opacity: .55; cursor: progress; }
 @media (max-width: 600px) { .tabChinh button small { display: none; } .cdRa { height: 300px; } }
 /* ===== Xưởng PDF → Word: bàn soát đề — trái: dải trang PDF như tờ liên ảnh; phải: bản in thử đề như file Word ===== */

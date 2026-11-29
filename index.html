@@ -276,12 +276,34 @@
 		</div>
 		<div class="cdTrangThai" id="ttPdfTex" role="status"></div>
 		<div class="cdKetQua" id="kqPdfTex" hidden></div>
-		<textarea class="cdRa" id="raPdfTex" spellcheck="false" aria-label="Code LaTeX từ PDF" hidden></textarea>
-		<div class="cdHang" id="nhomPdfTex" hidden>
-			<button class="nut" id="ptChep" type="button">Sao chép code</button>
-			<button class="nut" id="ptTaiTex" type="button">Tải file .tex</button>
-			<button class="nut" id="ptTaiAnh" type="button">Tải ảnh hình vẽ (.zip)</button>
-			<button class="nut" id="ptSangChuan" type="button">Mở ở tab Chuẩn hoá</button>
+		<div class="ptHai" id="ptHai" hidden>
+			<div class="ptTabHai" role="tablist" aria-label="Chọn khung hiển thị">
+				<button class="nut chinh" id="ptTabMa" type="button" role="tab" aria-selected="true">Mã LaTeX</button>
+				<button class="nut" id="ptTabPdf" type="button" role="tab" aria-selected="false">Xem trước PDF</button>
+			</div>
+			<div class="ptCot ptTrai" id="ptCotMa">
+				<textarea class="cdRa" id="raPdfTex" spellcheck="false" aria-label="Code LaTeX từ PDF"></textarea>
+				<div class="cdKetQua ptLint" id="ptLint" hidden></div>
+				<div class="cdHang" id="nhomPdfTex">
+					<button class="nut" id="ptChep" type="button">Sao chép code</button>
+					<button class="nut" id="ptTuVa" type="button" title="Chạy lại LaTeX Linter và tự vá cân bằng $, { }, \begin{ex}…\end{ex}, \choice, \immini">Tự vá lỗi cú pháp</button>
+					<button class="nut" id="ptTaiTex" type="button">Tải file .tex</button>
+					<button class="nut chinh" id="ptTaiZip" type="button" title="main.tex + noidung/de_bai.tex + hinh/ + ans/ + ex_test.sty">Tải gói .zip chuẩn</button>
+					<button class="nut" id="ptTaiAnh" type="button">Tải ảnh hình vẽ (.zip)</button>
+					<button class="nut" id="ptSangChuan" type="button">Mở ở tab Chuẩn hoá</button>
+				</div>
+			</div>
+			<div class="ptCot ptPhai" id="ptCotPdf">
+				<div class="cdHang">
+					<button class="nut chinh" id="ptBienDich" type="button">Biên dịch thử PDF</button>
+					<button class="nut" id="ptNapMain" type="button">Dùng main.tex mẫu khác…</button>
+					<input type="file" id="ptMainFile" accept=".tex,text/x-tex,text/plain" hidden>
+					<span class="ptMauTen" id="ptMauTen">main.tex: mẫu có sẵn</span>
+				</div>
+				<div class="cdTrangThai" id="ptTrangThaiPdf" role="status">Chờ nối cầu nối pdflatex (sẽ hoạt động ở Đợt B). Hiện có thể tải gói .zip chuẩn rồi biên dịch trên máy.</div>
+				<iframe class="ptKhungPdf" id="ptKhungPdf" title="Xem trước PDF" hidden></iframe>
+				<pre class="ptLog" id="ptLog" hidden></pre>
+			</div>
 		</div>
 	</div>
 </section>
