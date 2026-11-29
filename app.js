@@ -914,7 +914,7 @@
 				if (s[i + 1] === "[") { const e = s.indexOf("\\]", i); o += '<span class="hienThi">' + toan(s.slice(i + 2, e < 0 ? s.length : e), true) + "</span>"; i = e < 0 ? s.length : e + 2; continue; }
 				if (s[i + 1] === "(") { const e = s.indexOf("\\)", i); o += toan(s.slice(i + 2, e < 0 ? s.length : e), false); i = e < 0 ? s.length : e + 2; continue; }
 				if (s[i + 1] === "\\") { o += "<br>"; i += 2; const t = s.slice(i).match(/^\s*\[[^\]]*\]/); if (t) i += t[0].length; continue; }
-				const m = s.slice(i).match(/^\\([a-zA-Z@]+\*?|.)/); const ten = m[1]; i += m[0].length;
+				const m = s.slice(i).match(/^\\([a-zA-Z@]+\*?|[\s\S])/); if (!m) { o += esc(c); i++; continue; } const ten = m[1]; i += m[0].length;
 				if (ten === "begin") {
 					const g = nhomNgoac(s, i); if (!g) continue;
 					const env = g.noi, re = new RegExp("\\\\(begin|end)\\{" + env.replace(/\*/g, "\\*") + "\\}", "g");
