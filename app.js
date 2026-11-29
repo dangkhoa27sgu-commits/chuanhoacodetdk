@@ -398,40 +398,67 @@
 		});
 	}
 	const PT_PHAN = [["caulc", "TN", "TN", 6], ["cauds", "TF", "TF", 2], ["caukq", "TLN", "TLN", 4], ["cautl", "TL", "", 0]];
-	// tách mã đề thành 4 phần TN/TF/TLN/TL cho gói biên dịch — KHÔNG làm rơi chữ nào:
-	// chữ/hình nằm giữa các khối ex đi kèm câu liền sau, phần đuôi đi theo câu cuối; mã không có \begin{ex} thì giữ nguyên văn
+	// tách mã đề thành các ĐỀ (theo dòng "% ===== ĐỀ n =====" hoặc lệnh phần \caulc \cauds \caukq \cautl lặp lại/quay lui), mỗi đề 4 phần TN/TF/TLN/TL.
+	// Phần của một câu: theo lệnh phần đứng trước nó; chưa có lệnh thì theo loại (\choiceTF → TF, \choice → TN, \shortans → TLN, còn lại → TL).
+	// KHÔNG làm rơi chữ nào: chữ/hình nằm giữa các khối ex đi kèm câu liền sau, phần đuôi đi theo câu cuối; mã không có \begin{ex} thì giữ nguyên văn
 	function tachPhanGoi(code) {
 		let t = String(code || "").replace(/\r\n?/g, "\n");
 		const bd = t.indexOf("\\begin{document}"); if (bd >= 0) { const kt = t.lastIndexOf("\\end{document}"); t = t.slice(bd + "\\begin{document}".length, kt > bd ? kt : t.length); }
-		const sach = s => s.replace(/^[ \t]*\\(?:caulc|cauds|caukq|cautl)\b[^\n]*$|^[ \t]*%TENPHAN[^\n]*$|^[ \t]*\\(?:Opensolutionfile|Closesolutionfile|indapan|dethi|ketthucdethi)\b[^\n]*$/gm, "").trim();
-		const p = ["", "", "", ""], re = /\\begin\{ex\}[\s\S]*?\\end\{ex\}/g; let m, last = 0, k = -1, cho = "";
+		const sach = s => s.replace(/^[ \t]*\\(?:caulc|cauds|caukq|cautl)\b[^\n]*$|^[ \t]*%TENPHAN[^\n]*$|^[ \t]*%[ \t]*={3,}[ \t]*ĐỀ[^\n]*$|^[ \t]*\\(?:Opensolutionfile|Closesolutionfile|indapan|dethi|ketthucdethi|made)\b[^\n]*$/gm, "").trim();
+		const TEN = ["caulc", "cauds", "caukq", "cautl"];
+		const moi = () => ({ p: ["", "", "", ""], n: 0 });
+		const ds = [moi()], re = /\\begin\{ex\}[\s\S]*?\\end\{ex\}/g; let m, last = 0, k = -1, cho = "", lenh = -1;
 		while ((m = re.exec(t))) {
-			const gap = sach(t.slice(last, m.index)); last = m.index + m[0].length;
-			const e = m[0]; k = /\\choiceTF\b/.test(e) ? 1 : /\\choice\b/.test(e) ? 0 : /\\shortans\b/.test(e) ? 2 : 3;
-			p[k] += (cho ? cho + "\n\n" : "") + (gap ? gap + "\n\n" : "") + e + "\n\n"; cho = "";
+			const graw = t.slice(last, m.index); last = m.index + m[0].length;
+			const cmds = []; graw.replace(/^[ \t]*\\(caulc|cauds|caukq|cautl)\b/gm, (x, c) => { cmds.push(TEN.indexOf(c)); return x; });
+			let cur = ds[ds.length - 1];
+			if (cur.n > 0 && (/^[ \t]*%[ \t]*={3,}[ \t]*ĐỀ/m.test(graw) || (cmds.length && cmds[0] <= lenh))) { cur = moi(); ds.push(cur); lenh = -1; }
+			if (cmds.length) lenh = cmds[cmds.length - 1];
+			const gap = sach(graw), e = m[0];
+			k = lenh >= 0 ? lenh : /\\choiceTF\b/.test(e) ? 1 : /\\choice\b/.test(e) ? 0 : /\\shortans\b/.test(e) ? 2 : 3;
+			cur.p[k] += (cho ? cho + "\n\n" : "") + (gap ? gap + "\n\n" : "") + e + "\n\n"; cho = ""; cur.n++;
 		}
 		const duoi = sach(t.slice(last));
-		if (k < 0) return { p, thuan: duoi };   // không có câu ex nào: đưa nguyên văn vào đề
-		if (duoi) p[k] += duoi + "\n\n";
-		return { p, thuan: "" };
+		if (k < 0) return { ds, p: ds[0].p, thuan: duoi };   // không có câu ex nào: đưa nguyên văn vào đề
+		if (duoi) ds[ds.length - 1].p[k] += duoi + "\n\n";
+		return { ds, p: ds[0].p, thuan: "" };
 	}
+	// dựng gói biên dịch: một đề → de_bai.tex như cũ (\dethi / \indapan nằm ở main.tex); nhiều đề → MỖI đề có \made + \dethi + 4 phần + bảng đáp án
+	// + \ketthucdethi ngay trong de_bai.tex, tệp đáp án tách theo đề (ans/ans-TN-1, ans/ans-TN-2, …)
 	function dungGoi(mainTex, code) {
-		const tp = tachPhanGoi(code), p = tp.p, bang = [];
+		const tp = tachPhanGoi(code), nhieu = tp.ds.length > 1, bang = [];
+		let main = mainTex.replace(/\r\n?/g, "\n");
+		const sauDoc = (main.split("\\begin{document}")[1] || "").split("\n").filter(l => !/^\s*%/.test(l)).join("\n");
+		const goiDe = /\\newcommand\{\\dethi\}/.test(main), goiKet = /\\newcommand\{\\ketthucdethi\}/.test(main), goiMade = /\\newcommand\{\\made\}/.test(main);
+		const mainDe = /\\dethi\b/.test(sauDoc), mainKet = /\\ketthucdethi\b/.test(sauDoc), mainDA = /\\indapan\b/.test(sauDoc);
 		let de = "% Nội dung đề — tạo bởi KMath. Mỗi câu hỏi nằm trong đúng một môi trường \\begin{ex}...\\end{ex}.\n";
 		if (tp.thuan) de += "\n" + tp.thuan + "\n";
-		p.forEach((nd, i) => {
-			nd = nd.trim(); if (!nd) return;
-			const [lenh, ten, loai, cot] = PT_PHAN[i];
-			de += "\n\\" + lenh + "\n" + (ten !== "TL" ? "\\Opensolutionfile{ans}[ans/ans-" + ten + "]\n" + nd + "\n\\Closesolutionfile{ans}\n" : nd + "\n");
-			if (loai) bang.push("\t\\indapan[" + loai + "]{" + cot + "}{ans/ans-" + ten + "}");
+		tp.ds.forEach((ex, ei) => {
+			if (!ex.p.some(x => x.trim())) return;
+			const hau = nhieu ? "-" + (ei + 1) : "", bangDe = [];
+			if (nhieu) {
+				de += "\n% ===== ĐỀ " + (ei + 1) + " =====\n";
+				if (goiDe && !mainDe) de += (goiMade ? "\\made{" + (101 + ei) + "}\n" : "") + "\\dethi\n"; else if (ei) de += "\\clearpage\n";
+			}
+			ex.p.forEach((nd, i) => {
+				nd = nd.trim(); if (!nd) return;
+				const [lenh, ten, loai, cot] = PT_PHAN[i];
+				de += "\n\\" + lenh + "\n" + (ten !== "TL" ? "\\Opensolutionfile{ans}[ans/ans-" + ten + hau + "]\n" + nd + "\n\\Closesolutionfile{ans}\n" : nd + "\n");
+				if (loai) (nhieu ? bangDe : bang).push("\t\\indapan[" + loai + "]{" + cot + "}{ans/ans-" + ten + hau + "}");
+			});
+			if (nhieu) {
+				if (!mainDA && bangDe.length) de += "\n" + bangDe.map(l => l.trim()).join("\n") + "\n";
+				if (goiDe && !mainDe && goiKet && !mainKet) de += "\\ketthucdethi\n";
+			}
 		});
-		let main = mainTex.replace(/\r\n?/g, "\n");
 		if (!/^[^%\n]*\\input\{noidung\/de_bai(?:\.tex)?\}/m.test(main)) {
-			const goiDe = /\\newcommand\{\\dethi\}/.test(main), goiKet = /\\newcommand\{\\ketthucdethi\}/.test(main);
 			const them = [];
-			if (goiDe && !/^[^%\n]*\\dethi\b/m.test(main.split("\\begin{document}")[1] || "")) them.push("\t\\dethi");
-			them.push("\t\\input{noidung/de_bai.tex}", ...bang);
-			if (goiKet) them.push("\t\\ketthucdethi");
+			if (nhieu) them.push("\t\\input{noidung/de_bai.tex}");
+			else {
+				if (goiDe && !/^[^%\n]*\\dethi\b/m.test(main.split("\\begin{document}")[1] || "")) them.push("\t\\dethi");
+				them.push("\t\\input{noidung/de_bai.tex}", ...bang);
+				if (goiKet) them.push("\t\\ketthucdethi");
+			}
 			const i = main.lastIndexOf("\\end{document}");
 			main = i >= 0 ? main.slice(0, i).replace(/\s*$/, "\n") + "\t% --- Nội dung đề (tạo tự động) ---\n" + them.join("\n") + "\n" + main.slice(i) : main + "\n" + them.join("\n") + "\n";
 		}
@@ -661,7 +688,11 @@
 			// mỗi bước hậu xử lí độc lập: bước nào lỗi thì giữ mã của bước trước + ghi cảnh báo, KHÔNG làm mất cả lần chuyển
 			let code = String(r.tex || ""), soSua = 0; const loiBuoc = [];
 			const buoc = (ten, fn) => { try { const x = fn(code); if (typeof x === "string") code = x; } catch (e) { console.error("[KMath] bước " + ten + " lỗi:", e); loiBuoc.push("Bước " + ten + " lỗi (" + e.message + viTriLoi(e) + ") — đã bỏ qua bước này, giữ mã của bước trước."); } };
-			if ($("ptChuan").checked && coBo("chuanHoa")) buoc("chuẩn hoá", t => { const c = bo().chuanHoa(t, luatHienTai()); soSua = (c.canhBao || []).length; return c.ketQua; });
+			// luồng chuẩn: (1) Linter dựng cấu trúc ex_test (chia đề / phần, \choice, \choiceTF, \shortans, \loigiai) TRƯỚC — lúc nhãn A. B. C. D. còn nguyên,
+			// (2) Chuẩn hoá theo bộ luật, (3) đường dẫn hình, (4) Linter lần cuối (dọn lại + thụt dòng chuẩn); cả hai lượt Linter đều idempotent
+			if (coBo("lintLatex")) buoc("LaTeX Linter (cấu trúc)", t => bo().lintLatex(t).tex);
+			// \par\shortans[oly]{} (ô đáp án KQ: ▢▢▢▢ của ex_test, thay cho ảnh "ĐÁP SỐ" cắt từ PDF) — bộ luật Chuẩn hoá đổi [oly] thành [0] (mất ô đáp án) nên trả lại sau khi chuẩn hoá
+			if ($("ptChuan").checked && coBo("chuanHoa")) buoc("chuẩn hoá", t => { const c = bo().chuanHoa(t, luatHienTai()); soSua = (c.canhBao || []).length; return /\\shortans\[oly\]/.test(t) ? c.ketQua.replace(/\\shortans\[0\](?=\{\s*\})/g, "\\shortans[oly]") : c.ketQua; });
 			buoc("đường dẫn hình", chuanDuongHinh);
 			if (coBo("lintLatex")) buoc("LaTeX Linter", t => bo().lintLatex(t).tex);
 			kqTex = { code, anh: r.anh }; tenTex = tenGoc(f); ansCuoi = null;
