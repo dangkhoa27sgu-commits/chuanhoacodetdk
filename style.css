@@ -313,6 +313,29 @@ a.nut { text-decoration: none; display: inline-block; }
 .dsCB li { background: var(--mat); border: 1px solid var(--vien); border-left: 3px solid var(--vang); border-radius: 0 6px 6px 0; padding: 9px 12px; font-size: 13px; }
 .dsCB li.trong { border-left-color: var(--xanh); color: var(--phu); }
 
+/* hình cắt (PDF/Ảnh → Word) */
+.dsHinhCat { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 820px; }
+.dsHinhCat li { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--vien); border-radius: 8px; background: var(--mat); }
+.dsHinhCat li.trong { color: var(--phu); }
+.dsHinhCat .anhNho { flex: 0 0 140px; height: 90px; display: grid; place-items: center; background: #fff; border: 1px solid var(--vien); border-radius: 4px; overflow: hidden; }
+.dsHinhCat .anhNho img { max-width: 100%; max-height: 100%; }
+.dsHinhCat .ttHinh { flex: 1 1 auto; display: grid; gap: 2px; min-width: 0; font-size: 13px; }
+.dsHinhCat .ttHinh span { color: var(--phu); font-size: 12px; }
+@media (max-width: 560px) { .dsHinhCat li { flex-wrap: wrap; } .dsHinhCat .anhNho { flex-basis: 100%; } }
+dialog.hopCat { border: 1px solid var(--vien); border-radius: 12px; padding: 0; width: min(940px, calc(100vw - 32px)); max-height: calc(100vh - 32px); background: var(--mat); color: var(--chu); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .45); overflow: auto; }
+dialog.hopCat::backdrop { background: rgba(14, 19, 26, .55); }
+.hopCat .dauHop { padding: 14px 18px 10px; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--vien); }
+.hopCat h2 { margin: 0; font-size: 16px; }
+.hopCat .dauHop p { margin: 4px 0 0; font-size: 12.5px; color: var(--phu); }
+.hopCat .dong { font: inherit; border: 0; background: none; color: var(--phu); cursor: pointer; font-size: 20px; line-height: 1; padding: 2px 6px; }
+.hangCat { display: flex; gap: 14px; align-items: center; padding: 8px 18px; font-size: 13px; }
+.hangCat select { font: inherit; color: var(--chu); background: var(--mat); border: 1px solid var(--vien); border-radius: 6px; padding: 4px 6px; }
+.coCat { color: var(--phu); }
+.vungCat { position: relative; margin: 0 18px; width: max-content; max-width: calc(100% - 36px); touch-action: none; cursor: crosshair; user-select: none; }
+.vungCat canvas { display: block; max-width: none; border: 1px solid var(--vien); }
+.khungCat { position: absolute; border: 2px solid #e5484d; background: rgba(229, 72, 77, .08); pointer-events: none; }
+.hopCat .chanHop { padding: 12px 18px 16px; display: flex; justify-content: flex-end; gap: 10px; }
+
 /* hộp cấu hình AI */
 dialog.hopAI { border: 1px solid var(--vien); border-radius: 12px; padding: 0; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); background: var(--mat); color: var(--chu); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .45); }
 dialog.hopAI::backdrop { background: rgba(14, 19, 26, .55); }
@@ -344,6 +367,16 @@ dialog.hopAI::backdrop { background: rgba(14, 19, 26, .55); }
 .ttKhoa { font-size: 12.5px; min-height: 1.3em; color: var(--phu); }
 .ttKhoa.ok { color: var(--xanh); }
 .ttKhoa.loi { color: var(--do); }
+.nhieuKhoa { display: grid; gap: 8px; padding: 10px 12px; border: 1px dashed var(--vien); border-radius: 8px; }
+.nhieuKhoaDau { display: grid; gap: 2px; font-size: 12.5px; }
+.nhieuKhoaDau span { color: var(--phu); }
+.dsKhoaPhu { list-style: decimal; margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.dsKhoaPhu li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dsKhoaPhu input { flex: 1 1 200px; min-width: 0; font-family: var(--f-code); font-size: 13px; }
+.dsKhoaPhu .ttK { flex-basis: 100%; font-size: 12px; color: var(--phu); min-height: 0; }
+.dsKhoaPhu .ttK.ok { color: var(--xanh); }
+.dsKhoaPhu .ttK.loi { color: var(--do); }
+.hangNutKhoa { display: flex; flex-wrap: wrap; gap: 6px; }
 .ghiChuAI { font-size: 12px; color: var(--phu); line-height: 1.55; margin: 0; padding: 10px 12px; background: var(--code); border-radius: 8px; border: 1px solid var(--vien); }
 .nangCao { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .hopAI .chanHop { padding: 12px 20px 16px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--vien); }

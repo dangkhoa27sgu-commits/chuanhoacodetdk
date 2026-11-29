@@ -117,6 +117,68 @@
 		tha.addEventListener("dragleave", () => tha.classList.remove("keo"));
 		tha.addEventListener("drop", e => { e.preventDefault(); tha.classList.remove("keo"); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return; const dt = new DataTransfer(); dt.items.add(f); input.files = dt.files; capNhat(); });
 	}
+	// —— PDF/Ảnh: ảnh (chọn, kéo thả, dán) được ghép thành PDF ảnh để bộ luật đọc như trang scan ——
+	const LAM_SACH = 215; // ngưỡng độ sáng làm trắng nền/watermark nhạt
+	const laAnh = f => /^image\//.test(f.type) || /\.(png|jpe?g|webp|bmp|gif)$/i.test(f.name || "");
+	const laPdf = f => f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
+	async function anhSangPdf(ds, lamSach) {
+		const enc = new TextEncoder(), phan = [], vt = [];
+		let dai = 0; const ghi = x => { const b = typeof x === "string" ? enc.encode(x) : x; phan.push(b); dai += b.length; };
+		const trang = [];
+		for (const f of ds) {
+			const bm = await createImageBitmap(f);
+			const k = Math.min(1, 2400 / Math.max(bm.width, bm.height)), w = Math.max(1, Math.round(bm.width * k)), h = Math.max(1, Math.round(bm.height * k));
+			const c = Object.assign(document.createElement("canvas"), { width: w, height: h }), x = c.getContext("2d");
+			x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(bm, 0, 0, w, h); bm.close && bm.close();
+			if (lamSach) { const d = x.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) if (.299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2] > LAM_SACH) p[i] = p[i + 1] = p[i + 2] = 255; x.putImageData(d, 0, 0); }
+			const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, "image/jpeg", .9))).arrayBuffer());
+			trang.push({ w, h, jpg });
+		}
+		const n = trang.length, obj = (i, s, bin) => { vt[i] = dai; ghi(i + " 0 obj\n" + s); if (bin) { ghi(bin); ghi("\nendstream"); } ghi("\nendobj\n"); };
+		ghi("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+		obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+		obj(2, "<< /Type /Pages /Count " + n + " /Kids [" + trang.map((_, i) => (3 + i * 3) + " 0 R").join(" ") + "] >>");
+		trang.forEach((t, i) => {
+			const pw = 595, ph = Math.round(t.h * 595 / t.w), so = 3 + i * 3, nd = "q " + pw + " 0 0 " + ph + " 0 0 cm /Im0 Do Q";
+			obj(so, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pw + " " + ph + "] /Resources << /XObject << /Im0 " + (so + 2) + " 0 R >> >> /Contents " + (so + 1) + " 0 R >>");
+			obj(so + 1, "<< /Length " + nd.length + " >>\nstream\n", enc.encode(nd));
+			obj(so + 2, "<< /Type /XObject /Subtype /Image /Width " + t.w + " /Height " + t.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + t.jpg.length + " >>\nstream\n", t.jpg);
+		});
+		const soObj = 3 + n * 3, xr = dai;
+		ghi("xref\n0 " + soObj + "\n0000000000 65535 f \n" + vt.slice(1, soObj).map(o => String(o).padStart(10, "0") + " 00000 n \n").join(""));
+		ghi("trailer\n<< /Size " + soObj + " /Root 1 0 R >>\nstartxref\n" + xr + "\n%%EOF\n");
+		const out = new Uint8Array(dai); let o = 0; phan.forEach(b => { out.set(b, o); o += b.length; }); return out;
+	}
+	async function gomTep(ds, lamSach) {
+		ds = [...ds].filter(Boolean);
+		const pdf = ds.find(laPdf);
+		if (pdf) { if (ds.length > 1) toast("Đã lấy file PDF, bỏ qua các tệp khác"); return pdf; }
+		const anh = ds.filter(laAnh);
+		if (!anh.length) { toast("Chọn file PDF hoặc ảnh (PNG, JPG, WEBP)"); return null; }
+		toast("Đang ghép " + anh.length + " ảnh thành trang đề…");
+		const bytes = await anhSangPdf(anh, lamSach);
+		const ten = (anh.length === 1 ? String(anh[0].name || "anh-dan").replace(/\.\w+$/, "") : "anh-" + anh.length + "-trang") + ".pdf";
+		return new File([bytes], ten, { type: "application/pdf" });
+	}
+	// như oChon nhưng nhận PDF hoặc nhiều ảnh; tha._nhan(ds) dùng cho dán ảnh (Ctrl+V)
+	function oChonPdfAnh(tha, input, nhan, lamSachId, xong) {
+		const nhanDs = async ds => {
+			try { const f = await gomTep(ds, !$(lamSachId) || $(lamSachId).checked); if (!f) return; if (nhan) $(nhan).textContent = f.name + " · " + Math.max(1, Math.round(f.size / 1024)) + " KB"; xong(f); }
+			catch (e) { toast("Không đọc được tệp: " + e.message); }
+		};
+		input.addEventListener("change", () => { nhanDs(input.files); });
+		tha.addEventListener("dragover", e => { e.preventDefault(); tha.classList.add("keo"); });
+		tha.addEventListener("dragleave", () => tha.classList.remove("keo"));
+		tha.addEventListener("drop", e => { e.preventDefault(); tha.classList.remove("keo"); nhanDs(e.dataTransfer.files); });
+		tha._nhan = nhanDs;
+	}
+	document.addEventListener("paste", e => {
+		const ds = [...((e.clipboardData && e.clipboardData.files) || [])].filter(f => laAnh(f) || laPdf(f));
+		if (!ds.length) return;
+		const tab = !$("tabPdfWord").hidden ? $("thaWord") : !$("tabPdfTex").hidden ? $("thaPdfTex") : null;
+		if (!tab || !tab._nhan) return;
+		e.preventDefault(); tab._nhan(ds);
+	});
 	function dsCanhBao(id, ds) { const k = $(id); k.innerHTML = ds.length ? "<ul>" + ds.map(x => "<li>" + x + "</li>").join("") + "</ul>" : ""; k.hidden = !ds.length; }
 
 	/* =================================================================
@@ -125,17 +187,19 @@
 	let sampleClaude = null;
 	const AI = { nguon: window.claude ? "claude" : "gemini", khoaGemini: "", khoaAnthropic: "", mhGemini: "gemini-flash-latest", mhHinhGemini: "gemini-flash-latest", mhAnthropic: "claude-sonnet-5-5", dsGemini: null, dsAnthropic: null, okGemini: false, okAnthropic: false, cheDo: "chinhxac", gop: 2, songSong: 2 };
 	try { Object.assign(AI, JSON.parse(docO("ai") || "{}")); } catch (e) { }
+	// Đợt 2: bỏ Claude API (khoá trả phí) — cấu hình cũ chuyển về Gemini; thêm nhiều khoá Gemini xoay vòng
+	if (AI.nguon === "anthropic") AI.nguon = "gemini";
+	if (!Array.isArray(AI.khoaPhu)) AI.khoaPhu = [];
+	const dsKhoaGemini = () => [...new Set([AI.khoaGemini].concat(AI.khoaPhu).map(k => String(k || "").trim()).filter(Boolean))];
 	const luuAI = () => ghiO("ai", JSON.stringify(AI));
 	const TEN_NGUON = { gemini: "Gemini", claude: "Claude", anthropic: "Claude API", tesseract: "Tesseract" };
 	function aiSanSang() {
-		if (AI.nguon === "gemini") return !!AI.khoaGemini;
-		if (AI.nguon === "anthropic") return !!AI.khoaAnthropic;
+		if (AI.nguon === "gemini") return dsKhoaGemini().length > 0;
 		if (AI.nguon === "claude") return !!sampleClaude;
 		return true;
 	}
 	function capNhatChip() {
-		const ten = AI.nguon === "gemini" ? "<b>Gemini</b> · " + esc(AI.mhGemini)
-			: AI.nguon === "anthropic" ? "<b>Claude API</b> · " + esc(AI.mhAnthropic)
+		const ten = AI.nguon === "gemini" ? "<b>Gemini</b> · " + esc(AI.mhGemini) + (dsKhoaGemini().length > 1 ? " · " + dsKhoaGemini().length + " khoá" : "")
 			: AI.nguon === "claude" ? "<b>Claude</b> · tài khoản của bạn" : "<b>Tesseract</b> · ngoại tuyến, chỉ chữ";
 		const tt = !aiSanSang() ? "loi" : AI.nguon === "gemini" ? (AI.okGemini ? "ok" : "chua") : AI.nguon === "anthropic" ? (AI.okAnthropic ? "ok" : "chua") : "ok";
 		if ($("chipAITen")) { $("chipAITen").innerHTML = aiSanSang() ? ten : "<b>" + TEN_NGUON[AI.nguon] + "</b> · chưa có khoá — bấm để cấu hình"; $("chipAI").dataset.tt = tt; $("chipAI").title = "Cấu hình AI đọc PDF scan"; }
@@ -146,8 +210,12 @@
 	function cauHinhQuet() {
 		if (AI.nguon === "tesseract") return { ocr: "tu", napOcr };
 		const ai = { nguon: AI.nguon, gopTrang: +AI.gop || 1, songSong: +AI.songSong || 2, cheDo: AI.cheDo };
-		if (AI.nguon === "gemini") { ai.khoa = AI.khoaGemini; ai.moHinh = AI.mhGemini; ai.moHinhHinh = AI.mhHinhGemini || AI.mhGemini; }
-		if (AI.nguon === "anthropic") { ai.khoa = AI.khoaAnthropic; ai.moHinh = AI.mhAnthropic; }
+		if (AI.nguon === "gemini") {
+			const ds = dsKhoaGemini();
+			ai.khoa = ds[0]; ai.khoaDs = ds; ai.moHinh = AI.mhGemini; ai.moHinhHinh = AI.mhHinhGemini || AI.mhGemini;
+			// mỗi khoá chạy "songSong" lượt cùng lúc → tổng = songSong × số khoá (tối đa 12)
+			ai.songSong = Math.min(12, (+AI.songSong || 2) * Math.max(1, ds.length));
+		}
 		if (AI.nguon === "claude") ai.sample = sampleClaude;
 		return { ocr: "ai", ai };
 	}
@@ -172,13 +240,12 @@
 		$("nhanClaude").classList.toggle("tat", !coClaude);
 		$("moTaClaude").textContent = coClaude ? "Tài khoản Claude, không cần khoá" : "Chỉ có khi mở web trong claude.ai";
 		$("ghiChuClaude").textContent = sampleClaude ? "Dùng chính tài khoản Claude của bạn, không cần khoá. Lần chạy đầu, Claude hỏi quyền cho trang gửi ảnh trang đề — bấm Cho phép." : "Chế độ này chỉ chạy khi mở web trong Claude (claude.ai). Ở trình duyệt thường, chọn Google Gemini với khoá miễn phí.";
-		$("khoaGemini").value = AI.khoaGemini; $("khoaAnthropic").value = AI.khoaAnthropic;
+		$("khoaGemini").value = AI.khoaGemini;
+		$("dsKhoaPhu").innerHTML = ""; AI.khoaPhu.forEach(k => themDongKhoa(k));
 		dienMoHinh($("mhGemini"), AI.dsGemini, AI.mhGemini, MD_GEMINI);
 		dienMoHinh($("mhHinhGemini"), AI.dsGemini, AI.mhHinhGemini || "gemini-flash-latest", MD_GEMINI_HINH);
-		dienMoHinh($("mhAnthropic"), AI.dsAnthropic, AI.mhAnthropic, MD_ANTH);
 		$("cheDoClaude").value = AI.cheDo; $("gopTrang").value = String(AI.gop); $("songSongAI").value = String(AI.songSong);
 		$("ttGemini").textContent = AI.okGemini && AI.khoaGemini ? "✓ Khoá đã kiểm tra, dùng được." : ""; $("ttGemini").className = "ttKhoa" + (AI.okGemini ? " ok" : "");
-		$("ttAnthropic").textContent = AI.okAnthropic && AI.khoaAnthropic ? "✓ Khoá đã kiểm tra, dùng được." : ""; $("ttAnthropic").className = "ttKhoa" + (AI.okAnthropic ? " ok" : "");
 		$("hdGemini").open = !(AI.khoaGemini && AI.okGemini);
 		hienPhan();
 		if (typeof hop.showModal === "function") hop.showModal(); else hop.setAttribute("open", "");
@@ -193,9 +260,41 @@
 		try { const t = (await navigator.clipboard.readText()).trim(); if (t) { $("khoaGemini").value = t; $("ttGemini").textContent = "Đã dán khoá — bấm Kiểm tra khoá."; $("ttGemini").className = "ttKhoa"; return; } } catch (e) { }
 		$("khoaGemini").focus(); $("ttGemini").textContent = "Trình duyệt không cho dán tự động — bấm vào ô khoá rồi nhấn Ctrl+V."; $("ttGemini").className = "ttKhoa";
 	});
-	[["hienKhoaGemini", "khoaGemini"], ["hienKhoaAnthropic", "khoaAnthropic"]].forEach(([n, o]) => $(n).addEventListener("click", () => { const an = $(o).type === "password"; $(o).type = an ? "text" : "password"; $(n).textContent = an ? "Ẩn" : "Hiện"; }));
+	[["hienKhoaGemini", "khoaGemini"]].forEach(([n, o]) => $(n).addEventListener("click", () => { const an = $(o).type === "password"; $(o).type = an ? "text" : "password"; $(n).textContent = an ? "Ẩn" : "Hiện"; }));
+	// —— nhiều khoá Gemini ——
+	const duoiK = k => "…" + String(k).slice(-4);
+	function themDongKhoa(k) {
+		const ol = $("dsKhoaPhu"); if (ol.children.length >= 15) { toast("Tối đa 16 khoá"); return null; }
+		const li = document.createElement("li");
+		li.innerHTML = '<input type="password" class="khoaPhu" autocomplete="off" spellcheck="false" placeholder="Dán khoá AIza... thêm" aria-label="Khoá Gemini thêm"><button class="nut" type="button" data-l="hien">Hiện</button><button class="nut" type="button" data-l="xoa" aria-label="Xoá khoá này">Xoá</button><span class="ttK" role="status"></span>';
+		li.querySelector("input").value = k || "";
+		li.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const ip = li.querySelector("input"); if (b.dataset.l === "xoa") li.remove(); else { const an = ip.type === "password"; ip.type = an ? "text" : "password"; b.textContent = an ? "Ẩn" : "Hiện"; } });
+		ol.appendChild(li); return li;
+	}
+	const tachKhoa = t => (String(t).match(/AIza[0-9A-Za-z_\-]{20,}/g) || []);
+	function khoaPhuTuO() { return [...$("dsKhoaPhu").querySelectorAll("input.khoaPhu")].map(i => i.value.trim()).filter(Boolean); }
+	$("themKhoa").addEventListener("click", () => { const li = themDongKhoa(""); if (li) li.querySelector("input").focus(); });
+	$("danNhieuKhoa").addEventListener("click", async () => {
+		let t = ""; try { t = await navigator.clipboard.readText(); } catch (e) { }
+		if (!t) t = prompt("Dán các khoá Gemini (mỗi khoá một dòng hoặc cách nhau bởi dấu phẩy):") || "";
+		const co = new Set([$("khoaGemini").value.trim()].concat(khoaPhuTuO())), moi = tachKhoa(t).filter(k => !co.has(k));
+		moi.forEach(k => { if (!$("khoaGemini").value.trim()) $("khoaGemini").value = k; else themDongKhoa(k); });
+		toast(moi.length ? "Đã thêm " + moi.length + " khoá — bấm Kiểm tra tất cả" : "Không thấy khoá mới (khoá Gemini bắt đầu bằng AIza)");
+	});
+	// dán nhiều khoá vào ô chính → tự tách ra các dòng
+	$("khoaGemini").addEventListener("input", () => { const ds = tachKhoa($("khoaGemini").value); if (ds.length > 1) { $("khoaGemini").value = ds[0]; const co = new Set(khoaPhuTuO()); ds.slice(1).filter(k => !co.has(k)).forEach(k => themDongKhoa(k)); } });
+	$("ktTatCa").addEventListener("click", async () => {
+		if (!coBo("aiDsMoHinh")) { toast("Bộ luật chưa có chức năng AI"); return; }
+		const nut = $("ktTatCa"); nut.disabled = true;
+		const kt = async (khoa, el) => { if (!khoa) return; el.textContent = "Đang kiểm tra…"; el.className = el.className.replace(/ ?(ok|loi)/g, ""); try { const ds = await bo().aiDsMoHinh({ nguon: "gemini", khoa }); el.textContent = "✓ " + duoiK(khoa) + " dùng được (" + ds.length + " mô hình)"; el.className += " ok"; return true; } catch (e) { el.textContent = "✗ " + duoiK(khoa) + ": " + e.message; el.className += " loi"; return false; } };
+		try {
+			const viec = [kt($("khoaGemini").value.trim(), $("ttGemini")).then(ok => { if (ok) AI.okGemini = true; })];
+			$("dsKhoaPhu").querySelectorAll("li").forEach(li => viec.push(kt(li.querySelector("input").value.trim(), li.querySelector(".ttK"))));
+			await Promise.all(viec);
+		} finally { nut.disabled = false; }
+	});
 	async function kiemTra(nguon) {
-		const o = nguon === "gemini" ? { khoa: "khoaGemini", tt: "ttGemini", sel: "mhGemini", nut: "ktGemini" } : { khoa: "khoaAnthropic", tt: "ttAnthropic", sel: "mhAnthropic", nut: "ktAnthropic" };
+		const o = { khoa: "khoaGemini", tt: "ttGemini", sel: "mhGemini", nut: "ktGemini" };
 		const khoa = $(o.khoa).value.trim();
 		const tt = $(o.tt);
 		if (!khoa) { tt.textContent = "Dán khoá vào ô trên trước."; tt.className = "ttKhoa loi"; return; }
@@ -205,26 +304,24 @@
 			const ds = await bo().aiDsMoHinh({ nguon, khoa });
 			const nho2 = ds.slice(0, 60).map(m => ({ id: m.id, ten: m.ten }));
 			const chonCu = $(o.sel).value;
-			if (nguon === "gemini") { AI.dsGemini = nho2; AI.okGemini = true; AI.khoaGemini = khoa; }
-			else { AI.dsAnthropic = nho2; AI.okAnthropic = true; AI.khoaAnthropic = khoa; }
+			AI.dsGemini = nho2; AI.okGemini = true; AI.khoaGemini = khoa;
 			const giu = nho2.some(m => m.id === chonCu) ? chonCu : nho2.length ? nho2[0].id : chonCu;
-			dienMoHinh($(o.sel), nho2, giu, nguon === "gemini" ? MD_GEMINI : MD_ANTH);
+			dienMoHinh($(o.sel), nho2, giu, MD_GEMINI);
 			if (nguon === "gemini") { const cu2 = $("mhHinhGemini").value; const uu = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-pro-latest"]; const giu2 = nho2.some(m => m.id === cu2) ? cu2 : (uu.find(x => nho2.some(m => m.id === x)) || giu); dienMoHinh($("mhHinhGemini"), nho2, giu2, MD_GEMINI_HINH); }
 			tt.textContent = "✓ Khoá dùng được — " + nho2.length + " mô hình. Đã chọn sẵn mô hình phù hợp nhất. Bấm Lưu cấu hình.";
 			if (nguon === "gemini") $("hdGemini").open = false;
 			tt.className = "ttKhoa ok";
-		} catch (e) { tt.textContent = "✗ " + e.message; tt.className = "ttKhoa loi"; if (nguon === "gemini") AI.okGemini = false; else AI.okAnthropic = false; }
+		} catch (e) { tt.textContent = "✗ " + e.message; tt.className = "ttKhoa loi"; AI.okGemini = false; }
 		finally { $(o.nut).disabled = false; }
 	}
 	$("ktGemini").addEventListener("click", () => kiemTra("gemini"));
-	$("ktAnthropic").addEventListener("click", () => kiemTra("anthropic"));
 	$("dongAI").addEventListener("click", () => hop.close());
 	$("formAI").addEventListener("submit", () => {
 		const n = (hop.querySelector('input[name="nguonAI"]:checked') || {}).value || AI.nguon;
-		const kG = $("khoaGemini").value.trim(), kA = $("khoaAnthropic").value.trim();
+		let kG = $("khoaGemini").value.trim(); const phu = khoaPhuTuO().filter(k => k !== kG);
+		if (!kG && phu.length) kG = phu.shift();
 		if (kG !== AI.khoaGemini) AI.okGemini = false;
-		if (kA !== AI.khoaAnthropic) AI.okAnthropic = false;
-		Object.assign(AI, { nguon: n, khoaGemini: kG, khoaAnthropic: kA, mhGemini: $("mhGemini").value, mhHinhGemini: $("mhHinhGemini").value, mhAnthropic: $("mhAnthropic").value, cheDo: $("cheDoClaude").value, gop: +$("gopTrang").value || 1, songSong: +$("songSongAI").value || 2 });
+		Object.assign(AI, { nguon: n, khoaGemini: kG, khoaPhu: [...new Set(phu)], mhGemini: $("mhGemini").value, mhHinhGemini: $("mhHinhGemini").value, cheDo: $("cheDoClaude").value, gop: +$("gopTrang").value || 1, songSong: +$("songSongAI").value || 2 });
 		luuAI(); capNhatChip(); toast("Đã lưu cấu hình AI");
 	});
 	if ($("chipAI")) $("chipAI").addEventListener("click", moHopAI);
@@ -238,19 +335,20 @@
 	/* =================================================================
 	   CHỨC NĂNG 1: PDF → LaTeX
 	   ================================================================= */
-	oChon($("thaPdfTex"), $("pdfTex"), "tenPdfTex");
+	let tepTex = null;
+	oChonPdfAnh($("thaPdfTex"), $("pdfTex"), "tenPdfTex", "lamSachTex", f => { tepTex = f; });
 	let kqTex = null, tenTex = "de-thi";
 	$("nutPdfTex").addEventListener("click", async function () {
-		const f = $("pdfTex").files && $("pdfTex").files[0];
+		const f = tepTex;
 		if (!coBo("pdfSangLatex")) { bao("ttPdfTex", CHUA_CO, "loi"); return; }
-		if (!f) { bao("ttPdfTex", "Chọn file PDF đề trước.", "loi"); return; }
+		if (!f) { bao("ttPdfTex", "Chọn file PDF hoặc ảnh đề trước (có thể dán ảnh bằng Ctrl+V).", "loi"); return; }
 		const nut = this; nut.disabled = true; $("nhomPdfTex").hidden = true;
 		try {
 			bao("ttPdfTex", "Đang tải thư viện đọc PDF…");
 			await Promise.all([napPdf(), napKatex()]);
 			const scan = $("ptScan").value === "khong" ? { ocr: "khong" } : cauHinhQuet();
 			if (scan.ocr === "ai" && !(bo()._quet && bo()._quet.docNhomAI)) throw new Error(CHUA_CO);
-			const r = await bo().pdfSangLatex(new Uint8Array(await f.arrayBuffer()), Object.assign(scan, { baoTienDo: m => bao("ttPdfTex", m) }));
+			const r = await bo().pdfSangLatex(new Uint8Array(await f.arrayBuffer()), Object.assign(scan, { baoTienDo: m => bao("ttPdfTex", m), lamSachNen: $("lamSachTex").checked ? LAM_SACH : 0 }));
 			let code = r.tex, soSua = 0;
 			if ($("ptChuan").checked && coBo("chuanHoa")) { const c = bo().chuanHoa(r.tex, luatHienTai()); code = c.ketQua; soSua = c.canhBao.length; }
 			kqTex = { code, anh: r.anh }; tenTex = tenGoc(f);
@@ -355,7 +453,7 @@
 	}
 	async function chonTepWord(f) {
 		if (!f) return;
-		if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") { toast("Chọn file .pdf"); return; }
+		if (!laPdf(f)) { toast("Chọn file PDF hoặc ảnh"); return; }
 		try { await napPdf(); } catch (e) { toast(e.message); return; }
 		W.file = f; W.bytes = new Uint8Array(await f.arrayBuffer());
 		if (W.pdf) try { W.pdf.destroy(); } catch (e) { }
@@ -395,7 +493,7 @@
 	function xoaKQ() {
 		Object.values(W.anhUrl).forEach(u => URL.revokeObjectURL(u)); W.anhUrl = {};
 		W.kq = null; $("nutTaiWord").disabled = true; $("maTexW").value = ""; $("tienDo").hidden = true;
-		veCB([]); veXem();
+		veCB([]); veXem(); veHinhCat();
 	}
 	dsTrangEl.addEventListener("click", e => { const el = e.target.closest(".the"); if (!el || W.dangQuet) return; const t = W.trang[+el.dataset.p - 1]; chonThe(t, !t.chon); capNhatDem(); });
 	dsTrangEl.addEventListener("keydown", e => { if (e.key !== " " && e.key !== "Enter") return; const el = e.target.closest(".the"); if (!el) return; e.preventDefault(); el.click(); });
@@ -412,7 +510,7 @@
 		W.epAI = !W.epAI; $("epAIW").setAttribute("aria-pressed", W.epAI ? "true" : "false");
 		capNhatDem();
 	});
-	oChon($("thaWord"), $("pdfWord"), null, chonTepWord);
+	oChonPdfAnh($("thaWord"), $("pdfWord"), null, "lamSachW", chonTepWord);
 	$("doiTepW").addEventListener("click", () => $("pdfWord").click());
 	const dai = document.querySelector(".dai");
 	dai.addEventListener("dragover", e => { if (W.file) e.preventDefault(); });
@@ -646,7 +744,77 @@
 	let henVe = 0;
 	$("maTexW").addEventListener("input", () => { clearTimeout(henVe); henVe = setTimeout(veXem, 450); });
 	["wTieuDe", "wLoiGiai", "wGach"].forEach(k => $(k).addEventListener("change", veXem));
-	const KQ_TAB = [["kqXem", "manXem"], ["kqMa", "manMa"], ["kqCB", "manCB"]];
+	// —— Hình cắt: liệt kê hình web cắt sẵn, cho cắt lại trên trang gốc ——
+	function veHinhCat() {
+		const ul = $("dsHinhCat"), anh = (W.kq && W.kq.anh) || {}, ds = Object.keys(anh).sort((a, b) => (parseInt(a.replace(/\D/g, "")) || 0) - (parseInt(b.replace(/\D/g, "")) || 0));
+		$("demHinh").textContent = ds.length;
+		if (!ds.length) { ul.innerHTML = '<li class="trong">Không có hình nào được cắt.</li>'; return; }
+		ul.innerHTML = ds.map(k => { const v = anh[k]; return '<li data-k="' + esc(k) + '"><div class="anhNho"><img alt="' + esc(k) + '" src="' + (W.anhUrl[k] || "") + '"></div><div class="ttHinh"><b>' + esc(k) + "</b><span>" + (v.p ? "Trang " + v.p + " · " : "") + (v.wPt / 28.3465).toFixed(1) + " × " + (v.hPt / 28.3465).toFixed(1) + " cm" + (v.daCatLai ? " · <i>đã cắt lại</i>" : "") + '</span></div><button class="nut" type="button" data-l="cat">Cắt lại</button></li>'; }).join("");
+	}
+	$("dsHinhCat").addEventListener("click", e => { const b = e.target.closest('button[data-l="cat"]'); if (b) moCat(b.closest("li").dataset.k); });
+	const CAT = { k: null, p: 1, sc: 1, khung: null, pg: null };
+	async function veTrangCat() {
+		const pg = await W.pdf.getPage(CAT.p), vp0 = pg.getViewport({ scale: 1 });
+		const rong = Math.min(window.innerWidth - 60, 900);
+		CAT.sc = rong / vp0.width; CAT.W = vp0.width; CAT.H = vp0.height;
+		const vp = pg.getViewport({ scale: CAT.sc }), c = $("canvasCat");
+		c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+		const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+		await pg.render({ canvasContext: x, viewport: vp, canvas: c }).promise;
+		veKhung();
+	}
+	function veKhung() {
+		const k = $("khungCat"), v = CAT.khung;
+		$("dungCat").disabled = !v || v[2] - v[0] < 4 || v[3] - v[1] < 4;
+		if (!v) { k.hidden = true; $("coCat").textContent = "Chưa có khung — kéo trên trang để vẽ"; return; }
+		k.hidden = false; Object.assign(k.style, { left: v[0] * CAT.sc + "px", top: v[1] * CAT.sc + "px", width: (v[2] - v[0]) * CAT.sc + "px", height: (v[3] - v[1]) * CAT.sc + "px" });
+		$("coCat").textContent = ((v[2] - v[0]) / 28.3465).toFixed(1) + " × " + ((v[3] - v[1]) / 28.3465).toFixed(1) + " cm";
+	}
+	async function moCat(k) {
+		if (!W.pdf || !W.kq || !W.kq.anh[k]) return;
+		const v = W.kq.anh[k];
+		CAT.k = k; CAT.p = v.p || (W.trang.find(t => t.chon) || { p: 1 }).p; CAT.khung = v.vung && v.p === CAT.p ? v.vung.slice() : null;
+		$("tenHinhCat").textContent = k;
+		$("trangCat").innerHTML = W.trang.map(t => '<option value="' + t.p + '"' + (t.p === CAT.p ? " selected" : "") + ">" + t.p + "</option>").join("");
+		const hop2 = $("hopCat"); if (typeof hop2.showModal === "function") hop2.showModal(); else hop2.setAttribute("open", "");
+		await veTrangCat();
+	}
+	$("trangCat").addEventListener("change", async () => { CAT.p = +$("trangCat").value; const v = W.kq.anh[CAT.k]; CAT.khung = v && v.vung && v.p === CAT.p ? v.vung.slice() : null; await veTrangCat(); });
+	(() => {
+		const vc = $("vungCat"); let goc = null;
+		const diem = e => { const r = $("canvasCat").getBoundingClientRect(); return [Math.max(0, Math.min(CAT.W, (e.clientX - r.left) / CAT.sc)), Math.max(0, Math.min(CAT.H, (e.clientY - r.top) / CAT.sc))]; };
+		vc.addEventListener("pointerdown", e => { if (e.button > 0) return; e.preventDefault(); vc.setPointerCapture(e.pointerId); goc = diem(e); CAT.khung = [goc[0], goc[1], goc[0], goc[1]]; veKhung(); });
+		vc.addEventListener("pointermove", e => { if (!goc) return; const d = diem(e); CAT.khung = [Math.min(goc[0], d[0]), Math.min(goc[1], d[1]), Math.max(goc[0], d[0]), Math.max(goc[1], d[1])]; veKhung(); });
+		const xong = () => { goc = null; };
+		vc.addEventListener("pointerup", xong); vc.addEventListener("pointercancel", xong);
+	})();
+	const dongCat = () => $("hopCat").close();
+	$("dongCat").addEventListener("click", dongCat); $("huyCat").addEventListener("click", dongCat);
+	$("dungCat").addEventListener("click", async () => {
+		const k = CAT.k, v = CAT.khung; if (!k || !v) return;
+		$("dungCat").disabled = true;
+		try {
+			const pg = await W.pdf.getPage(CAT.p), s = 3, vp = pg.getViewport({ scale: s });
+			const w = Math.max(1, Math.round((v[2] - v[0]) * s)), h = Math.max(1, Math.round((v[3] - v[1]) * s));
+			const toan = Object.assign(document.createElement("canvas"), { width: Math.ceil(vp.width), height: Math.ceil(vp.height) }), tx = toan.getContext("2d");
+			tx.fillStyle = "#fff"; tx.fillRect(0, 0, toan.width, toan.height);
+			await pg.render({ canvasContext: tx, viewport: vp, canvas: toan }).promise;
+			const c = Object.assign(document.createElement("canvas"), { width: w, height: h }), x = c.getContext("2d");
+			x.drawImage(toan, Math.round(v[0] * s), Math.round(v[1] * s), w, h, 0, 0, w, h);
+			if ($("lamSachW").checked) { const d = x.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) if (.299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2] > LAM_SACH) p[i] = p[i + 1] = p[i + 2] = 255; x.putImageData(d, 0, 0); }
+			const png = new Uint8Array(await (await new Promise(r => c.toBlob(r, "image/png"))).arrayBuffer());
+			const cu = W.kq.anh[k];
+			W.kq.anh[k] = Object.assign({}, cu, { png, wPt: v[2] - v[0], hPt: v[3] - v[1], p: CAT.p, vung: v.slice(), daCatLai: true });
+			if (W.anhUrl[k]) URL.revokeObjectURL(W.anhUrl[k]);
+			W.anhUrl[k] = URL.createObjectURL(new Blob([png], { type: "image/png" }));
+			// cập nhật bề rộng trong mã LaTeX theo khung mới (giữ tối đa 17 cm như bộ luật)
+			const rong = Math.min(17, +((v[2] - v[0]) / 28.3465).toFixed(1)), re = new RegExp("(\\\\includegraphics\\[[^\\]]*?width=)[\\d.]+(cm\\]\\{" + k.replace(/\./g, "\\.") + "\\})", "g");
+			$("maTexW").value = $("maTexW").value.replace(re, "$1" + rong + "$2");
+			W.kq.code = $("maTexW").value;
+			veHinhCat(); veXem(); dongCat(); toast("Đã cắt lại " + k);
+		} catch (e) { toast("Không cắt được: " + e.message); $("dungCat").disabled = false; }
+	});
+	const KQ_TAB = [["kqXem", "manXem"], ["kqMa", "manMa"], ["kqCB", "manCB"], ["kqHinh", "manHinh"]];
 	KQ_TAB.forEach(([n, m], i) => {
 		$(n).addEventListener("click", () => KQ_TAB.forEach(([n2, m2]) => { const on = n2 === n; $(n2).setAttribute("aria-selected", on); $(n2).tabIndex = on ? 0 : -1; $(m2).hidden = !on; }));
 		$(n).addEventListener("keydown", e => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const j = (i + (e.key === "ArrowRight" ? 1 : KQ_TAB.length - 1)) % KQ_TAB.length; $(KQ_TAB[j][0]).click(); $(KQ_TAB[j][0]).focus(); });
@@ -702,7 +870,7 @@
 		try {
 			baoTD("Đang tải thư viện…", "", 0);
 			await Promise.all([napPdf(), napKatex(), napZip()]);
-			const r = await bo().pdfSangLatex(W.bytes.slice(), Object.assign(cfg, { trangChon: chon.map(t => t.p), signal: W.ac.signal, baoTienDo: m => baoTD(m), baoTrang }));
+			const r = await bo().pdfSangLatex(W.bytes.slice(), Object.assign(cfg, { trangChon: chon.map(t => t.p), signal: W.ac.signal, baoTienDo: m => baoTD(m), baoTrang, lamSachNen: $("lamSachW").checked ? LAM_SACH : 0 }));
 			const tieuDe = [];
 			for (const l of r.tex.split("\n")) { if (/^\\(caulc|cauds|caukq|cautl)|^\\begin\{ex\}/.test(l)) break; const m = l.match(/^%\s?(.*)$/); if (m && m[1].trim()) tieuDe.push("\\textbf{" + m[1].trim() + "}"); }
 			let code = r.tex;
@@ -711,7 +879,7 @@
 			Object.keys(r.anh).forEach(k => { W.anhUrl[k] = URL.createObjectURL(new Blob([r.anh[k].png], { type: "image/png" })); });
 			W.kq = { code, anh: r.anh, tieuDe, canhBao: r.canhBao.filter(x => !/includegraphics/.test(x)), chua: r.trangChuaDoc || [] };
 			$("maTexW").value = code;
-			veXem(); veCB(W.kq.canhBao, W.kq.chua);
+			veXem(); veCB(W.kq.canhBao, W.kq.chua); veHinhCat();
 			const soCau = (code.match(/\\begin\{ex\}/g) || []).length, soHinh = Object.keys(r.anh).length;
 			$("nutTaiWord").disabled = false;
 			$("thanhTD").style.width = "100%";

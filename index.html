@@ -157,8 +157,8 @@
 	</nav>
 	<div class="tabMenu" id="conCongCu" role="tablist" aria-label="Công cụ chuyển đổi" hidden>
 		<button type="button" role="tab" id="nutTabChuan" aria-selected="true" aria-controls="tabChuan"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg><span>Chuẩn hoá code</span></button>
-		<button type="button" role="tab" id="nutTabPdfTex" aria-selected="false" aria-controls="tabPdfTex" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M10 13l-2 2 2 2M14 13l2 2-2 2"/></svg><span>PDF → LaTeX</span></button>
-		<button type="button" role="tab" id="nutTabPdfWord" aria-selected="false" aria-controls="tabPdfWord" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>PDF → Word</span></button>
+		<button type="button" role="tab" id="nutTabPdfTex" aria-selected="false" aria-controls="tabPdfTex" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M10 13l-2 2 2 2M14 13l2 2-2 2"/></svg><span>PDF/Ảnh → LaTeX</span></button>
+		<button type="button" role="tab" id="nutTabPdfWord" aria-selected="false" aria-controls="tabPdfWord" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>PDF/Ảnh → Word</span></button>
 		<button type="button" role="tab" id="nutTabTexWord" aria-selected="false" aria-controls="tabTexWord" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 1.6 6L10 11l1.4 4L13 9M15 9h3"/></svg><span>LaTeX → Word</span></button>
 		<button type="button" role="tab" id="nutTabWordTex" aria-selected="false" aria-controls="tabWordTex" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M12 9v7"/></svg><span>Word → LaTeX</span></button>
 	</div>
@@ -260,15 +260,16 @@
 <!-- TAB: PDF -> LaTeX -->
 <section class="manTab" id="tabPdfTex" role="tabpanel" aria-labelledby="nutTabPdfTex" hidden>
 	<div class="cdO">
-		<h2>PDF → LaTeX</h2>
-		<p class="moTa">Chọn file PDF đề, web dựng lại code LaTeX theo mẫu ex_test (công thức, câu trắc nghiệm, đúng sai, trả lời ngắn, lời giải) và chuẩn hoá theo bộ luật. Hình vẽ được cắt thành ảnh, tải kèm file .zip.</p>
+		<h2>PDF/Ảnh → LaTeX</h2>
+		<p class="moTa">Chọn file PDF đề hoặc ảnh chụp đề (tải lên, kéo thả hay dán bằng Ctrl+V; nhiều ảnh thành nhiều trang), web dựng lại code LaTeX theo mẫu ex_test (công thức, câu trắc nghiệm, đúng sai, trả lời ngắn, lời giải) và chuẩn hoá theo bộ luật. Hình vẽ được cắt thành ảnh, tải kèm file .zip.</p>
 		<label class="cdTha" id="thaPdfTex">
-			<b>Chọn hoặc kéo thả file PDF vào đây</b>
+			<b>Chọn, kéo thả file PDF / ảnh vào đây — hoặc dán ảnh (Ctrl+V)</b>
 			<span id="tenPdfTex">PDF xuất từ LaTeX / Word đọc trực tiếp; PDF scan, ảnh chụp do AI đọc cả công thức và hình</span>
-			<input type="file" id="pdfTex" accept="application/pdf,.pdf">
+			<input type="file" id="pdfTex" accept="application/pdf,.pdf,image/*" multiple>
 		</label>
 		<div class="cdHang">
 			<label><input type="checkbox" id="ptChuan" checked> Chuẩn hoá theo bộ luật</label>
+			<label title="Làm trắng nền và watermark màu nhạt trên ảnh, trang scan trước khi nhận dạng và cắt hình"><input type="checkbox" id="lamSachTex" checked> Làm sạch nền / watermark</label>
 			<label>Trang scan <select id="ptScan"><option value="ai">Đọc theo cấu hình AI</option><option value="khong">Bỏ qua</option></select></label>
 			<button class="nut nutCauHinh" id="ptCauHinh" type="button">Cấu hình AI</button>
 			<button class="nut chinh" id="nutPdfTex" type="button">Chuyển sang LaTeX</button>
@@ -289,7 +290,7 @@
 <section class="manTab" id="tabPdfWord" role="tabpanel" aria-labelledby="nutTabPdfWord" hidden>
 	<div class="xuong">
 		<div class="xuongDau">
-			<h2>PDF → Word <small>Công thức MathType hoặc Equation · hình cắt từ PDF · đúng mẫu trắc nghiệm, đúng sai, trả lời ngắn</small></h2>
+			<h2>PDF/Ảnh → Word <small>Công thức MathType hoặc Equation · hình cắt từ PDF · đúng mẫu trắc nghiệm, đúng sai, trả lời ngắn</small></h2>
 			<button class="chipAI" id="chipAI" type="button" data-tt="chua" aria-haspopup="dialog">
 				<span class="cham" aria-hidden="true"></span>
 				<span class="tenAI" id="chipAITen">Chưa cấu hình AI</span>
@@ -300,9 +301,9 @@
 			<aside class="khoi dai" aria-label="Các trang PDF">
 				<label class="thaTep" id="thaWord">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6"/><path d="m9.5 14.5 2.5-2.5 2.5 2.5"/></svg>
-					<b>Chọn hoặc kéo thả file đề PDF</b>
-					<span>PDF xuất từ Word, LaTeX đọc trực tiếp, không tốn lượt AI. PDF scan, ảnh chụp do AI đọc cả công thức và hình.</span>
-					<input type="file" id="pdfWord" accept="application/pdf,.pdf">
+					<b>Chọn, kéo thả file đề PDF / ảnh — hoặc dán ảnh (Ctrl+V)</b>
+					<span>PDF xuất từ Word, LaTeX đọc trực tiếp, không tốn lượt AI. PDF scan, ảnh chụp do AI đọc cả công thức và hình. Nhiều ảnh được ghép thành nhiều trang.</span>
+					<input type="file" id="pdfWord" accept="application/pdf,.pdf,image/*" multiple>
 				</label>
 				<div class="daiDau" id="daiDau" hidden>
 					<div class="tepPdf">
@@ -346,6 +347,7 @@
 						<label class="bat"><input type="checkbox" id="wLoiGiai" checked> Lời giải</label>
 						<label class="bat"><input type="checkbox" id="wGach" checked> Gạch chân đáp án</label>
 						<label class="bat"><input type="checkbox" id="wBangDA" checked> Bảng đáp án</label>
+						<label class="bat" title="Làm trắng nền và watermark màu nhạt trên ảnh, trang scan trước khi nhận dạng và cắt hình"><input type="checkbox" id="lamSachW" checked> Làm sạch nền / watermark</label>
 					</div>
 					<p class="meoCT" id="meoCT"></p>
 				</div>
@@ -353,6 +355,7 @@
 					<button type="button" role="tab" id="kqXem" aria-selected="true" aria-controls="manXem">Bản in thử</button>
 					<button type="button" role="tab" id="kqMa" aria-selected="false" aria-controls="manMa" tabindex="-1">Mã LaTeX</button>
 					<button type="button" role="tab" id="kqCB" aria-selected="false" aria-controls="manCB" tabindex="-1">Cần soát <span class="dem" id="demCB">0</span></button>
+					<button type="button" role="tab" id="kqHinh" aria-selected="false" aria-controls="manHinh" tabindex="-1">Hình cắt <span class="dem" id="demHinh">0</span></button>
 				</div>
 				<div class="manKQ" id="manXem" role="tabpanel" aria-labelledby="kqXem"><div class="toDe" id="toDe"></div></div>
 				<div class="manKQ" id="manMa" role="tabpanel" aria-labelledby="kqMa" hidden>
@@ -360,6 +363,10 @@
 					<textarea class="maTex" id="maTexW" spellcheck="false" aria-label="Mã LaTeX của đề"></textarea>
 				</div>
 				<div class="manKQ" id="manCB" role="tabpanel" aria-labelledby="kqCB" hidden><ul class="dsCB" id="dsCBW"><li class="trong">Chưa có gì cần soát.</li></ul></div>
+				<div class="manKQ" id="manHinh" role="tabpanel" aria-labelledby="kqHinh" hidden>
+					<div class="hangMa"><span>Các hình web đã cắt sẵn để chèn vào Word. Hình nào chưa vừa ý, bấm <b>Cắt lại</b> rồi kéo khung mới trên trang gốc.</span></div>
+					<ul class="dsHinhCat" id="dsHinhCat"><li class="trong">Chưa có hình nào.</li></ul>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -1888,6 +1895,15 @@ Lớp: ...</textarea></div>
 
 	</section>
 </main>
+<dialog class="hopCat" id="hopCat" aria-labelledby="hopCatTieuDe">
+	<div class="dauHop">
+		<div><h2 id="hopCatTieuDe">Cắt lại <span id="tenHinhCat">hình</span></h2><p>Kéo chuột hoặc ngón tay trên trang để vẽ khung mới. Khung đỏ là vùng đang dùng.</p></div>
+		<button class="dong" type="button" id="dongCat" aria-label="Đóng">×</button>
+	</div>
+	<div class="hangCat"><label>Trang <select id="trangCat"></select></label><span id="coCat" class="coCat"></span></div>
+	<div class="vungCat" id="vungCat"><canvas id="canvasCat"></canvas><div class="khungCat" id="khungCat" hidden></div></div>
+	<div class="chanHop"><button class="nut" type="button" id="huyCat">Huỷ</button><button class="nut chinh" type="button" id="dungCat" disabled>Dùng vùng này</button></div>
+</dialog>
 <dialog class="hopAI" id="hopAI" aria-labelledby="hopAITieuDe">
 	<form method="dialog" id="formAI">
 		<div class="dauHop">
@@ -1898,7 +1914,6 @@ Lớp: ...</textarea></div>
 			<div class="nguonAI" role="radiogroup" aria-label="Dịch vụ AI">
 				<label><input type="radio" name="nguonAI" value="gemini"><b>Google Gemini</b><span>Khoá miễn phí của bạn</span></label>
 				<label id="nhanClaude"><input type="radio" name="nguonAI" value="claude"><b>Claude</b><span id="moTaClaude">Tài khoản Claude, không cần khoá</span></label>
-				<label><input type="radio" name="nguonAI" value="anthropic"><b>Claude API</b><span>Khoá trả phí theo lượt</span></label>
 				<label><input type="radio" name="nguonAI" value="tesseract"><b>Không dùng AI</b><span>Tesseract · chỉ đọc chữ</span></label>
 			</div>
 
@@ -1917,6 +1932,11 @@ Lớp: ...</textarea></div>
 				<label class="truong" for="khoaGemini">Khoá API Gemini</label>
 				<div class="oKhoa"><input type="password" id="khoaGemini" autocomplete="off" spellcheck="false" placeholder="Dán khoá AIza... vào đây"><button class="nut" type="button" id="danGemini">Dán</button><button class="nut" type="button" id="hienKhoaGemini">Hiện</button><button class="nut" type="button" id="ktGemini">Kiểm tra khoá</button></div>
 				<div class="ttKhoa" id="ttGemini" role="status"></div>
+				<div class="nhieuKhoa">
+					<div class="nhieuKhoaDau"><b>Khoá Gemini thêm</b><span>Mỗi khoá (từ một Gmail khác) có hạn mức riêng. Nhiều khoá chạy song song, hết lượt hoặc quá tải (429) tự chuyển khoá khác.</span></div>
+					<ol class="dsKhoaPhu" id="dsKhoaPhu"></ol>
+					<div class="hangNutKhoa"><button class="nut" type="button" id="themKhoa">+ Thêm khoá</button><button class="nut" type="button" id="danNhieuKhoa" title="Dán một lần nhiều khoá, mỗi khoá một dòng">Dán nhiều khoá</button><button class="nut" type="button" id="ktTatCa">Kiểm tra tất cả</button></div>
+				</div>
 				<label class="truong">Mô hình<select id="mhGemini"><option value="gemini-flash-latest">gemini-flash-latest (khuyên dùng)</option></select></label>
 				<label class="truong">Mô hình cho hình vẽ (Word → LaTeX)<select id="mhHinhGemini"><option value="gemini-flash-latest">gemini-flash-latest</option></select></label>
 				<p class="ghiChuAI">Nhận dạng hình (đồ thị, hình không gian, ảnh thực tế) cần mô hình nhìn ảnh tốt hơn chữ: nên chọn <b>gemini-flash-latest</b> hoặc bản <b>pro</b> nếu khoá của bạn có. Chữ và công thức vẫn dùng mô hình ở trên.</p>
@@ -1928,24 +1948,13 @@ Lớp: ...</textarea></div>
 				<label class="truong">Chế độ<select id="cheDoClaude"><option value="chinhxac">Chính xác</option><option value="nhanh">Nhanh</option></select></label>
 			</div>
 
-			<div class="phanAI" data-nguon="anthropic" hidden>
-				<ol class="buoc">
-					<li>Mở <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>, nạp tiền và tạo khoá.</li>
-					<li>Dán khoá (bắt đầu bằng sk-ant-…) vào ô dưới và bấm <b>Kiểm tra khoá</b>.</li>
-				</ol>
-				<div class="oKhoa"><input type="password" id="khoaAnthropic" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." aria-label="Khoá Claude API"><button class="nut" type="button" id="hienKhoaAnthropic">Hiện</button><button class="nut" type="button" id="ktAnthropic">Kiểm tra khoá</button></div>
-				<div class="ttKhoa" id="ttAnthropic" role="status"></div>
-				<label class="truong">Mô hình<select id="mhAnthropic"><option value="claude-sonnet-5-5">claude-sonnet-5-5</option><option value="claude-haiku-5-5">claude-haiku-5-5</option></select></label>
-				<p class="ghiChuAI">Tính phí theo lượng dùng trên tài khoản Anthropic của bạn. Khoá chỉ lưu trong trình duyệt máy này và chỉ gửi tới Anthropic.</p>
-			</div>
-
 			<div class="phanAI" data-nguon="tesseract" hidden>
 				<p class="ghiChuAI">Nhận dạng chữ ngay trên máy, không cần mạng sau lần tải đầu, không tốn lượt. Chỉ đọc được chữ: công thức toán phải gõ lại; hình vẽ vẫn được cắt tự động.</p>
 			</div>
 
 			<div class="nangCao" id="nangCaoAI">
 				<label class="truong">Số trang mỗi lượt gọi<select id="gopTrang"><option value="1">1 trang</option><option value="2">2 trang</option><option value="3">3 trang</option></select></label>
-				<label class="truong">Số lượt chạy cùng lúc<select id="songSongAI"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+				<label class="truong">Số lượt chạy cùng lúc (mỗi khoá)<select id="songSongAI"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
 			</div>
 		</div>
 		<div class="chanHop">
