@@ -1,0 +1,325 @@
+%==================================================================
+%  FILE MAIN CHUẨN — DỰ ÁN LATEX ĐỀ THI
+%  Trưởng dự án : Trương Đăng Khoa
+%  Biên dịch    : pdfLaTeX (biên dịch 2 lần để cập nhật đáp án & số trang)
+%  Mã hoá       : UTF-8
+%  Thư mục      : main.tex, ex_test.sty
+%==================================================================
+\documentclass[12pt,a4paper]{article}
+
+%------------------------------------------------------------------
+% 1. FONT CHỮ & KHỔ GIẤY
+%------------------------------------------------------------------
+\usepackage{fourier}
+\usepackage[
+top=1.5cm, bottom=1.8cm,
+left=2cm, right=1.5cm,
+headheight=15pt, headsep=4mm, footskip=8mm
+]{geometry}
+
+%------------------------------------------------------------------
+% 2. GÓI TOÁN HỌC & GÓI ĐỀ THI (nạp amsmath/amssymb trước ex_test)
+%------------------------------------------------------------------
+\usepackage{amsmath,amssymb, fontawesome}
+
+% Tuỳ chọn chế độ xuất bản của ex_test:
+%   [dethi]    : đề cho học sinh (ẩn đáp án, ẩn lời giải)
+%   [loigiai]  : hiện đáp án và lời giải
+%   [solcolor] : tô màu phương án đúng, không hiện lời giải
+\usepackage[loigiai]{ex_test}
+
+%------------------------------------------------------------------
+% 3. HÌNH VẼ TIKZ & BẢNG BIẾN THIÊN
+%------------------------------------------------------------------
+\usepackage{tikz}
+\usetikzlibrary{
+	calc, angles, quotes, intersections, patterns,
+	arrows, arrows.meta, positioning, through, backgrounds, fit,
+	shapes, shapes.geometric, shapes.misc,
+	decorations.pathreplacing, decorations.markings, decorations.pathmorphing,
+	shadows, fadings, matrix, math, plotmarks, 3d, babel
+}
+\usepackage{tkz-tab}
+
+%------------------------------------------------------------------
+% 4. GÓI HỖ TRỢ TRÌNH BÀY & XỬ LÍ CHUỖI
+%------------------------------------------------------------------
+\usepackage{fancyhdr}     % Đầu trang, chân trang
+\usepackage{lastpage}     % Lấy tổng số trang (LastPage)
+\usepackage{refcount}     % Tính số trang theo nhãn A/B
+\usepackage{pgfornament}  % Hoa văn trang trí tiêu đề đề
+\usepackage{xstring}      % Xử lí chuỗi trong lệnh \indapan
+\setlength{\parindent}{0pt}
+
+%------------------------------------------------------------------
+% 5. LỆNH TOÁN DÙNG CHUNG
+%------------------------------------------------------------------
+\newcommand{\heva}[1]{\left\{\begin{aligned}#1\end{aligned}\right.}
+\newcommand{\hoac}[1]{\left[\begin{aligned}#1\end{aligned}\right.}
+
+%------------------------------------------------------------------
+% 6. MÔI TRƯỜNG ĐỊNH LÍ, VÍ DỤ, BÀI TẬP (dùng ntheorem có sẵn trong ex_test)
+%------------------------------------------------------------------
+\theoremstyle{plain}
+\theoremseparator{.}
+\theoremheaderfont{\normalfont\bfseries}
+\theorembodyfont{\itshape}
+\newtheorem{dl}{Định lí}
+\newtheorem{hq}{Hệ quả}
+\newtheorem{bd}{Bổ đề}
+\newtheorem{md}{Mệnh đề}
+
+\theorembodyfont{\normalfont}
+\newtheorem{dn}{Định nghĩa}
+\newtheorem{tc}{Tính chất}
+\newtheorem{quytac}{Quy tắc}
+
+\theoremstyle{nonumberplain}
+\theoremheaderfont{\normalfont\bfseries\itshape}
+\newtheorem{nx}{Nhận xét}
+\newtheorem{chuy}{Chú ý}
+\newtheorem{luuy}{Lưu ý}
+
+% Ví dụ, bài tập: dùng chung kiểu với {ex} để hỗ trợ \choice, \loigiai
+\theoremstyle{immini}
+\theoremheaderfont{\normalfont\bfseries}
+\newtheorem{vd}{Ví dụ}
+\newtheorem{bt}{Bài}
+
+%------------------------------------------------------------------
+% 7. ĐẦU TRANG & CHÂN TRANG
+%------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\bfseries KMath -- Hệ sinh thái giáo dục thông minh}
+\fancyhead[R]{\small\bfseries ThS. Trương Đăng Khoa -- \faPhoneSquare\, 0364.251.924}
+\fancyfoot[R]{\small Trang \thepage/\pageref{LastPage}}
+\fancyfoot[L]{\small \textit{Chức năng PDF/Ảnh to LaTeX}}
+%------------------------------------------------------------------
+% 8. KHAI BÁO THÔNG TIN & TIÊU ĐỀ ĐỀ THI
+%------------------------------------------------------------------
+\makeatletter
+% Giá trị mặc định
+\def\@toanlop{12}
+\def\@thoigian{90}
+\def\@namhoc{2025 - 2026}
+\def\@tende{ĐỀ KIỂM TRA GIỮA HỌC KÌ I}
+\def\@sogddt{Sở GD\&ĐT TP HỒ CHÍ MINH}
+\def\@tentruong{KMath}
+\def\@tengiaovien{ThS. Trương Đăng Khoa}
+\def\maDe{1010}
+
+% Các lệnh cập nhật thông tin đề thi
+\newcommand{\toanlop}[1]{\def\@toanlop{#1}}
+\newcommand{\thoigian}[1]{\def\@thoigian{#1}}
+\newcommand{\namhoc}[1]{\def\@namhoc{#1}}
+\newcommand{\tende}[1]{\def\@tende{#1}}
+\newcommand{\sogddt}[1]{\def\@sogddt{#1}}
+\newcommand{\tentruong}[1]{\def\@tentruong{#1}}
+\newcommand{\tengiaovien}[1]{\def\@tengiaovien{#1}}
+\newcommand{\made}[1]{\def\maDe{#1}}
+
+% Bộ đếm số thứ tự đề (đồng bộ với nhãn \label{A\thedeso} và \label{B\thedeso})
+\newcounter{deso}
+\setcounter{deso}{0}
+
+% Lệnh in khung tiêu đề đề thi
+\newcommand{\dethi}{%
+	\setcounter{subsubsection}{0}%
+	\setcounter{ex}{0}%
+	\stepcounter{deso}%
+	\label{A\thedeso}%
+	\noindent
+	\begin{minipage}[c]{0.42\textwidth}
+		\centering
+		\vspace*{1mm}
+		{\bfseries \@sogddt}\\[1.1mm]
+		{\bfseries \@tentruong}\\[1.1mm]
+		{\bfseries \@tengiaovien}\\[1.1mm]
+		{\small\itshape (Đề thi gồm có %
+			\ifnum\numexpr\getpagerefnumber{B\thedeso}-\getpagerefnumber{A\thedeso}+1\relax<10 0\fi
+			\the\numexpr\getpagerefnumber{B\thedeso}-\getpagerefnumber{A\thedeso}+1\relax%
+			~trang)}
+	\end{minipage}%
+	\hfill
+	\begin{minipage}[c]{0.52\textwidth}
+		\centering
+		{\bfseries \@tende}\\[1.1mm]
+		{\bfseries Năm học: \@namhoc}\\[1.1mm]
+		{\bfseries Môn: Toán \@toanlop}\\[1.1mm]
+		{\small Thời gian: \textit{\@thoigian\, phút (không kể thời gian phát đề)}}
+	\end{minipage}
+	% Khung thông tin thí sinh & mã đề
+	\par\vspace{4mm}\noindent
+	\begin{minipage}[c]{0.78\textwidth}
+		\noindent\parbox[t]{\linewidth}{{\small Họ và tên thí sinh: }{\dotfill}}\par\vspace{2mm}
+		\noindent\parbox[t]{\linewidth}{{\small Lớp: }{\dotfill}}\par\vspace{2mm}
+		\noindent\parbox[t]{\linewidth}{{\small Số báo danh: }{\dotfill}}
+	\end{minipage}%
+	\hfill
+	\begin{minipage}[c]{0.18\textwidth}
+		\setlength\fboxrule{1pt}%
+		\setlength\fboxsep{4pt}%
+		\hfill\fbox{\bfseries\small Mã đề: \maDe}%
+	\end{minipage}
+	% Hoa văn phân cách
+	\par\vspace{4mm}\centerline{\pgfornament[width=4cm,color=black]{88}}\par\vspace{1mm}%
+}
+
+% Lệnh căn giữa tên đề phụ (nếu cần)
+\newcommand{\tendethi}[1]{{\centering\textbf{#1}\par}}
+
+% Lệnh kết thúc đề: gắn nhãn trang cuối trước khi sang trang mới
+\newcommand{\ketthucdethi}{%
+	\label{B\thedeso}%
+	\clearpage
+}
+
+%------------------------------------------------------------------
+% 9. TIÊU ĐỀ CÁC PHẦN THI (dùng chung 1 mẫu để dễ chỉnh sửa)
+%------------------------------------------------------------------
+\newcommand{\@tieudephan}[1]{%
+	\par\addvspace{15pt}\noindent
+	\begin{tikzpicture}
+		\fill[black!85] (0,0.05) rectangle (0.25,0.3);
+		\node[anchor=west,text=black!90,font=\bfseries\large,inner sep=0pt] at (0.4,0.175) {#1};
+		\draw[black!60,line width=1pt] (0,-0.15) -- (\linewidth,-0.15);
+	\end{tikzpicture}%
+	\par\nopagebreak\vspace{10pt}\nopagebreak
+	\setcounter{ex}{0}%
+}
+
+\newcommand{\caulc}{\@tieudephan{PHẦN 1. Câu trắc nghiệm nhiều phương án lựa chọn.}}
+\newcommand{\cauds}{\@tieudephan{PHẦN 2. Trắc nghiệm đúng sai.}}
+\newcommand{\caukq}{\@tieudephan{PHẦN 3. Trắc nghiệm trả lời ngắn.}}
+\newcommand{\cautl}{\@tieudephan{PHẦN 4. Tự luận.}}
+
+%------------------------------------------------------------------
+% 10. BẢNG ĐÁP ÁN: \indapan[TN|TF|SA|TLN]{số cột}{đường dẫn file đáp án}
+%------------------------------------------------------------------
+\newsavebox{\boxDA}
+\newlength{\oDA}
+\newlength{\rongNoiDungDA}
+\newcounter{colDA}
+\newif\ifanbangdapan
+\anbangdapanfalse % Mặc định: HIỆN bảng đáp án
+
+% Lệnh bật/tắt bảng đáp án
+\DeclareDocumentCommand{\anbangdapan}{}{\anbangdapantrue}
+\DeclareDocumentCommand{\hienbangdapan}{}{\anbangdapanfalse}
+
+% Định nghĩa (hoặc ghi đè) lệnh \indapan an toàn tuyệt đối
+\DeclareDocumentCommand{\indapan}{O{TN} m m}{%
+	\ifanbangdapan
+	\else
+	\par\medskip
+	\begingroup
+	\noexpandarg % Ngăn xstring mở rộng lệnh toán/tiếng Việt gây lỗi biên dịch
+	\setlength{\fboxsep}{0pt}%
+	\setlength{\fboxrule}{0.4pt}%
+	\setlength{\parindent}{0pt}%
+	\setlength{\baselineskip}{0pt}%
+	\setlength{\lineskip}{-\fboxrule}%
+	\setlength{\lineskiplimit}{0pt}%
+	% Bề rộng mỗi ô sao cho #2 cột khớp khít với \linewidth
+	\setlength{\oDA}{\dimexpr(\linewidth+#2\fboxrule-\fboxrule)/#2-0.01pt\relax}%
+	\setlength{\rongNoiDungDA}{\dimexpr\oDA-2\fboxrule-4pt\relax}%
+	% Chọn tiêu đề theo mã loại câu hỏi
+	\IfStrEqCase{#1}{%
+		{TN}{\def\tenDA{PHẦN 1. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN}}%
+		{TF}{\def\tenDA{PHẦN 2. TRẮC NGHIỆM ĐÚNG SAI}}%
+		{SA}{\def\tenDA{PHẦN 3. TRẮC NGHIỆM TRẢ LỜI NGẮN}}%
+		{TLN}{\def\tenDA{PHẦN 3. TRẮC NGHIỆM TRẢ LỜI NGẮN}}%
+	}[\def\tenDA{BẢNG ĐÁP ÁN}]%
+	% Dòng tiêu đề bảng đáp án
+	\noindent\fbox{\colorbox{black!8}{\parbox[c][7mm][c]{\dimexpr\linewidth-2\fboxrule\relax}%
+			{\normalbaselines\centering\bfseries\tenDA}}}\par
+	% Chuẩn hoá hiển thị Đúng/Sai và Trả lời ngắn (an toàn nếu ex_test chưa định nghĩa)
+	\providecommand{\circT}[2][]{}%
+	\renewcommand{\circT}[2][]{##2)\,Đ\hspace{0.5em}}%
+	\providecommand{\circF}[2][]{}%
+	\renewcommand{\circF}[2][]{##2)\,S\hspace{0.5em}}%
+	\providecommand{\dapsoSA}[2][]{}%
+	\renewcommand{\dapsoSA}[2][]{%
+		\ifmmode
+		##2%
+		\else
+		\IfSubStr{##2}{$}{##2}{\StrSubstitute{##2}{-}{$-$}}%
+		\fi
+	}%
+	% Dựng từng ô đáp án theo đúng số cột #2
+	\@ifundefined{Solution}{\newenvironment{Solution}[2][]{}{}}{}%
+	\setcounter{colDA}{0}%
+	\renewenvironment{Solution}[2][]%
+	{\begin{lrbox}{\boxDA}\normalbaselines\textbf{##2.}\enspace\ignorespaces}%
+		{\unskip\end{lrbox}%
+		\stepcounter{colDA}%
+		\fbox{\parbox[c][7mm][c]{\dimexpr\oDA-2\fboxrule\relax}%
+			{\centering
+				\ifdim\wd\boxDA>\rongNoiDungDA
+				\resizebox{\rongNoiDungDA}{!}{\usebox{\boxDA}}%
+				\else
+				\usebox{\boxDA}%
+				\fi}}%
+		\ifnum\value{colDA}<#2\relax
+		\kern-\fboxrule
+		\else
+		\par\setcounter{colDA}{0}%
+		\fi
+		\ignorespacesafterend}%
+	% Nạp file đáp án (chấp nhận cả tên có hoặc không có đuôi .tex)
+	\IfFileExists{#3.tex}{\input{#3.tex}}{%
+		\IfFileExists{#3}{\input{#3}}{%
+			\noindent\fbox{\parbox[c][7mm][c]{\dimexpr\linewidth-2\fboxrule\relax}%
+				{\normalbaselines\centering\itshape Chưa có file #3.tex --- vui lòng biên dịch thêm một lần.}}%
+			\par
+		}%
+	}%
+	% Đóng dòng nếu hàng cuối chưa đủ #2 cột
+	\ifnum\value{colDA}>0\relax\par\fi
+	\endgroup
+	\medskip
+	\fi
+}
+\makeatother
+
+%------------------------------------------------------------------
+% 11. CẤU HÌNH XUẤT BẢN (BỎ DẤU % ĐỂ KÍCH HOẠT TỪNG CHẾ ĐỘ)
+%------------------------------------------------------------------
+% --- Chế độ 1: Thay lời giải bằng dòng chấm kín trang ---
+%\dotlinefull{vd}
+%\dotlinefull{ex}
+%\dotlinefull{bt}
+
+% --- Chế độ 2: Ẩn lời giải, chia cột và hiện số dòng chấm cố định ---
+%\dotlineans[2]{10}{vd}
+%\dotlineans[2]{3}{ex}
+%\dotlineans[2]{10}{bt}
+
+% --- Chế độ 3: Ẩn hoàn toàn lời giải ---
+\hideansEX{vd}
+\hideansEX{ex}
+\hideansEX{bt}
+
+% --- Chế độ 4: Ẩn bảng đáp án (bỏ dấu % khi xuất đề cho học sinh) ---
+%\anbangdapan
+
+%==================================================================
+%  NỘI DUNG CHÍNH CỦA ĐỀ THI
+%==================================================================
+\begin{document}
+% Thiết lập thông tin đề hiện tại
+%	\sogddt{Sở GD\&ĐT TP Hồ Chí Minh}
+%	\tentruong{KMath}
+%	\tengiaovien{GV. Nguyễn Văn A}
+%	\tende{ĐỀ KIỂM TRA THƯỜNG XUYÊN}
+%	\namhoc{2026 - 2027}
+%	\toanlop{12}
+%	\thoigian{90}
+%	\made{1010}
+%	\dethi
+	
+
+	
+\end{document}
