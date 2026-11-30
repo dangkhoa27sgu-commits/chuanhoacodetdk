@@ -404,15 +404,19 @@
 	function tachPhanGoi(code) {
 		let t = String(code || "").replace(/\r\n?/g, "\n");
 		const bd = t.indexOf("\\begin{document}"); if (bd >= 0) { const kt = t.lastIndexOf("\\end{document}"); t = t.slice(bd + "\\begin{document}".length, kt > bd ? kt : t.length); }
-		const sach = s => s.replace(/^[ \t]*\\(?:caulc|cauds|caukq|cautl)\b[^\n]*$|^[ \t]*%TENPHAN[^\n]*$|^[ \t]*%[ \t]*={3,}[ \t]*ĐỀ[^\n]*$|^[ \t]*\\(?:Opensolutionfile|Closesolutionfile|indapan|dethi|ketthucdethi|made)\b[^\n]*$/gm, "").trim();
+		// 19.5: nhiều đề (có dòng "% ===== ĐỀ n ===== <tiêu đề>") → \section*{…} của AI là tiêu đề đề, đã lấy vào dòng ĐỀ nên bỏ khỏi nội dung
+		const coDe = /^[ \t]*%[ \t]*={3,}[ \t]*ĐỀ[ \t]*\d/m.test(t);
+		const sach = s => s.replace(/^[ \t]*\\(?:caulc|cauds|caukq|cautl)\b[^\n]*$|^[ \t]*%TENPHAN[^\n]*$|^[ \t]*%[ \t]*={3,}[ \t]*ĐỀ[^\n]*$|^[ \t]*\\(?:Opensolutionfile|Closesolutionfile|indapan|dethi|ketthucdethi|made)\b[^\n]*$/gm, "").replace(coDe ? /^[ \t]*\\section\*?\{[^\n]*\}[ \t]*$/gm : /(?!)/, "").trim();
 		const TEN = ["caulc", "cauds", "caukq", "cautl"];
-		const moi = () => ({ p: ["", "", "", ""], n: 0 });
+		const moi = () => ({ p: ["", "", "", ""], n: 0, ten: "" });
+		const tieuDe = g => { const x = /^[ \t]*%[ \t]*={3,}[ \t]*ĐỀ[ \t]*\d+[ \t]*={3,}(?!=)[ \t]*([^=\s][^\n]*)$/m.exec(g); return x ? x[1].trim() : ""; };
 		const ds = [moi()], re = /\\begin\{ex\}[\s\S]*?\\end\{ex\}/g; let m, last = 0, k = -1, cho = "", lenh = -1;
 		while ((m = re.exec(t))) {
 			const graw = t.slice(last, m.index); last = m.index + m[0].length;
 			const cmds = []; graw.replace(/^[ \t]*\\(caulc|cauds|caukq|cautl)\b/gm, (x, c) => { cmds.push(TEN.indexOf(c)); return x; });
 			let cur = ds[ds.length - 1];
 			if (cur.n > 0 && (/^[ \t]*%[ \t]*={3,}[ \t]*ĐỀ/m.test(graw) || (cmds.length && cmds[0] <= lenh))) { cur = moi(); ds.push(cur); lenh = -1; }
+			if (!cur.ten) cur.ten = tieuDe(graw);
 			if (cmds.length) lenh = cmds[cmds.length - 1];
 			const gap = sach(graw), e = m[0];
 			k = lenh >= 0 ? lenh : /\\choiceTF\b/.test(e) ? 1 : /\\choice\b/.test(e) ? 0 : /\\shortans\b/.test(e) ? 2 : 3;
@@ -437,8 +441,13 @@
 			if (!ex.p.some(x => x.trim())) return;
 			const hau = nhieu ? "-" + (ei + 1) : "", bangDe = [];
 			if (nhieu) {
-				de += "\n% ===== ĐỀ " + (ei + 1) + " =====\n";
-				if (goiDe && !mainDe) de += (goiMade ? "\\made{" + (101 + ei) + "}\n" : "") + "\\dethi\n"; else if (ei) de += "\\clearpage\n";
+				// 19.5: tiêu đề đề (trường / mã đề trích từ PDF) + mã đề thật nếu có
+				const ten = (ex.ten || "").replace(/\s+/g, " ").trim(), maThat = /Mã đề:?\s*(\d{2,5})\b/.exec(ten);
+				const tenTex = ten.replace(/\\&/g, "&").replace(/[\\{}]/g, "").replace(/([&%#$_])/g, "\\$1");
+				de += "\n% ===== ĐỀ " + (ei + 1) + " =====" + (ten ? " " + ten.replace(/\n/g, " ") : "") + "\n";
+				if (goiDe && !mainDe) de += (goiMade ? "\\made{" + (maThat ? maThat[1] : 101 + ei) + "}\n" : "") + "\\dethi\n"; else if (ei) de += "\\clearpage\n";
+				const tenGon = tenTex.replace(/\s*[—–-]?\s*Mã đề:?\s*\S+(?:\s+GỐC)?$/, "").trim();
+				if (tenGon) de += "\\begin{center}\\textbf{" + tenGon + "}\\end{center}\n";
 			}
 			ex.p.forEach((nd, i) => {
 				nd = nd.trim(); if (!nd) return;
@@ -466,8 +475,26 @@
 	}
 	// tệp ans/ của lần biên dịch pdflatex gần nhất — chỉ dùng khi đề trong gói trùng đúng đề đã biên dịch
 	let ansCuoi = null;   // { de, files: [{ ten, noiDung }] }
+	// 19.5: mọi \includegraphics{hinh/hinhN.png} phải có dữ liệu ảnh trong kqTex.anh (PNG hợp lệ) TRƯỚC khi gửi pdflatex / nén .zip —
+	// ảnh thiếu thì thay bằng khung "Thiếu ảnh hinhN.png" (pdflatex không báo File not found, không dừng giữa chừng ở 100 lỗi) và báo cho người dùng.
+	// Mã dán tay (chưa chuyển PDF, kqTex.anh rỗng) thì không đụng tới: ảnh là của người dùng.
+	function kiemAnhGoi(code) {
+		const anh = (kqTex && kqTex.anh) || {};
+		if (!Object.keys(anh).length) return { code, thieu: [] };
+		const co = k => {
+			const a = anh[k] || anh[k.replace(/\.png$/i, "")], p = a && a.png; if (!p) return false;
+			if (typeof p === "string") return p.length > 80;
+			if (typeof Blob !== "undefined" && p instanceof Blob) return p.size > 60;
+			const u = p instanceof Uint8Array ? p : p instanceof ArrayBuffer ? new Uint8Array(p) : ArrayBuffer.isView(p) ? new Uint8Array(p.buffer, p.byteOffset, p.byteLength) : null;
+			return !!(u && u.length >= 60 && u[0] === 0x89 && u[1] === 0x50);
+		};
+		const thieu = [];
+		code = code.replace(/\\includegraphics(\s*\[[^\]]*\])?\s*\{([^{}]*)\}/g, (x, o, f) => { const k = f.trim().replace(/^.*[\\/]/, ""); if (!/^hinh\d+\.png$/i.test(k) || co(k)) return x; thieu.push(k); return "\\fbox{\\small Thiếu ảnh " + k + "}"; });
+		return { code, thieu };
+	}
 	async function taoGoiZip(code) {
-		await napZip(); const m = await layMau(), z = new window.JSZip(), g = dungGoi(m.main, chuanDuongHinh(code));
+		const ka = kiemAnhGoi(chuanDuongHinh(code));
+		await napZip(); const m = await layMau(), z = new window.JSZip(), g = dungGoi(m.main, ka.code);
 		z.file("main.tex", g.main); z.folder("noidung").file("de_bai.tex", g.de);
 		const h = z.folder("hinh"); const ks = Object.keys(kqTex ? kqTex.anh : {});
 		ks.forEach(k => h.file(k.replace(/^.*[\\/]/, ""), kqTex.anh[k].png));
@@ -477,7 +504,7 @@
 		const dungAns = ansCuoi && ansCuoi.de === g.de ? ansCuoi.files : [];
 		dungAns.forEach(f => { const ten = String(f.ten || "").replace(/^[\\/]+|\.\.[\\/]/g, ""); if (ten) a.file(ten, f.noiDung || ""); });
 		if (m.sty) z.file("ex_test.sty", m.sty);
-		return { z, thieuSty: !m.sty, mainTex: g.main, deTex: g.de, soAns: dungAns.length };
+		return { z, thieuSty: !m.sty, mainTex: g.main, deTex: g.de, soAns: dungAns.length, thieuAnh: ka.thieu };
 	}
 	$("ptTaiZip").addEventListener("click", async function () {
 		const ma = $("raPdfTex").value;
@@ -489,7 +516,8 @@
 			const r = await taoGoiZip(kqTex.code);
 			await taiVe(await r.z.generateAsync({ type: "blob", compression: "DEFLATE" }), tenTex + "-goi-latex.zip");
 			toast(r.thieuSty ? "Gói chưa có ex_test.sty (không tải được bản mẫu) — hãy chép thêm cạnh main.tex"
-				: "Đã tải gói .zip" + (r.soAns ? " (kèm " + r.soAns + " tệp đáp án ans/ từ lần biên dịch)" : " — ans/ để trống, pdflatex sẽ tự sinh tệp đáp án"));
+				: "Đã tải gói .zip" + (r.soAns ? " (kèm " + r.soAns + " tệp đáp án ans/ từ lần biên dịch)" : " — ans/ để trống, pdflatex sẽ tự sinh tệp đáp án")
+				+ (r.thieuAnh.length ? " — THIẾU " + r.thieuAnh.length + " ảnh (" + r.thieuAnh.slice(0, 5).join(", ") + (r.thieuAnh.length > 5 ? "…" : "") + "), đã thay bằng khung ghi chú" : ""));
 		} catch (er) { bao("ttPdfTex", "Không tạo được gói .zip: " + er.message, "loi"); }
 		finally { nut.disabled = false; }
 	});
@@ -559,6 +587,7 @@
 		for (const k of Object.keys(kqTex.anh || {})) hinh.push({ ten: k.replace(/^.*[\\/]/, ""), base64: await baiSangB64(kqTex.anh[k].png) });
 		const kq = await window.KM_PDFLATEX({ mainTex: r.mainTex, deBaiTex: r.deTex, exTestSty: m.sty ? await baiSangB64(m.sty) : "", hinh });
 		ansCuoi = Array.isArray(kq.ansFiles) && kq.ansFiles.length ? { de: r.deTex, files: kq.ansFiles } : null;
+		if (r.thieuAnh && r.thieuAnh.length) kq.logRutGon = "Thiếu dữ liệu " + r.thieuAnh.length + " ảnh: " + r.thieuAnh.join(", ") + " — đã thay bằng khung ghi chú (cắt lại hình ở tab Hình hoặc chuyển lại trang đó).\n" + (kq.logRutGon || "");
 		kq.deTex = r.deTex; kq.dsMa = (kq.danhSachLoi || []).map(l => Object.assign({}, l, { dongMa: l.dong ? dongTrongMa(r.deTex, l.dong, kqTex.code) : 0 }));
 		return kq;
 	}
@@ -686,7 +715,8 @@
 			catch (e) { e.buoc = e.buoc || "đọc PDF (bộ luật " + (bo().phienBan || "?") + ")"; throw e; }
 			r = r || {}; r.anh = r.anh || {}; r.canhBao = Array.isArray(r.canhBao) ? r.canhBao : [];
 			// mỗi bước hậu xử lí độc lập: bước nào lỗi thì giữ mã của bước trước + ghi cảnh báo, KHÔNG làm mất cả lần chuyển
-			let code = String(r.tex || ""), soSua = 0; const loiBuoc = [];
+			// 19.5: chuẩn hoá Unicode NFC trước Linter / Chuẩn hoá (chữ Việt dạng tổ hợp làm hỏng nhận dạng "Câu", "PHẦN" và sinh \hat{o})
+			let code = String(r.tex || "").normalize("NFC"), soSua = 0; const loiBuoc = [];
 			const buoc = (ten, fn) => { try { const x = fn(code); if (typeof x === "string") code = x; } catch (e) { console.error("[KMath] bước " + ten + " lỗi:", e); loiBuoc.push("Bước " + ten + " lỗi (" + e.message + viTriLoi(e) + ") — đã bỏ qua bước này, giữ mã của bước trước."); } };
 			// luồng chuẩn: (1) Linter dựng cấu trúc ex_test (chia đề / phần, \choice, \choiceTF, \shortans, \loigiai) TRƯỚC — lúc nhãn A. B. C. D. còn nguyên,
 			// (2) Chuẩn hoá theo bộ luật, (3) đường dẫn hình, (4) Linter lần cuối (dọn lại + thụt dòng chuẩn); cả hai lượt Linter đều idempotent
