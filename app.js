@@ -20,7 +20,8 @@
 		jszip: "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
 		pdfjs: "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/pdf.min.mjs",
 		pdfWorker: "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/pdf.worker.min.mjs",
-		tesseract: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"
+		tesseract: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
+		pdflib: "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"
 	};
 	const bo = () => window.__TDK || window.TDK;
 	const coBo = ten => { const T = bo(); return T && typeof T[ten] === "function"; };
@@ -35,6 +36,7 @@
 	const napKatex = async () => { if (!window.katex) await napScript(CDN.katex); };
 	const napZip = async () => { if (!window.JSZip) await napScript(CDN.jszip); };
 	const napOcr = async () => { if (!window.Tesseract) await napScript(CDN.tesseract); };
+	const napPdfLib = async () => { if (!window.PDFLib) await napScript(CDN.pdflib); };
 	async function napPdf() { if (window.pdfjsLib) return; const m = await import(CDN.pdfjs); m.GlobalWorkerOptions.workerSrc = CDN.pdfWorker; window.pdfjsLib = m; }
 	const docO = k => { try { return localStorage.getItem("tdk_" + k); } catch (e) { return null; } };
 	const ghiO = (k, v) => { try { localStorage.setItem("tdk_" + k, v); } catch (e) { } };
@@ -195,6 +197,10 @@
 	// Đợt 2: bỏ Claude API (khoá trả phí) — cấu hình cũ chuyển về Gemini; thêm nhiều khoá Gemini xoay vòng
 	if (AI.nguon === "anthropic") AI.nguon = "gemini";
 	if (!Array.isArray(AI.khoaPhu)) AI.khoaPhu = [];
+	// 20.0: AI tự vẽ TikZ thuần cho hình toán chuẩn (mặc định bật); AI web: chế độ lô lớn (1 tệp PDF 10–20 trang, xuất theo nhịp)
+	if (typeof AI.tikz !== "boolean") AI.tikz = true;
+	if (typeof AI.loLon !== "boolean") AI.loLon = false;
+	if (![3, 4, 5, 6, 8].includes(+AI.nhipLo)) AI.nhipLo = 5;
 	const dsKhoaGemini = () => [...new Set([AI.khoaGemini].concat(AI.khoaPhu).map(k => String(k || "").trim()).filter(Boolean))];
 	const luuAI = () => ghiO("ai", JSON.stringify(AI));
 	const TEN_NGUON = { gemini: "Gemini", claude: "Claude", anthropic: "Claude API", tesseract: "Tesseract", web: "AI web miễn phí" };
@@ -213,6 +219,8 @@
 	}
 	// tuỳ chọn đọc trang scan gửi cho bộ luật
 	function cauHinhQuet() {
+		// 20.0: prompt đọc trang (Gemini API + AI web) đi qua KM_PROMPT_AI.suaNhac → hình chuẩn tự vẽ TikZ thuần, chỉ cắt ảnh hình thực tế
+		if (window.KM_PROMPT_AI) { window.KM_PROMPT_AI.bat = AI.tikz !== false; window.KM_PROMPT_AI.gan(); }
 		if (AI.nguon === "tesseract") return { ocr: "tu", napOcr };
 		const ai = { nguon: AI.nguon, gopTrang: +AI.gop || 1, songSong: +AI.songSong || 2, cheDo: AI.cheDo };
 		if (AI.nguon === "gemini") {
@@ -224,6 +232,8 @@
 		if (AI.nguon === "claude") ai.sample = sampleClaude;
 		// 19.7: AI web (không khoá) — bộ luật gọi ai.goi(prompt, ảnh, ngữ cảnh) thay cho fetch; mỗi trang MỘT ảnh (soPhan 1), từng lượt một
 		if (AI.nguon === "web") Object.assign(ai, { goi: function (nhac, anh, ngu) { return hoiAIWeb(nhac, anh, ngu, this && this.signal); }, songSong: 1, soPhan: 1 });
+		// 20.0: lô lớn — mọi trang đọc bằng AI (kết quả lấy từ bài chép của tệp PDF lô), mỗi lượt đúng 1 trang để gắn đúng HINH_JSON "trang"
+		if (AI.nguon === "web" && AI.loLon) { ai.gopTrang = 1; return { ocr: "ai", ai, aiMoiTrang: true }; }
 		return { ocr: "ai", ai };
 	}
 	/* ---- AI web miễn phí: hiện ảnh trang + prompt chuẩn của bộ luật → người dùng gửi sang Gemini/ChatGPT/… web → dán câu trả lời về.
@@ -238,9 +248,87 @@
 		const bm = await createImageBitmap(b), c = document.createElement("canvas"); c.width = bm.width; c.height = bm.height;
 		c.getContext("2d").drawImage(bm, 0, 0); return await new Promise((ok, loi) => c.toBlob(x => x ? ok(x) : loi(new Error("không đổi được ảnh")), "image/png"));
 	}
+	/* ---- 20.0: AI web "lô lớn" — trích 10–20 trang thành MỘT tệp PDF con (pdf-lib), người dùng thả 1 lần lên Gemini/Claude web,
+	   xuất cuốn chiếu theo nhịp (mặc định 5 trang/nhịp) trong cùng khung chat, dán nối tiếp các nhịp về một ô. Kết quả tách theo dòng
+	   "=== TRANG k ===", HINH_JSON gom theo "trang": k → mỗi lượt bộ luật hỏi trang p (1 trang/lượt) nhận đúng bài chép + hình của trang p,
+	   hình cắt trên CHÍNH ảnh trang p (toạ độ theo cả trang) rồi đi tiếp luồng chuẩn NFC → kmlint → chuanHoa → kmGhepLoiGiai → dungGoi. */
+	const NGUON_WEB = { bytes: null, ten: "de", soTrang: 0, dsTrang: null, khoa: "" };
+	const LO = { khoa: "", a: 0, b: 0, kq: new Map(), canhBaoThieu: false };
+	function datNguonWeb(bytes, ten, soTrang, dsTrang) {
+		const khoa = String(ten || "") + "|" + (bytes ? bytes.length : 0);
+		Object.assign(NGUON_WEB, { bytes, ten: ten || "de", soTrang: +soTrang || 0, dsTrang: dsTrang && dsTrang.length ? dsTrang.slice() : null, khoa });
+		if (LO.khoa !== khoa) { LO.khoa = khoa; LO.kq = new Map(); LO.a = LO.b = 0; LO.canhBaoThieu = false; if ($("awLoKQ")) $("awLoKQ").value = ""; }
+	}
+	// tách bài chép dán gộp nhiều nhịp → Map(số trang trong PDF lô → {vb, hinh[]}); trang xuất hiện lại (chép lại) thì lấy bản sau
+	function tachKQLo(text) {
+		const t = lamSachKQWeb(text), trang = new Map(); let k = 0, dau = [];
+		const reT = /^[ \t*#_]*=+[ \t]*TRANG[ \t]*(\d+)[ \t]*=+[ \t*#_]*$/i, reD = /^[ \t*#_]*=+[ \t]*DỪNG[^\n]*=+[ \t*#_]*$/i;
+		for (const l of t.split("\n")) {
+			const m = l.match(reT);
+			if (m) { k = +m[1]; trang.set(k, { dong: [], hinh: [] }); continue; }
+			if (reD.test(l)) continue;
+			if (!k) { dau.push(l); continue; }
+			trang.get(k).dong.push(l);
+		}
+		if (dau.join("").trim() && trang.size) { const k0 = Math.min(...trang.keys()); trang.get(k0).dong.unshift(...dau); }
+		const ra = new Map();
+		trang.forEach((v, k1) => {
+			let s = v.dong.join("\n");
+			for (let lap = 0; lap < 12; lap++) {
+				const i = s.search(/\**\s*HINH[_ ]?JSON\s*\**\s*:?/i); if (i < 0) break;
+				const j = s.indexOf("[", i); let e = -1;
+				if (j >= 0 && j - i < 40) { let d = 0; for (let x = j; x < s.length; x++) { if (s[x] === "[") d++; else if (s[x] === "]" && !--d) { e = x; break; } } }
+				const het = s.indexOf("\n", i);
+				if (e >= 0) { try { const arr = JSON.parse(s.slice(j, e + 1).replace(/,\s*([\]}])/g, "$1")); if (Array.isArray(arr)) arr.filter(h => h && typeof h === "object").forEach(h => { const kk = +h.trang || k1; if (!ra.has(kk) && !trang.has(kk)) return; (ra.get(kk) || ra.set(kk, { vb: "", hinh: [] }).get(kk)).hinh.push(h); }); } catch (er) { } s = s.slice(0, i) + s.slice(e + 1); }
+				else s = s.slice(0, i) + (het < 0 ? "" : s.slice(het));
+			}
+			const o = ra.get(k1) || { vb: "", hinh: [] }; o.vb = s.trim(); ra.set(k1, o);
+		});
+		return ra;
+	}
+	const soTrangCuoi = () => NGUON_WEB.dsTrang ? Math.max(...NGUON_WEB.dsTrang) : NGUON_WEB.soTrang || 9999;
+	function veLo(nhac) {
+		const a = LO.a, b = LO.b, N = b - a + 1, nhip = +AI.nhipLo || 5, KM = window.KM_PROMPT_AI;
+		$("awLoTu").value = a; $("awLoDen").value = b; $("awLoNhip").value = String(nhip);
+		$("awLoGhi").textContent = "Tệp PDF lô gồm " + N + " trang (trang " + a + "–" + b + " của đề). " + (N > 20 ? "Nên để tối đa 20 trang một lô." : "Chia " + Math.ceil(N / nhip) + " nhịp × " + nhip + " trang.");
+		const k = $("awLoNhipNut"); k.innerHTML = "";
+		for (let j = 0, tu = 1; tu <= N; j++, tu += nhip) {
+			const den = Math.min(N, tu + nhip - 1), nut = document.createElement("button");
+			nut.type = "button"; nut.className = "nut" + (j ? "" : " chinh");
+			nut.textContent = j ? "Chép lệnh nhịp " + (j + 1) + " (trang " + tu + "–" + den + ")" : "Chép Prompt Nhịp 1 (trang " + tu + "–" + den + ")";
+			const vb = j ? KM.nhacNhipTiep({ tu, den }) : KM.nhacLo(nhac, { soTrang: N, trangDau: a, tu, den, nhip });
+			if (!j) $("awLoNhac").value = vb;
+			nut.addEventListener("click", async () => { try { await navigator.clipboard.writeText(vb); toast("Đã chép " + (j ? "lệnh nhịp " + (j + 1) : "prompt nhịp 1") + " — dán vào khung chat AI" + (j ? " (cùng cuộc trò chuyện)" : " cùng tệp PDF lô")); } catch (e) { const ta = $("awLoNhac"); ta.value = vb; ta.closest("details").open = true; ta.focus(); ta.select(); toast("Trình duyệt chặn chép — nội dung đã được bôi đen, bấm Ctrl+C"); } });
+			k.appendChild(nut);
+		}
+		demLo();
+	}
+	function demLo() {
+		let ra = tachKQLo($("awLoKQ").value); const N = LO.b - LO.a + 1, co = [], thieu = [];
+		// AI đánh số theo trang của ĐỀ GỐC (a..b) thay vì trang trong tệp lô (1..N) → đổi về 1..N
+		{ const ks = [...ra.keys()]; if (ks.length && ks.some(k => k > N) && ks.every(k => k >= LO.a && k <= LO.b)) ra = new Map(ks.map(k => [k - LO.a + 1, ra.get(k)])); }
+		for (let k = 1; k <= N; k++) (ra.has(k) && (ra.get(k).vb || ra.get(k).hinh.length) ? co : thieu).push(k);
+		const nh = [...ra.values()].reduce((s, v) => s + v.hinh.length, 0);
+		$("awLoDem").textContent = $("awLoKQ").value.trim() ? "Đã nhận " + co.length + "/" + N + " trang" + (nh ? ", " + nh + " hình cần cắt" : "") + (thieu.length ? " — còn thiếu trang " + gonDs(thieu) + " (trong tệp PDF lô)." : " — đủ cả lô.") : "";
+		return { ra, co, thieu };
+	}
+	const gonDs = ds => { const o = []; for (let i = 0; i < ds.length; i++) { let j = i; while (j + 1 < ds.length && ds[j + 1] === ds[j] + 1) j++; o.push(j > i ? ds[i] + "–" + ds[j] : String(ds[i])); i = j; } return o.join(", "); };
+	async function taiPdfLo() {
+		if (!NGUON_WEB.bytes) throw new Error("chưa có tệp PDF nguồn");
+		await napPdfLib();
+		const src = await window.PDFLib.PDFDocument.load(NGUON_WEB.bytes.slice(), { ignoreEncryption: true });
+		const tong = src.getPageCount(), a = Math.max(1, LO.a), b = Math.min(tong, LO.b);
+		const ra = await window.PDFLib.PDFDocument.create();
+		(await ra.copyPages(src, Array.from({ length: b - a + 1 }, (_, i) => a - 1 + i))).forEach(p => ra.addPage(p));
+		const bytes = await ra.save();
+		await taiVe(new Blob([bytes], { type: "application/pdf" }), NGUON_WEB.ten + "-lo-trang-" + a + "-" + b + ".pdf");
+		return b - a + 1;
+	}
 	async function moAIWeb(nhac, anh, ngu, signal) {
 		const dungLoi = () => Object.assign(new Error("đã dừng"), { dungHan: true, dung: true });
 		if (signal && signal.aborted) throw dungLoi();
+		// lô lớn: trang đã có trong bài chép của lô → trả ngay, không mở hộp
+		{ const tr = ngu && ngu.trang && !(Array.isArray(ngu.cacTrang) && ngu.cacTrang.length > 1) ? ngu.trang : 0; if (AI.loLon && tr && LO.kq.has(tr)) { luotAIWeb++; return LO.kq.get(tr); } }
 		const h = $("hopAIWeb"), trang = ngu && Array.isArray(ngu.cacTrang) ? ngu.cacTrang.map(t => t.trang) : ngu && ngu.trang ? [ngu.trang] : [];
 		const ds = await Promise.all([...(anh || [])].map(async (x, i) => {
 			const blob = x instanceof Blob ? x : new Blob([x], { type: "image/jpeg" }); let png = null; try { png = await sangPng(blob); } catch (e) { }
@@ -263,13 +351,49 @@
 			});
 			k.appendChild(f);
 		});
-		const ac = new AbortController(), on = (id, fn) => $(id).addEventListener("click", fn, { signal: ac.signal });
+		const ac = new AbortController(), on = (id, fn, su) => $(id).addEventListener(su || "click", fn, { signal: ac.signal });
 		let canhBaoHinh = false;
+		// 20.0: chế độ "1–3 trang ảnh" ↔ "lô lớn (1 tệp PDF 10–20 trang)" — lô chỉ khi nguồn là tệp PDF và lượt này hỏi đúng 1 trang
+		const pLo = trang.length === 1 && NGUON_WEB.bytes ? trang[0] : 0;
+		let cheDo = AI.loLon && pLo ? "lo" : "anh";
+		const datCheDo = c => {
+			cheDo = c;
+			h.querySelectorAll('input[name="awCheDo"]').forEach(r => { r.checked = r.value === c; r.disabled = r.value === "lo" && !pLo; });
+			$("awThuong").hidden = c === "lo"; $("awLo").hidden = c !== "lo";
+			$("awXong").textContent = c === "lo" ? "Dùng kết quả lô" : "Dùng câu trả lời";
+			$("awTT").textContent = !pLo ? "Chế độ lô lớn cần nguồn là tệp PDF (lượt 1 trang)." : ""; $("awTT").className = "ttKhoa";
+			if (c !== "lo") return;
+			if (!(LO.a && pLo >= LO.a && pLo <= LO.b)) { LO.a = pLo; LO.b = Math.min(pLo + 19, Math.max(pLo, soTrangCuoi())); LO.canhBaoThieu = false; }
+			else if (LO.kq.size) { $("awTT").textContent = "Trang " + pLo + " chưa có trong kết quả lô đã dán — dán thêm nhịp chứa trang này (trang " + (pLo - LO.a + 1) + " của tệp PDF lô), hoặc chuyển sang “1–3 trang ảnh”."; $("awTT").className = "ttKhoa loi"; }
+			veLo(nhac);
+		};
+		datCheDo(cheDo);
 		try {
 			return await new Promise((xong, loi) => {
+				h.querySelectorAll('input[name="awCheDo"]').forEach(r => r.addEventListener("change", () => { if (!r.checked) return; AI.loLon = r.value === "lo"; luuAI(); datCheDo(r.value); }, { signal: ac.signal }));
+				const doiKhoang = () => {
+					const N0 = soTrangCuoi(); let a = Math.max(1, Math.min(N0, Math.round(+$("awLoTu").value || pLo))), b = Math.max(a, Math.min(N0, Math.round(+$("awLoDen").value || a)));
+					if (b - a > 29) b = a + 29;
+					if (pLo && (pLo < a || pLo > b)) { toast("Lô phải chứa trang " + pLo + " (trang KMath đang hỏi)"); a = Math.min(a, pLo); b = Math.max(b, pLo); }
+					AI.nhipLo = +$("awLoNhip").value || 5; luuAI(); LO.a = a; LO.b = b; LO.canhBaoThieu = false; veLo(nhac);
+				};
+				on("awLoTu", doiKhoang, "change"); on("awLoDen", doiKhoang, "change"); on("awLoNhip", doiKhoang, "change");
+				on("awLoKQ", () => demLo(), "input");
+				on("awLoTai", async () => { const nut = $("awLoTai"); nut.disabled = true; try { const n = await taiPdfLo(); toast("Đã tạo tệp PDF lô " + n + " trang — thả MỘT lần vào khung chat AI rồi gửi kèm Prompt Nhịp 1"); } catch (e) { toast("Không tạo được PDF lô: " + e.message); } finally { nut.disabled = false; } });
+				on("awLoDanThem", async () => { try { const t = await navigator.clipboard.readText(); if (t && t.trim()) { const ta = $("awLoKQ"); ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, "") + "\n\n" : "") + t.trim() + "\n"; demLo(); toast("Đã dán thêm một nhịp"); return; } } catch (e) { } const ta = $("awLoKQ"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); toast("Không đọc được bộ nhớ — bấm vào cuối ô rồi dán (Ctrl+V / giữ ngón tay → Dán)"); });
+				on("awLoXoa", () => { $("awLoKQ").value = ""; demLo(); });
 				on("awChepNhac", async () => { try { await navigator.clipboard.writeText(nhac); toast("Đã chép prompt — dán vào cùng tin nhắn với ảnh rồi gửi"); } catch (e) { const ta = $("awNhac"); ta.closest("details").open = true; ta.focus(); ta.select(); toast("Trình duyệt chặn chép — prompt đã được bôi đen, bấm Ctrl+C"); } });
 				on("awDan", async () => { try { const t = await navigator.clipboard.readText(); if (t && t.trim()) { $("awKQ").value = t; return; } } catch (e) { } $("awKQ").focus(); toast("Không đọc được bộ nhớ — bấm vào ô rồi dán (Ctrl+V / giữ ngón tay → Dán)"); });
 				on("awXong", () => {
+					if (cheDo === "lo") {
+						const tt = $("awTT"), { ra, co, thieu } = demLo(), N = LO.b - LO.a + 1, kp = pLo - LO.a + 1;
+						if (!co.length) { tt.textContent = "Chưa nhận được trang nào — mỗi trang trong câu trả lời phải mở đầu bằng dòng “=== TRANG k ===”."; tt.className = "ttKhoa loi"; return; }
+						if (!co.includes(kp)) { tt.textContent = "Kết quả chưa có trang " + kp + " của tệp PDF lô (trang " + pLo + " của đề) — dán thêm nhịp chứa trang này, hoặc chuyển sang “1–3 trang ảnh”."; tt.className = "ttKhoa loi"; return; }
+						if (thieu.length && !LO.canhBaoThieu) { LO.canhBaoThieu = true; tt.textContent = "Còn thiếu trang " + gonDs(thieu) + " của tệp PDF lô. Bấm “Dùng kết quả lô” lần nữa để vẫn dùng (trang thiếu sẽ được hỏi lại riêng), hoặc dán thêm nhịp."; tt.className = "ttKhoa loi"; return; }
+						if (!/HINH_JSON/i.test($("awLoKQ").value) && !canhBaoHinh) { canhBaoHinh = true; tt.textContent = "Câu trả lời không có dòng HINH_JSON nào — hình thực tế sẽ không được cắt (hình toán chuẩn vẫn có nếu AI đã vẽ TikZ). Bấm lần nữa để vẫn dùng."; tt.className = "ttKhoa loi"; return; }
+						ra.forEach((v, k) => { if (k < 1 || k > N) return; LO.kq.set(LO.a + k - 1, v.vb + "\nHINH_JSON: " + JSON.stringify(v.hinh.map(x => Object.assign({}, x, { anh: 1 })))); });
+						xong(LO.kq.get(pLo)); return;
+					}
 					const t = lamSachKQWeb($("awKQ").value), tt = $("awTT");
 					if (!t) { tt.textContent = "Ô câu trả lời đang trống."; tt.className = "ttKhoa loi"; return; }
 					if (/HINH_JSON/.test(nhac) && !/HINH_JSON\s*:/.test(t) && !canhBaoHinh) { canhBaoHinh = true; tt.textContent = "Câu trả lời thiếu dòng HINH_JSON ở cuối — hình vẽ của lượt này sẽ không được cắt. Bấm “Dùng câu trả lời” lần nữa để vẫn dùng, hoặc dán lại đủ câu trả lời."; tt.className = "ttKhoa loi"; return; }
@@ -283,7 +407,7 @@
 			});
 		} finally {
 			ac.abort(); if (h.open && typeof h.close === "function") h.close(); else h.removeAttribute("open");
-			ds.forEach(d => URL.revokeObjectURL(d.url)); k.innerHTML = "";
+			ds.forEach(d => URL.revokeObjectURL(d.url)); k.innerHTML = ""; $("awLoNhipNut").innerHTML = "";
 		}
 	}
 	const hop = $("hopAI");
@@ -313,6 +437,7 @@
 		dienMoHinh($("mhGemini"), AI.dsGemini, AI.mhGemini, MD_GEMINI);
 		dienMoHinh($("mhHinhGemini"), AI.dsGemini, AI.mhHinhGemini || "gemini-flash-latest", MD_GEMINI_HINH);
 		$("cheDoClaude").value = AI.cheDo; $("gopTrang").value = String(AI.gop); $("songSongAI").value = String(AI.songSong);
+		$("aiTikz").checked = AI.tikz !== false; $("aiLoLon").checked = !!AI.loLon; $("aiNhipLo").value = String(AI.nhipLo || 5);
 		$("ttGemini").textContent = AI.okGemini && AI.khoaGemini ? "✓ Khoá đã kiểm tra, dùng được." : ""; $("ttGemini").className = "ttKhoa" + (AI.okGemini ? " ok" : "");
 		$("hdGemini").open = !(AI.khoaGemini && AI.okGemini);
 		hienPhan();
@@ -389,7 +514,7 @@
 		let kG = $("khoaGemini").value.trim(); const phu = khoaPhuTuO().filter(k => k !== kG);
 		if (!kG && phu.length) kG = phu.shift();
 		if (kG !== AI.khoaGemini) AI.okGemini = false;
-		Object.assign(AI, { nguon: n, khoaGemini: kG, khoaPhu: [...new Set(phu)], mhGemini: $("mhGemini").value, mhHinhGemini: $("mhHinhGemini").value, cheDo: $("cheDoClaude").value, gop: +$("gopTrang").value || 1, songSong: +$("songSongAI").value || 2 });
+		Object.assign(AI, { nguon: n, khoaGemini: kG, khoaPhu: [...new Set(phu)], mhGemini: $("mhGemini").value, mhHinhGemini: $("mhHinhGemini").value, cheDo: $("cheDoClaude").value, gop: +$("gopTrang").value || 1, songSong: +$("songSongAI").value || 2, tikz: $("aiTikz").checked, loLon: $("aiLoLon").checked, nhipLo: +$("aiNhipLo").value || 5 });
 		luuAI(); capNhatChip(); toast("Đã lưu cấu hình AI");
 	});
 	if ($("chipAI")) $("chipAI").addEventListener("click", moHopAI);
@@ -584,6 +709,14 @@
 			}
 			const i = main.lastIndexOf("\\end{document}");
 			main = i >= 0 ? main.slice(0, i).replace(/\s*$/, "\n") + "\t% --- Nội dung đề (tạo tự động) ---\n" + them.join("\n") + "\n" + main.slice(i) : main + "\n" + them.join("\n") + "\n";
+		}
+		// 20.0: hình TikZ thuần do AI vẽ (pic {right angle=…}, ($(A)!0.5!(B)$), name path…) cần angles, quotes, calc, intersections — main.tex mẫu tự nạp thiếu thì bổ sung
+		if (/\\begin\{tikzpicture\}/.test(de) && /\\begin\{document\}/.test(main)) {
+			const truoc = main.split("\\begin{document}")[0].split("\n").filter(l => !/^\s*%/.test(l)).join("\n");
+			const co = new Set(((truoc.match(/\\usetikzlibrary\s*\{[^}]*\}/g) || []).join(",").replace(/\\usetikzlibrary\s*\{|\}/g, "")).split(/[\s,]+/).filter(Boolean));
+			const thieu = ["angles", "quotes", "calc", "intersections"].filter(x => !co.has(x));
+			const dong = (!/\\usepackage(?:\[[^\]]*\])?\{[^}]*\btikz\b[^}]*\}/.test(truoc) ? "\\usepackage{tikz}\n" : "") + (thieu.length ? "\\usetikzlibrary{" + thieu.join(",") + "}\n" : "") + (/\\tkzTab/.test(de) && !/\\usepackage(?:\[[^\]]*\])?\{[^}]*tkz-tab/.test(truoc) ? "\\usepackage{tkz-tab}\n" : "");
+			if (dong) main = main.replace("\\begin{document}", "% KMath: thư viện cho hình TikZ thuần / tkz-tab\n" + dong + "\\begin{document}");
 		}
 		return { main, de };
 	}
@@ -839,6 +972,7 @@
 			datVeBang($("ptVeBang") && $("ptVeBang").checked);
 			const chay = async (trang, dau) => {
 				datThoDot(!!trang);
+				datNguonWeb(bytes, tenGoc(f), soTrangTex, trang);   // 20.0: AI web lô lớn trích PDF con từ đúng tệp này
 				try { const x = await bo().pdfSangLatex(bytes.slice(), Object.assign({}, scan, { baoTienDo: m => bao("ttPdfTex", dau + m), lamSachNen }, trang ? { trangChon: trang } : {})); return Object.assign({ anh: {}, canhBao: [] }, x || {}); }
 				catch (e) { e.buoc = e.buoc || dau + "đọc PDF (bộ luật " + (bo().phienBan || "?") + ")"; throw e; }
 				finally { datThoDot(false); }
@@ -869,7 +1003,7 @@
 			// (2) Chuẩn hoá theo bộ luật, (3) đường dẫn hình, (4) Linter lần cuối (dọn lại + thụt dòng chuẩn); cả hai lượt Linter đều idempotent
 			if (coBo("lintLatex")) buoc("LaTeX Linter (cấu trúc)", t => bo().lintLatex(t).tex);
 			// \par\shortans[oly]{} (ô đáp án KQ: ▢▢▢▢ của ex_test, thay cho ảnh "ĐÁP SỐ" cắt từ PDF) — bộ luật Chuẩn hoá đổi [oly] thành [0] (mất ô đáp án) nên trả lại sau khi chuẩn hoá
-			const chuanHoaPT = (t, dem) => { const c = bo().chuanHoa(t, luatHienTai()); if (dem) soSua = (c.canhBao || []).length; return /\\shortans\[oly\]/.test(t) ? c.ketQua.replace(/\\shortans\[0\](?=\{\s*\})/g, "\\shortans[oly]") : c.ketQua; };
+			const chuanHoaPT = (t, dem) => { const c = bo().chuanHoa(t, luatHienTai()); if (dem) soSua = (c.canhBao || []).length; return /\\shortans\[oly\]/.test(t) ? c.ketQua.replace(/\\shortans\[0\](?=\{)/g, "\\shortans[oly]") : c.ketQua; };
 			if ($("ptChuan").checked && coBo("chuanHoa")) buoc("chuẩn hoá", t => chuanHoaPT(t, true));
 			buoc("đường dẫn hình", chuanDuongHinh);
 			if (coBo("lintLatex")) buoc("LaTeX Linter", t => bo().lintLatex(t).tex);
@@ -1396,6 +1530,7 @@
 		try {
 			baoTD("Đang tải thư viện…", "", 0);
 			await Promise.all([napPdf(), napKatex(), napZip()]);
+			datNguonWeb(W.bytes, tenGoc(W.file), W.trang.length, chon.map(t => t.p));
 			const r = await bo().pdfSangLatex(W.bytes.slice(), Object.assign(cfg, { trangChon: chon.map(t => t.p), signal: W.ac.signal, baoTienDo: m => baoTD(m), baoTrang, lamSachNen: $("lamSachW").checked ? LAM_SACH : 0 }));
 			const tieuDe = [];
 			for (const l of r.tex.split("\n")) { if (/^\\(caulc|cauds|caukq|cautl)|^\\begin\{ex\}/.test(l)) break; const m = l.match(/^%\s?(.*)$/); if (m && m[1].trim()) tieuDe.push("\\textbf{" + m[1].trim() + "}"); }

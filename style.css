@@ -2753,3 +2753,16 @@ select option,select optgroup{background:#0F172A!important;color:#E2E8F0!importa
 .ptDsLoi { max-height: 160px; overflow: auto; border-left-color: #d9534f; }
 .ptDsLoi li { cursor: pointer; }
 #ptTaiZip.sang { box-shadow: 0 0 0 3px rgba(31,163,74,.45); }
+
+/* 20.0: AI web — chế độ 1–3 trang ảnh / lô lớn (1 tệp PDF 10–20 trang); tuỳ chọn TikZ thuần */
+.awCheDo { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.awCheDo label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--vien); border-radius: 999px; cursor: pointer; font-size: 13px; background: var(--mat); }
+.awCheDo label:has(input:checked) { border-color: currentColor; font-weight: 600; }
+.awCheDo label:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+.awKhoang label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.awKhoang input[type=number] { width: 4.5em; padding: 4px 6px; border: 1px solid var(--vien); border-radius: 6px; background: var(--mat); color: var(--chu); font: inherit; }
+.awKhoang select { padding: 4px 6px; border: 1px solid var(--vien); border-radius: 6px; background: var(--mat); color: var(--chu); font: inherit; }
+.awGhi { margin: 6px 0 0; font-size: 12.5px; color: var(--phu); }
+.awNhip .nut { white-space: normal; text-align: left; }
+.chonAI { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: 13px; line-height: 1.45; cursor: pointer; }
+.chonAI input { margin-top: 3px; flex: none; }
