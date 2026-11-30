@@ -271,6 +271,8 @@
 			<label><input type="checkbox" id="ptChuan" checked> Chuẩn hoá theo bộ luật</label>
 			<label title="Làm trắng nền và watermark màu nhạt trên ảnh, trang scan trước khi nhận dạng và cắt hình"><input type="checkbox" id="lamSachTex" checked> Làm sạch nền / watermark</label>
 			<label>Trang scan <select id="ptScan"><option value="ai">Đọc theo cấu hình AI</option><option value="khong">Bỏ qua</option></select></label>
+			<label title="Trang do AI đọc: bảng biến thiên, bảng xét dấu được viết lại bằng tkz-tab thay vì cắt ảnh. Đồ thị, hình hình học vẫn cắt ảnh."><input type="checkbox" id="ptVeBang"> BBT / bảng xét dấu → tkz-tab</label>
+			<label id="ptDotNhan" hidden title="PDF dài hơn 30 trang được chia đợt 10 trang. Các đợt đã làm của cùng một file được nối lại (lời giải ở đợt sau vẫn ghép vào câu ở đợt trước).">Chia đợt <select id="ptDot"></select></label>
 			<button class="nut nutCauHinh" id="ptCauHinh" type="button">Cấu hình AI</button>
 			<button class="nut chinh" id="nutPdfTex" type="button">Chuyển sang LaTeX</button>
 		</div>
@@ -2002,7 +2004,7 @@ Lớp: ...</textarea></div>
 <script src="tronde.js?v=20261124u"></script>
 <script src="tronde-mau.js?v=20261124u"></script>
 <script src="tronde-goi.js?v=20261124u"></script>
-<script src="app.js?v=20261130b"></script>
+<script src="app.js?v=20261130c"></script>
 
 </body>
 </html>
