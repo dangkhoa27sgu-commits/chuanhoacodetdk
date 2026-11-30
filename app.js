@@ -197,7 +197,7 @@
 	if (!Array.isArray(AI.khoaPhu)) AI.khoaPhu = [];
 	const dsKhoaGemini = () => [...new Set([AI.khoaGemini].concat(AI.khoaPhu).map(k => String(k || "").trim()).filter(Boolean))];
 	const luuAI = () => ghiO("ai", JSON.stringify(AI));
-	const TEN_NGUON = { gemini: "Gemini", claude: "Claude", anthropic: "Claude API", tesseract: "Tesseract" };
+	const TEN_NGUON = { gemini: "Gemini", claude: "Claude", anthropic: "Claude API", tesseract: "Tesseract", web: "AI web miễn phí" };
 	function aiSanSang() {
 		if (AI.nguon === "gemini") return dsKhoaGemini().length > 0;
 		if (AI.nguon === "claude") return !!sampleClaude;
@@ -205,7 +205,7 @@
 	}
 	function capNhatChip() {
 		const ten = AI.nguon === "gemini" ? "<b>Gemini</b> · " + esc(AI.mhGemini) + (dsKhoaGemini().length > 1 ? " · " + dsKhoaGemini().length + " khoá" : "")
-			: AI.nguon === "claude" ? "<b>Claude</b> · tài khoản của bạn" : "<b>Tesseract</b> · ngoại tuyến, chỉ chữ";
+			: AI.nguon === "claude" ? "<b>Claude</b> · tài khoản của bạn" : AI.nguon === "web" ? "<b>AI web</b> · miễn phí, tự dán" : "<b>Tesseract</b> · ngoại tuyến, chỉ chữ";
 		const tt = !aiSanSang() ? "loi" : AI.nguon === "gemini" ? (AI.okGemini ? "ok" : "chua") : AI.nguon === "anthropic" ? (AI.okAnthropic ? "ok" : "chua") : "ok";
 		if ($("chipAITen")) { $("chipAITen").innerHTML = aiSanSang() ? ten : "<b>" + TEN_NGUON[AI.nguon] + "</b> · chưa có khoá — bấm để cấu hình"; $("chipAI").dataset.tt = tt; $("chipAI").title = "Cấu hình AI đọc PDF scan"; }
 		if ($("ptCauHinh")) $("ptCauHinh").textContent = "AI: " + TEN_NGUON[AI.nguon] + (aiSanSang() ? "" : " (chưa cấu hình)");
@@ -222,7 +222,69 @@
 			ai.songSong = Math.min(12, (+AI.songSong || 2) * Math.max(1, ds.length));
 		}
 		if (AI.nguon === "claude") ai.sample = sampleClaude;
+		// 19.7: AI web (không khoá) — bộ luật gọi ai.goi(prompt, ảnh, ngữ cảnh) thay cho fetch; mỗi trang MỘT ảnh (soPhan 1), từng lượt một
+		if (AI.nguon === "web") Object.assign(ai, { goi: function (nhac, anh, ngu) { return hoiAIWeb(nhac, anh, ngu, this && this.signal); }, songSong: 1, soPhan: 1 });
 		return { ocr: "ai", ai };
+	}
+	/* ---- AI web miễn phí: hiện ảnh trang + prompt chuẩn của bộ luật → người dùng gửi sang Gemini/ChatGPT/… web → dán câu trả lời về.
+	   Câu trả lời đi đúng đường của Gemini API (Gt: NFC, tách HINH_JSON → cắt hình trên CHÍNH ảnh đã gửi, gán câu theo toạ độ) nên hình không lệch. */
+	let hangAIWeb = Promise.resolve(), luotAIWeb = 0;
+	function hoiAIWeb(nhac, anh, ngu, signal) { const p = hangAIWeb.then(() => moAIWeb(nhac, anh, ngu, signal)); hangAIWeb = p.catch(() => { }); return p; }
+	function lamSachKQWeb(t) {
+		return String(t || "").replace(/\r\n?/g, "\n").replace(/^[ \t]*```[\w-]*[ \t]*(?:\n|$)/gm, "").normalize("NFC").trim();
+	}
+	async function sangPng(b) {
+		if (b.type === "image/png") return b;
+		const bm = await createImageBitmap(b), c = document.createElement("canvas"); c.width = bm.width; c.height = bm.height;
+		c.getContext("2d").drawImage(bm, 0, 0); return await new Promise((ok, loi) => c.toBlob(x => x ? ok(x) : loi(new Error("không đổi được ảnh")), "image/png"));
+	}
+	async function moAIWeb(nhac, anh, ngu, signal) {
+		const dungLoi = () => Object.assign(new Error("đã dừng"), { dungHan: true, dung: true });
+		if (signal && signal.aborted) throw dungLoi();
+		const h = $("hopAIWeb"), trang = ngu && Array.isArray(ngu.cacTrang) ? ngu.cacTrang.map(t => t.trang) : ngu && ngu.trang ? [ngu.trang] : [];
+		const ds = await Promise.all([...(anh || [])].map(async (x, i) => {
+			const blob = x instanceof Blob ? x : new Blob([x], { type: "image/jpeg" }); let png = null; try { png = await sangPng(blob); } catch (e) { }
+			const p = trang.length === (anh || []).length ? trang[i] : 0;
+			return { blob, png, url: URL.createObjectURL(blob), ten: (p ? "kmath-trang-" + p : "kmath-anh-" + (i + 1)) + (blob.type === "image/png" ? ".png" : ".jpg"), p };
+		}));
+		luotAIWeb++;
+		$("awTieuDe").textContent = "AI web miễn phí — lượt " + luotAIWeb + (trang.length ? " · trang " + trang.join(", ") : "");
+		$("awNhac").value = nhac; $("awKQ").value = ""; $("awTT").textContent = ""; $("awTT").className = "ttKhoa";
+		const k = $("awAnh"); k.innerHTML = "";
+		ds.forEach((d, i) => {
+			const f = document.createElement("figure");
+			f.innerHTML = '<img alt=""><figcaption><b></b><button class="nut" type="button">Chép ảnh</button><a class="nut">Tải</a></figcaption>';
+			f.querySelector("img").src = d.url; f.querySelector("img").alt = "Ảnh " + (i + 1) + (d.p ? " (trang " + d.p + ")" : "");
+			f.querySelector("b").textContent = "Ảnh " + (i + 1) + (d.p ? " · tr. " + d.p : "");
+			const a = f.querySelector("a"); a.href = d.url; a.download = d.ten;
+			f.querySelector("button").addEventListener("click", async () => {
+				try { if (!d.png || !window.ClipboardItem) throw 0; await navigator.clipboard.write([new ClipboardItem({ "image/png": d.png })]); toast("Đã chép ảnh " + (i + 1) + " — dán vào khung chat AI"); }
+				catch (e) { toast("Trình duyệt không cho chép ảnh — bấm Tải rồi đính kèm (iPad: giữ ngón tay trên ảnh → Sao chép)"); }
+			});
+			k.appendChild(f);
+		});
+		const ac = new AbortController(), on = (id, fn) => $(id).addEventListener("click", fn, { signal: ac.signal });
+		let canhBaoHinh = false;
+		try {
+			return await new Promise((xong, loi) => {
+				on("awChepNhac", async () => { try { await navigator.clipboard.writeText(nhac); toast("Đã chép prompt — dán vào cùng tin nhắn với ảnh rồi gửi"); } catch (e) { const ta = $("awNhac"); ta.closest("details").open = true; ta.focus(); ta.select(); toast("Trình duyệt chặn chép — prompt đã được bôi đen, bấm Ctrl+C"); } });
+				on("awDan", async () => { try { const t = await navigator.clipboard.readText(); if (t && t.trim()) { $("awKQ").value = t; return; } } catch (e) { } $("awKQ").focus(); toast("Không đọc được bộ nhớ — bấm vào ô rồi dán (Ctrl+V / giữ ngón tay → Dán)"); });
+				on("awXong", () => {
+					const t = lamSachKQWeb($("awKQ").value), tt = $("awTT");
+					if (!t) { tt.textContent = "Ô câu trả lời đang trống."; tt.className = "ttKhoa loi"; return; }
+					if (/HINH_JSON/.test(nhac) && !/HINH_JSON\s*:/.test(t) && !canhBaoHinh) { canhBaoHinh = true; tt.textContent = "Câu trả lời thiếu dòng HINH_JSON ở cuối — hình vẽ của lượt này sẽ không được cắt. Bấm “Dùng câu trả lời” lần nữa để vẫn dùng, hoặc dán lại đủ câu trả lời."; tt.className = "ttKhoa loi"; return; }
+					xong(t);
+				});
+				on("awBoQua", () => loi(new Error("bạn đã bỏ qua lượt này trong hộp AI web")));
+				on("awDung", () => loi(dungLoi()));
+				h.addEventListener("cancel", e => e.preventDefault(), { signal: ac.signal });   // Esc không đóng nhầm hộp
+				if (signal) signal.addEventListener("abort", () => loi(dungLoi()), { signal: ac.signal });
+				if (typeof h.showModal === "function") { if (!h.open) h.showModal(); } else h.setAttribute("open", "");
+			});
+		} finally {
+			ac.abort(); if (h.open && typeof h.close === "function") h.close(); else h.removeAttribute("open");
+			ds.forEach(d => URL.revokeObjectURL(d.url)); k.innerHTML = "";
+		}
 	}
 	const hop = $("hopAI");
 	function dienMoHinh(sel, ds, chon, macDinh) {
@@ -238,6 +300,7 @@
 		const n = (hop.querySelector('input[name="nguonAI"]:checked') || {}).value || "gemini";
 		hop.querySelectorAll(".phanAI").forEach(p => { p.hidden = p.dataset.nguon !== n; });
 		$("nangCaoAI").hidden = n === "tesseract";
+		if ($("nhanSongSong")) $("nhanSongSong").hidden = n === "web";   // AI web: từng lượt một
 	}
 	function moHopAI() {
 		hop.querySelectorAll('input[name="nguonAI"]').forEach(r => { r.checked = r.value === AI.nguon; });
