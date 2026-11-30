@@ -397,6 +397,7 @@ dialog.hopAI::backdrop { background: rgba(14, 19, 26, .55); }
 .hangNutKhoa { display: flex; flex-wrap: wrap; gap: 6px; }
 .ghiChuAI { font-size: 12px; color: var(--phu); line-height: 1.55; margin: 0; padding: 10px 12px; background: var(--code); border-radius: 8px; border: 1px solid var(--vien); }
 .nangCao { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.ptCauNoi .ptTokenCau { flex: 1 1 150px; min-width: 120px; }
 /* 19.7 — hộp AI web miễn phí (dán tay) */
 dialog#hopAIWeb { width: min(760px, calc(100vw - 32px)); }
 #hopAIWeb .chanHop { flex-wrap: wrap; }

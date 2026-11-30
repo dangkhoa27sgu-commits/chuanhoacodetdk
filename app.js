@@ -640,6 +640,10 @@
 	const KHOA_URL_CAU = "km_urlCauNoi";
 	const urlCau = () => ($("ptUrlCau").value.trim() || "http://127.0.0.1:8765").replace(/\/+$/, "");
 	try { const u = localStorage.getItem(KHOA_URL_CAU); if (u) $("ptUrlCau").value = u; } catch (e) { }
+	// 19.7: token bí mật của cầu nối (header X-KMath-Token) — lưu riêng trình duyệt này
+	const KHOA_TOKEN_CAU = "km_tokenCauNoi";
+	try { const t = localStorage.getItem(KHOA_TOKEN_CAU); if (t) $("ptTokenCau").value = t; } catch (e) { }
+	const dauCau = () => { const t = $("ptTokenCau").value.trim(); return t ? { "X-KMath-Token": t } : {}; };
 	function mangSangB64(u8) { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
 	async function baiSangB64(x) {
 		if (x == null) return "";
@@ -650,9 +654,14 @@
 	function b64SangBlob(b64) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: "application/pdf" }); }
 	async function kiemCau(im) {
 		const den = $("ptDen"), tt = $("ptTrangThaiPdf");
-		try { localStorage.setItem(KHOA_URL_CAU, urlCau()); } catch (e) { }
+		try { localStorage.setItem(KHOA_URL_CAU, urlCau()); localStorage.setItem(KHOA_TOKEN_CAU, $("ptTokenCau").value.trim()); } catch (e) { }
 		try {
-			const r = await fetch(urlCau() + "/ping", { signal: AbortSignal.timeout(4000) }), j = await r.json();
+			const r = await fetch(urlCau() + "/ping", { headers: dauCau(), signal: AbortSignal.timeout(4000) }), j = await r.json();
+			if (j.canToken && !j.dungToken) {
+				cauSan = false; den.dataset.tt = "tat"; den.title = "Cầu nối chạy nhưng thiếu/sai token";
+				if (!im) { tt.textContent = ($("ptTokenCau").value.trim() ? "Token sai" : "Chưa nhập token") + " — chép dòng “TOKEN cầu nối: …” trong cửa sổ chay-cau-noi.bat, dán vào ô Token rồi bấm Kiểm tra."; tt.className = "cdTrangThai loi"; }
+				return cauSan;
+			}
 			cauSan = !!j.ok; den.dataset.tt = cauSan ? "ok" : "tat";
 			den.title = cauSan ? "TeX Live sẵn sàng: " + j.pdflatex : "Cầu nối chạy nhưng không thấy pdflatex";
 			if (!im) { tt.textContent = cauSan ? "TeX Live sẵn sàng (" + j.pdflatex + ")." : "Cầu nối chạy nhưng máy chưa có pdflatex trong PATH."; tt.className = "cdTrangThai " + (cauSan ? "ok" : "loi"); }
@@ -664,10 +673,11 @@
 	}
 	$("ptKiemCau").addEventListener("click", () => kiemCau(false));
 	$("ptUrlCau").addEventListener("change", () => kiemCau(false));
+	$("ptTokenCau").addEventListener("change", () => kiemCau(false));
 	kiemCau(true);
 	// gọi /compile; goi = { mainTex, deBaiTex, exTestSty?(b64), hinh:[{ten,base64}] }
 	window.KM_PDFLATEX = async function (goi) {
-		const r = await fetch(urlCau() + "/compile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(goi), signal: AbortSignal.timeout(300000) });
+		const r = await fetch(urlCau() + "/compile", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, dauCau()), body: JSON.stringify(goi), signal: AbortSignal.timeout(300000) });
 		const kq = await r.json();
 		kq.pdf = kq.pdfBase64 ? b64SangBlob(kq.pdfBase64) : null;
 		return kq;
