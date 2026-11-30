@@ -30,12 +30,14 @@ QUY ƯỚC LÔ (bắt buộc):
 - Trước nội dung của mỗi trang viết một dòng riêng "=== TRANG k ===" (k = số thứ tự trang trong tệp PDF, ${o.tu}..${o.den}), kể cả trang trống.
 - Ngay sau nội dung của mỗi trang viết dòng HINH_JSON của riêng trang đó; mỗi phần tử có thêm "trang": k (số trang trong tệp PDF) và "anh": 1; "khung" tính theo phần nghìn chiều rộng và chiều cao của CẢ trang k (0-1000, gốc trên trái). Trang không có hình cần cắt: HINH_JSON: [].
 - Nếu sắp hết độ dài trả lời: dừng ở CUỐI một trang trọn vẹn và viết dòng "=== DỪNG Ở TRANG k ===" (người dùng sẽ yêu cầu chép tiếp).
+- Mỗi nhịp CHỈ chép đúng các trang được yêu cầu; KHÔNG chép lại các trang trước (kể cả trang 1), KHÔNG chép lại đề từ đầu.
+- Dòng "HẾT" cuối đề và tiêu đề "ĐÁP ÁN / LỜI GIẢI …" đầu trang sau là HAI dòng riêng; phần lời giải giữ nguyên nhãn "Câu n." và các ý a) b) c) d) đúng như bản gốc (kể cả khi không theo thứ tự).
 `;
 			return dau + r.replace(/^\s+/, "");
 		},
 		/* lệnh nhịp tiếp — dán vào CÙNG khung chat, không tải lại PDF */
 		nhacNhipTiep(o) {
-			return `Tiếp tục với CÙNG tệp PDF ở trên, đúng mọi quy tắc như trước: chép đủ trang ${o.tu}–${o.den} của tệp PDF (không tóm tắt, không bỏ câu).
+			return `Tiếp tục với CÙNG tệp PDF ở trên, đúng mọi quy tắc như trước: chép đủ trang ${o.tu}–${o.den} của tệp PDF (không tóm tắt, không bỏ câu); KHÔNG chép lại các trang trước (trang 1–${o.tu - 1} đã chép xong) — bắt đầu ngay bằng dòng "=== TRANG ${o.tu} ===".
 Mỗi trang mở đầu bằng dòng "=== TRANG k ===" và kết thúc bằng dòng HINH_JSON có "trang": k; hình toán chuẩn tự vẽ TikZ thuần / tkz-tab ngay trong câu.`;
 		}
 	};

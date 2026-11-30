@@ -307,10 +307,20 @@
 		let ra = tachKQLo($("awLoKQ").value); const N = LO.b - LO.a + 1, co = [], thieu = [];
 		// AI đánh số theo trang của ĐỀ GỐC (a..b) thay vì trang trong tệp lô (1..N) → đổi về 1..N
 		{ const ks = [...ra.keys()]; if (ks.length && ks.some(k => k > N) && ks.every(k => k >= LO.a && k <= LO.b)) ra = new Map(ks.map(k => [k - LO.a + 1, ra.get(k)])); }
+		// 20.1: AI chép lại trang trước (Gemini ở nhịp sau chép lại đề từ trang 1) → trang k giống ≥ 80% (theo dòng, giữ thứ tự) một trang trước → bỏ, hỏi lại
+		const lap = trangLap(ra);
+		lap.forEach(x => ra.delete(x.k));
 		for (let k = 1; k <= N; k++) (ra.has(k) && (ra.get(k).vb || ra.get(k).hinh.length) ? co : thieu).push(k);
 		const nh = [...ra.values()].reduce((s, v) => s + v.hinh.length, 0);
-		$("awLoDem").textContent = $("awLoKQ").value.trim() ? "Đã nhận " + co.length + "/" + N + " trang" + (nh ? ", " + nh + " hình cần cắt" : "") + (thieu.length ? " — còn thiếu trang " + gonDs(thieu) + " (trong tệp PDF lô)." : " — đủ cả lô.") : "";
-		return { ra, co, thieu };
+		$("awLoDem").textContent = $("awLoKQ").value.trim() ? "Đã nhận " + co.length + "/" + N + " trang" + (nh ? ", " + nh + " hình cần cắt" : "") + (thieu.length ? " — còn thiếu trang " + gonDs(thieu) + " (trong tệp PDF lô)." : " — đủ cả lô.") + (lap.length ? " Đã bỏ " + lap.map(x => "trang " + x.k + " (chép lại trang " + x.j + ")").join(", ") + " — AI chép lại trang trước; chép lại lệnh nhịp chứa trang đó." : "") : "";
+		return { ra, co, thieu, lap };
+	}
+	function trangLap(ra) {
+		const dong = v => String(v && v.vb || "").split("\n").map(l => l.replace(/[\s$~]/g, "").replace(/\\[dt]frac/g, "\\frac").toLowerCase()).filter(l => l.length >= 8);
+		const ks = [...ra.keys()].sort((a, b) => a - b), D = new Map(ks.map(k => [k, dong(ra.get(k))])), ra2 = [];
+		const lcs = (A, B) => { let p = new Array(B.length + 1).fill(0); for (let i = 1; i <= A.length; i++) { const c = new Array(B.length + 1).fill(0); for (let j = 1; j <= B.length; j++) c[j] = A[i - 1] === B[j - 1] ? p[j - 1] + 1 : Math.max(p[j], c[j - 1]); p = c; } return p[B.length]; };
+		ks.forEach((k, i) => { const B = D.get(k); if (B.length < 5) return; for (let x = 0; x < i; x++) { const j = ks[x]; if (ra2.some(y => y.k === j)) continue; const A = D.get(j); if (A.length < 5) continue; if (lcs(A, B) >= .8 * Math.max(A.length, B.length)) { ra2.push({ k, j }); return; } } });
+		return ra2;
 	}
 	const gonDs = ds => { const o = []; for (let i = 0; i < ds.length; i++) { let j = i; while (j + 1 < ds.length && ds[j + 1] === ds[j] + 1) j++; o.push(j > i ? ds[i] + "–" + ds[j] : String(ds[i])); i = j; } return o.join(", "); };
 	async function taiPdfLo() {
