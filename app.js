@@ -160,7 +160,9 @@
 		toast("Đang ghép " + anh.length + " ảnh thành trang đề…");
 		const bytes = await anhSangPdf(anh, lamSach);
 		const ten = (anh.length === 1 ? String(anh[0].name || "anh-dan").replace(/\.\w+$/, "") : "anh-" + anh.length + "-trang") + ".pdf";
-		return new File([bytes], ten, { type: "application/pdf" });
+		const fa = new File([bytes], ten, { type: "application/pdf" });
+		fa._laAnh = true; fa._soAnh = anh.length;   // 20.6: nguồn là ảnh (dán / tải) → hộp AI web dùng prompt ảnh, không nói tới PDF
+		return fa;
 	}
 	// như oChon nhưng nhận PDF hoặc nhiều ảnh; tha._nhan(ds) dùng cho dán ảnh (Ctrl+V)
 	function oChonPdfAnh(tha, input, nhan, lamSachId, xong) {
@@ -264,9 +266,9 @@
 	// 20.3: khoảng trang của nhịp hiện tại do người dùng chỉnh được (tu..den, tối đa "số trang/nhịp"); nhịp kế nối tiếp ngay sau den.
 	const LO = { khoa: "", a: 0, b: 0, kq: new Map(), canhBaoThieu: false, nhip: 0, dan: [], nhacHienTai: "", tu: 0, den: 0, tuychon: false, tuTr: 0, denTr: 0 };
 	// moiTrang: lần chuyển này engine đọc MỌI trang bằng AI (aiMoiTrang) — nếu không, đổi sang "Cả file PDF" giữa chừng phải chạy lại từ trang đầu
-	function datNguonWeb(bytes, ten, soTrang, dsTrang, moiTrang) {
+	function datNguonWeb(bytes, ten, soTrang, dsTrang, moiTrang, laAnh) {
 		const khoa = String(ten || "") + "|" + (bytes ? bytes.length : 0);
-		Object.assign(NGUON_WEB, { bytes, ten: ten || "de", soTrang: +soTrang || 0, dsTrang: dsTrang && dsTrang.length ? dsTrang.slice() : null, khoa, moiTrang: !!moiTrang });
+		Object.assign(NGUON_WEB, { bytes, ten: ten || "de", soTrang: +soTrang || 0, dsTrang: dsTrang && dsTrang.length ? dsTrang.slice() : null, khoa, moiTrang: !!moiTrang, laAnh: !!laAnh });
 		if (LO.khoa !== khoa) { LO.khoa = khoa; LO.kq = new Map(); LO.a = LO.b = 0; LO.tu = LO.den = LO.tuTr = LO.denTr = 0; LO.canhBaoThieu = false; LO.nhip = 0; LO.dan = []; if ($("awLoKQ")) $("awLoKQ").value = ""; }
 	}
 	const RE_DONG_TRANG = /^[\s%>#*_\-=\\~`]*TRANG[ \t]*(\d+)[\s:.\-=*_#\\%~`]*$/i;
@@ -432,7 +434,10 @@
 		}));
 		luotAIWeb++;
 		$("awTieuDe").textContent = "AI web miễn phí — lượt " + luotAIWeb + (trang.length ? " · trang " + trang.join(", ") : "");
-		$("awNhac").value = nhac; $("awKQ").value = ""; $("awTT").textContent = ""; $("awTT").className = "ttKhoa";
+		// 20.6: prompt RIÊNG cho ảnh (1 ảnh / 2–3 ảnh) — không nhắc PDF; nguồn là ảnh dán / tải → ẩn chọn chế độ "cả file PDF" và chia nhịp PDF
+		const nhacA = window.KM_PROMPT_AI && window.KM_PROMPT_AI.nhacAnh ? window.KM_PROMPT_AI.nhacAnh(nhac, { soAnh: ds.length }) : nhac;
+		if ($("awCheDo")) $("awCheDo").hidden = !!NGUON_WEB.laAnh;
+		$("awNhac").value = nhacA; $("awKQ").value = ""; $("awTT").textContent = ""; $("awTT").className = "ttKhoa";
 		const k = $("awAnh"); k.innerHTML = "";
 		ds.forEach((d, i) => {
 			const f = document.createElement("figure");
@@ -449,14 +454,14 @@
 		const ac = new AbortController(), on = (id, fn, su) => $(id).addEventListener(su || "click", fn, { signal: ac.signal });
 		let canhBaoHinh = false;
 		// 20.0: chế độ "1–3 trang ảnh" ↔ "lô lớn (1 tệp PDF 10–20 trang)" — lô chỉ khi nguồn là tệp PDF và lượt này hỏi đúng 1 trang
-		const pLo = trang.length === 1 && NGUON_WEB.bytes ? trang[0] : 0;
+		const pLo = trang.length === 1 && NGUON_WEB.bytes && !NGUON_WEB.laAnh ? trang[0] : 0;   // 20.6: nguồn là ảnh → luôn chế độ Ảnh
 		let cheDo = AI.loLon && pLo ? "lo" : "anh";
 		const datCheDo = c => {
 			cheDo = c;
 			h.querySelectorAll('input[name="awCheDo"]').forEach(r => { r.checked = r.value === c; r.disabled = r.value === "lo" && !pLo; });
 			$("awThuong").hidden = c === "lo"; $("awLo").hidden = c !== "lo";
 			$("awXong").textContent = c === "lo" ? "Dùng kết quả lô" : "Dùng câu trả lời";
-			$("awTT").textContent = !pLo ? "Chế độ cả file PDF cần nguồn là tệp PDF (lượt 1 trang)." : ""; $("awTT").className = "ttKhoa";
+			$("awTT").textContent = !pLo && !NGUON_WEB.laAnh ? "Chế độ cả file PDF cần nguồn là tệp PDF (lượt 1 trang)." : ""; $("awTT").className = "ttKhoa";
 			if (c !== "lo") return;
 			// 20.3: khoảng = TỪ TRANG ĐẦU của file (hoặc của đợt / các trang đã chọn) tới trang cuối — không còn bắt đầu từ trang AI hỏi đầu tiên
 			//   (trước đây lớp chữ đọc trang 1, AI chỉ được hỏi từ trang 2 → Nhịp 1 bắt đầu từ trang 2)
@@ -489,7 +494,7 @@
 				on("awLoVan", () => { LO.boQuaThieu = true; $("awLoThieu").hidden = true; $("awXong").click(); });
 				on("awLoChep", async () => { const vb = LO.nhacHienTai, j = LO.nhip; try { await navigator.clipboard.writeText(vb); toast("Đã chép Prompt Nhịp " + (j + 1) + " — dán vào khung chat AI" + (j ? " (cùng cuộc trò chuyện)" : " cùng file PDF gốc")); } catch (e) { const ta = $("awLoNhac"); ta.value = vb; ta.closest("details").open = true; ta.focus(); ta.select(); toast("Trình duyệt chặn chép — nội dung đã được bôi đen, bấm Ctrl+C"); } });
 				on("awLoDan", async () => { try { const t = await navigator.clipboard.readText(); if (t && t.trim()) { $("awLoKQ").value = t.trim() + "\n"; LO.canhBaoThieu = false; demLo(); return; } } catch (e) { } const ta = $("awLoKQ"); ta.focus(); toast("Không đọc được bộ nhớ — bấm vào ô rồi dán (Ctrl+V / giữ ngón tay → Dán)"); });
-				on("awChepNhac", async () => { try { await navigator.clipboard.writeText(nhac); toast("Đã chép prompt — dán vào cùng tin nhắn với ảnh rồi gửi"); } catch (e) { const ta = $("awNhac"); ta.closest("details").open = true; ta.focus(); ta.select(); toast("Trình duyệt chặn chép — prompt đã được bôi đen, bấm Ctrl+C"); } });
+				on("awChepNhac", async () => { try { await navigator.clipboard.writeText($("awNhac").value || nhac); toast("Đã chép prompt — dán vào cùng tin nhắn với ảnh rồi gửi"); } catch (e) { const ta = $("awNhac"); ta.closest("details").open = true; ta.focus(); ta.select(); toast("Trình duyệt chặn chép — prompt đã được bôi đen, bấm Ctrl+C"); } });
 				on("awDan", async () => { try { const t = await navigator.clipboard.readText(); if (t && t.trim()) { $("awKQ").value = t; return; } } catch (e) { } $("awKQ").focus(); toast("Không đọc được bộ nhớ — bấm vào ô rồi dán (Ctrl+V / giữ ngón tay → Dán)"); });
 				on("awXong", () => {
 					if (cheDo === "lo") {
@@ -1102,7 +1107,7 @@
 				datThoDot(!!trang);
 				try {
 					for (let lan = 0; ; lan++) {
-						datNguonWeb(bytes, tenGoc(f), soTrangTex, trang, !!scan.aiMoiTrang);   // AI web "cả file PDF": người dùng tải chính tệp này
+						datNguonWeb(bytes, tenGoc(f), soTrangTex, trang, !!scan.aiMoiTrang, !!f._laAnh);   // AI web "cả file PDF": người dùng tải chính tệp này
 						try { const x = await bo().pdfSangLatex(bytes.slice(), Object.assign({}, scan, { baoTienDo: m => bao("ttPdfTex", dau + m), lamSachNen }, trang ? { trangChon: trang } : {})); return Object.assign({ anh: {}, canhBao: [] }, x || {}); }
 						// 20.3: người dùng đổi sang "Cả file PDF (chia nhịp)" giữa chừng → đọc lại từ trang đầu, mọi trang bằng AI
 						catch (e) { if (e && e.khoiDongLai && lan < 2) { scan.aiMoiTrang = true; bao("ttPdfTex", dau + "Chuyển sang “Cả file PDF” — đọc lại từ trang đầu…"); continue; } throw e; }
@@ -1659,7 +1664,7 @@
 			await Promise.all([napPdf(), napKatex(), napZip()]);
 			let r;
 			for (let lan = 0; ; lan++) {
-				datNguonWeb(W.bytes, tenGoc(W.file), W.trang.length, chon.map(t => t.p), !!cfg.aiMoiTrang);
+				datNguonWeb(W.bytes, tenGoc(W.file), W.trang.length, chon.map(t => t.p), !!cfg.aiMoiTrang, !!(W.file && W.file._laAnh));
 				try { r = await bo().pdfSangLatex(W.bytes.slice(), Object.assign(cfg, { trangChon: chon.map(t => t.p), signal: W.ac.signal, baoTienDo: m => baoTD(m), baoTrang, lamSachNen: $("lamSachW").checked ? LAM_SACH : 0 })); break; }
 				// 20.3: đổi sang "Cả file PDF (chia nhịp)" giữa chừng → đọc lại từ trang đầu, mọi trang bằng AI
 				catch (e) { if (e && e.khoiDongLai && lan < 2 && !W.ac.signal.aborted) { cfg.aiMoiTrang = true; daXong = 0; W.trang.forEach(t => datTT(t.p, t.chon ? "cho" : null)); baoTD("Chuyển sang “Cả file PDF” — đọc lại từ trang đầu…", "", 0); continue; } throw e; }

@@ -1997,7 +1997,7 @@ Lớp: ...</textarea></div>
 		<div><h2 id="awTieuDe">AI web miễn phí</h2><p>Gửi ảnh + prompt sang AI web, dán câu trả lời về. KMath tự chia câu, cắt hình, chuẩn hoá ex_test.</p></div>
 	</div>
 	<div class="thanHop">
-		<div class="awCheDo" role="radiogroup" aria-label="Chế độ AI web">
+		<div class="awCheDo" id="awCheDo" role="radiogroup" aria-label="Chế độ AI web">
 			<label><input type="radio" name="awCheDo" value="anh" checked> <span>1–3 trang ảnh</span></label>
 			<label><input type="radio" name="awCheDo" value="lo"> <span>Cả file PDF (chia nhịp)</span></label>
 		</div>
@@ -2018,9 +2018,9 @@ Lớp: ...</textarea></div>
 				<div class="awThieu" id="awLoThieu" role="alert" hidden><p id="awLoThieuChu"></p><div class="awHang"><button class="nut chinh" type="button" id="awLoBu">Chép lệnh nhắc AI chép bù các câu thiếu</button><button class="nut" type="button" id="awLoVan">Vẫn tiếp tục</button></div></div></div></li>
 		</ol>
 		<ol class="buocDai" id="awThuong">
-			<li><div><b>Mở một AI web (thẻ mới)</b>
+			<li><div><b>Bước 1: Dán hoặc tải ảnh bên dưới lên Gemini Web (hoặc AI web bạn chọn)</b>
 				<div class="awWeb"><a class="nutMo" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a><a class="nutMo" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="nutMo" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="nutMo" href="https://chat.deepseek.com/" target="_blank" rel="noopener">DeepSeek ↗</a><a class="nutMo" href="https://chat.qwen.ai/" target="_blank" rel="noopener">Qwen ↗</a></div></div></li>
-			<li><div><b>Gửi ảnh theo đúng thứ tự</b><p>Bấm <b>Chép ảnh</b> rồi dán vào khung chat (lặp lại cho từng ảnh), hoặc <b>Tải</b> rồi đính kèm. iPad: giữ ngón tay trên ảnh → Sao chép. Không cắt, không xoay ảnh — toạ độ hình tính trên chính ảnh này.</p><div class="awAnh" id="awAnh"></div></div></li>
+			<li><div><b>Gửi ảnh theo đúng thứ tự (Ảnh 1, Ảnh 2…)</b><p>Bấm <b>Chép ảnh</b> rồi dán vào khung chat (lặp lại cho từng ảnh), hoặc <b>Tải</b> rồi đính kèm. iPad: giữ ngón tay trên ảnh → Sao chép. Không cắt, không xoay ảnh — toạ độ hình tính trên chính ảnh này.</p><div class="awAnh" id="awAnh"></div></div></li>
 			<li><div><b>Chép prompt chuẩn, dán vào cùng tin nhắn rồi gửi</b><div class="awHang"><button class="nut chinh" type="button" id="awChepNhac">Chép prompt</button></div>
 				<details><summary>Xem prompt</summary><textarea id="awNhac" rows="6" readonly spellcheck="false" aria-label="Prompt chuẩn"></textarea></details></div></li>
 			<li><div><b>Dán toàn bộ câu trả lời</b><p>Dùng nút sao chép của AI (giữ nguyên dòng <b>HINH_JSON</b> ở cuối).</p>
@@ -2048,8 +2048,8 @@ Lớp: ...</textarea></div>
 <script src="tronde.js?v=20261124u"></script>
 <script src="tronde-mau.js?v=20261124u"></script>
 <script src="tronde-goi.js?v=20261124u"></script>
-<script src="prompt-ai.js?v=20261201e"></script>
-<script src="app.js?v=20261201e"></script>
+<script src="prompt-ai.js?v=20261202a"></script>
+<script src="app.js?v=20261202a"></script>
 
 </body>
 </html>
