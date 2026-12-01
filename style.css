@@ -2782,3 +2782,11 @@ select option,select optgroup{background:#0F172A!important;color:#E2E8F0!importa
 .awNhip .nut { white-space: normal; text-align: left; }
 .chonAI { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: 13px; line-height: 1.45; cursor: pointer; }
 .chonAI input { margin-top: 3px; flex: none; }
+
+/* 20.5: cảnh báo AI bỏ sót câu khi dán nhịp (hộp vàng) + gợi ý số trang/nhịp */
+.awThieu { margin: 8px 0 4px; padding: 10px 12px; border: 1px solid #e0b100; border-left-width: 4px; border-radius: 8px; background: #fff7d1; color: #5a4300; font-size: 13.5px; }
+.awThieu p { margin: 0 0 8px; }
+.awThieu[hidden] { display: none; }
+.awGoiY { margin-top: 4px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .awThieu { background: #3a3000; color: #ffe08a; border-color: #b38f00; } }
+:root[data-theme="dark"] .awThieu { background: #3a3000; color: #ffe08a; border-color: #b38f00; }

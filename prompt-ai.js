@@ -30,8 +30,11 @@ D. BẢNG ĐÚNG/SAI KHÔNG PHẢI HÌNH: câu Đúng/Sai thường trình bày 
 				.replace(/Chỉ trả về nội dung đã chép và dòng HINH_JSON cuối cùng/, "Chỉ trả về nội dung đã chép, các dòng \"=== TRANG k ===\" và dòng HINH_JSON của từng trang");
 			const dau = `Bạn là bộ chép đề thi Toán. Kèm theo là file PDF gồm ${o.soTrang} trang của một đề thi Toán tiếng Việt; cần chép trang ${dau0}–${cuoi}. Đề dài nên làm theo NHỊP, mỗi nhịp tối đa ${o.nhip} trang. LẦN NÀY chỉ chép trang ${o.tu}–${o.den} của file PDF — chép đủ từng câu, KHÔNG tóm tắt, KHÔNG bỏ câu, KHÔNG gộp câu, KHÔNG dừng giữa chừng.
 QUY ƯỚC NHỊP (bắt buộc):
-- Trước nội dung của mỗi trang viết một dòng riêng "=== TRANG k ===" (k = số thứ tự trang trong file PDF GỐC, ${o.tu}..${o.den}), kể cả trang trống. Dòng này nằm NGOÀI khối code, đúng nguyên văn "=== TRANG k ===" (không thêm chữ khác, không đánh số lại từ 1).
+- Trước nội dung của mỗi trang viết một dòng riêng "=== TRANG k ===" (k = số thứ tự trang trong file PDF GỐC, ${o.tu}..${o.den}), kể cả trang trống; dòng này đứng MỘT MÌNH, có MỘT DÒNG TRỐNG ngay trước và ngay sau. Dòng này nằm NGOÀI khối code, đúng nguyên văn "=== TRANG k ===" (không thêm chữ khác, không đánh số lại từ 1).
+- Liệt kê ĐỦ MỌI CÂU theo đúng thứ tự của đề gốc (Câu 1, Câu 2, Câu 3, …) trong từng phần — KHÔNG nhảy cóc, KHÔNG bỏ câu nào, kể cả câu có hình, bảng hay lời giải dài. Trước khi trả lời, tự kiểm tra lại dãy số câu của từng phần liên tục, không thiếu số nào.
 - Ngay sau nội dung của mỗi trang viết dòng HINH_JSON của riêng trang đó; mỗi phần tử có thêm "trang": k (số trang trong tệp PDF) và "anh": 1; "khung" tính theo phần nghìn chiều rộng và chiều cao của CẢ trang k (0-1000, gốc trên trái). Trang không có hình cần cắt: HINH_JSON: [].
+- MỌI ảnh thực tế và hình lưới (ảnh chụp, mô hình vật thật, máy bay, mũi khoan, cậu bé, lưới ô vuông 3×5…) PHẢI có phần tử trong HINH_JSON với ĐÚNG "trang" gốc chứa hình — không bỏ sót hình nào.
+- Hình tích phân / diện tích (miền giới hạn bởi đồ thị): vẽ TikZ có TÔ MÀU miền đó (\\fill[gray!30] hoặc \\fill[cyan!20] theo đúng miền trong hình gốc), kèm lưới (\\draw[help lines]) nếu hình gốc có lưới.
 - Nếu sắp hết độ dài trả lời: dừng ở CUỐI một trang trọn vẹn và viết dòng "=== DỪNG Ở TRANG k ===" (người dùng sẽ yêu cầu chép tiếp).
 - Mỗi nhịp CHỈ chép đúng các trang được yêu cầu; KHÔNG chép lại các trang trước (kể cả trang ${dau0}), KHÔNG chép lại đề từ đầu.
 - Câu trả lời ngắn: KHÔNG chép dòng "Trả lời: ……" để trống (chỗ học sinh điền); số thập phân viết liền, dấu phẩy: 23,7.
@@ -41,7 +44,7 @@ QUY ƯỚC NHỊP (bắt buộc):
 		},
 		/* lệnh nhịp tiếp — dán vào CÙNG khung chat, không tải lại PDF; o = {tu, den, dau} theo số trang file gốc */
 		nhacNhipTiep(o) {
-			return `Tiếp tục với CÙNG file PDF ở trên, đúng mọi quy tắc như trước: chép đủ trang ${o.tu}–${o.den} của file PDF (không tóm tắt, không bỏ câu); KHÔNG chép lại các trang trước (trang ${o.dau || 1}–${o.tu - 1} đã chép xong) — bắt đầu ngay bằng dòng "=== TRANG ${o.tu} ===", tuyệt đối không lặp lại nội dung các trang của nhịp trước.
+			return `Tiếp tục với CÙNG file PDF ở trên, đúng mọi quy tắc như trước: chép đủ trang ${o.tu}–${o.den} của file PDF (không tóm tắt, không bỏ câu); KHÔNG chép lại các trang trước (trang ${o.dau || 1}–${o.tu - 1} đã chép xong) — bắt đầu ngay bằng dòng "=== TRANG ${o.tu} ===", tuyệt đối không lặp lại nội dung các trang của nhịp trước. Liệt kê ĐỦ mọi câu theo đúng thứ tự (không nhảy cóc số câu); dòng "=== TRANG k ===" đứng riêng, có dòng trống trước và sau; mọi ảnh thực tế / lưới ô vuông đều có trong HINH_JSON với đúng "trang" gốc; hình tích phân / diện tích vẽ TikZ có tô màu miền (\\fill[gray!30]).
 Mỗi trang mở đầu bằng dòng "=== TRANG k ===" (k = số trang của file PDF gốc, nằm ngoài khối code) và kết thúc bằng dòng HINH_JSON có "trang": k; hình toán chuẩn tự vẽ TikZ thuần / tkz-tab ngay trong câu; bảng Đúng/Sai kẻ khung (cột Đúng | Sai, ô ☐) KHÔNG đưa vào HINH_JSON — chép 4 ý a) b) c) d) thành chữ, bỏ tiêu đề cột và ô ☐.`;
 		}
 	};

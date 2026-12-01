@@ -296,6 +296,34 @@
 		if (hj.length && ra.length) ra[ra.length - 1] += "\n" + hj.join("\n");
 		return ra.join("\n");
 	}
+	/* 20.5: AI bỏ sót câu khi chép nhịp — quét nhãn "Câu n." theo từng phần (PHẦN I/II/III, \caulc/\cauds/\caukq, phần lời giải),
+	   số nhảy cóc (Câu 4 → Câu 8) → thiếu Câu 5, 6, 7. "truoc" = các nhịp đã dán (nối tiếp số câu qua ranh giới nhịp); chỉ báo khoảng
+	   thiếu có câu sau nằm trong nhịp đang dán. Kèm: nhịp nhắc tới hình (hình vẽ / hình bên / ảnh) nhiều hơn số hình TikZ mà không có HINH_JSON.
+	   Trả { cau: [{ phan, so: [5,6,7] }], hinh: bool }. */
+	function kiemThieuCau(text, truoc) {
+		const LA = { "1": "I", "2": "II", "3": "III", "4": "IV" }, LENH = { caulc: "Phần I", cauds: "Phần II", caukq: "Phần III", cautl: "Phần IV" };
+		const reP = /^[ \t>*#_]*(?:\\textbf\{|\*\*)?\s*(?:%TENPHAN\s+)?PH[ẦA]N\s+(IV|I{1,3}|[1-4])(?![A-Za-zÀ-ỹ])/i, reL = /^\s*\\(caulc|cauds|caukq|cautl)(?![A-Za-z])/;
+		const reLG = /^[ \t>*#_]*(?:\\textbf\{|\*\*)?\s*(?:BẢNG\s+ĐÁP\s+ÁN|ĐÁP\s+ÁN|LỜI\s+GIẢI|HƯỚNG\s+DẪN\s+GIẢI)(?![a-zà-ỹ])/;
+		const reC = /^[ \t>*#_]*(?:\\textbf\{|\*\*)?\s*C[âa]u\s*(\d{1,3})\s*(?:\}|\*\*)?\s*[.:)]/i;
+		const L = [];
+		String(truoc || "").split("\n").forEach(l => L.push([l, false])); String(text || "").split("\n").forEach(l => L.push([l, true]));
+		let phan = "", last = 0; const nhom = new Map();
+		for (const [l, moi] of L) {
+			let m;
+			// tiêu đề phần lặp lại (AI chép lại "PHẦN I" ở đầu nhịp sau) → không đánh số lại
+			if ((m = l.match(reP))) { const p = "Phần " + (LA[m[1]] || m[1].toUpperCase()); if (p !== phan) { phan = p; last = 0; } continue; }
+			if ((m = l.match(reL))) { if (LENH[m[1]] !== phan) { phan = LENH[m[1]]; last = 0; } continue; }
+			if (reLG.test(l)) { phan = "lời giải"; last = 0; continue; }
+			if (!(m = l.match(reC))) continue;
+			const n = +m[1];
+			if (n === 1 && last >= 1) { last = 1; continue; }            // đánh số lại (phần mới không có tiêu đề)
+			if (n > last + 1 && last > 0 && moi && n - last - 1 <= 15) { const k = phan || ""; if (!nhom.has(k)) nhom.set(k, []); for (let x = last + 1; x < n; x++) nhom.get(k).push(x); }
+			if (n > last) last = n;
+		}
+		const t = String(text || ""), ref = (t.match(/hình\s+vẽ|như\s+hình|hình\s+(?:bên|dưới|sau)|bức\s+ảnh|ảnh\s+(?:bên|dưới|chụp)/gi) || []).length, tz = (t.match(/\\begin\{tikzpicture\}/g) || []).length;
+		return { cau: [...nhom].map(([p, so]) => ({ phan: p, so })), hinh: ref > tz && !/HINH[_ ]?JSON/i.test(t) };
+	}
+	const moTaThieu = kt => kt.cau.map(x => "Câu " + x.so.join(", ") + (x.phan ? " (" + x.phan + ")" : "")).join("; ");
 	// tách bài chép dán gộp nhiều nhịp → Map(số trang trong PDF lô → {vb, hinh[]}); trang xuất hiện lại (chép lại) thì lấy bản sau
 	function tachKQLo(text) {
 		const t = lamSachKQWeb(text), trang = new Map(); let k = 0, dau = [];
@@ -455,7 +483,10 @@
 				on("awPVTuy", () => { AI.phamVi = "tuychon"; luuAI(); chiaLai(); }, "change");
 				on("awLoTu", () => { LO.tuTr = +$("awLoTu").value; chiaLai(); }, "change");
 				on("awLoDen", () => { LO.denTr = +$("awLoDen").value; chiaLai(); }, "change");
-				on("awLoKQ", () => { LO.canhBaoThieu = false; demLo(); }, "input");
+				on("awLoKQ", () => { LO.canhBaoThieu = false; LO.boQuaThieu = false; $("awLoThieu").hidden = true; demLo(); }, "input");
+				// 20.5: hộp vàng "AI bỏ sót câu" — chép lệnh nhắc chép bù / vẫn tiếp tục (bỏ qua kiểm tra một lần cho nhịp này)
+				on("awLoBu", async () => { const vb = LO.nhacBu || ""; try { await navigator.clipboard.writeText(vb); toast("Đã chép lệnh nhắc — dán vào CÙNG cuộc trò chuyện AI, rồi dán lại toàn bộ kết quả nhịp vào ô"); } catch (e) { const ta = $("awLoNhac"); ta.value = vb; ta.closest("details").open = true; ta.focus(); ta.select(); toast("Trình duyệt chặn chép — lệnh nhắc đã được bôi đen, bấm Ctrl+C"); } });
+				on("awLoVan", () => { LO.boQuaThieu = true; $("awLoThieu").hidden = true; $("awXong").click(); });
 				on("awLoChep", async () => { const vb = LO.nhacHienTai, j = LO.nhip; try { await navigator.clipboard.writeText(vb); toast("Đã chép Prompt Nhịp " + (j + 1) + " — dán vào khung chat AI" + (j ? " (cùng cuộc trò chuyện)" : " cùng file PDF gốc")); } catch (e) { const ta = $("awLoNhac"); ta.value = vb; ta.closest("details").open = true; ta.focus(); ta.select(); toast("Trình duyệt chặn chép — nội dung đã được bôi đen, bấm Ctrl+C"); } });
 				on("awLoDan", async () => { try { const t = await navigator.clipboard.readText(); if (t && t.trim()) { $("awLoKQ").value = t.trim() + "\n"; LO.canhBaoThieu = false; demLo(); return; } } catch (e) { } const ta = $("awLoKQ"); ta.focus(); toast("Không đọc được bộ nhớ — bấm vào ô rồi dán (Ctrl+V / giữ ngón tay → Dán)"); });
 				on("awChepNhac", async () => { try { await navigator.clipboard.writeText(nhac); toast("Đã chép prompt — dán vào cùng tin nhắn với ảnh rồi gửi"); } catch (e) { const ta = $("awNhac"); ta.closest("details").open = true; ta.focus(); ta.select(); toast("Trình duyệt chặn chép — prompt đã được bôi đen, bấm Ctrl+C"); } });
@@ -469,6 +500,19 @@
 							// 20.4: AI bỏ dòng phân trang mà có nội dung đề → tự gán / chia vào các trang của nhịp (chuanHoaTrang); chỉ báo lỗi khi trống hoặc không phải đề
 							const oT = chuanHoaTrang(o, cur.tu, cur.den);
 							if (o.trim() && !tachKQLo(oT).size) return loiTT("Không thấy nội dung đề thi (\\begin{ex}, Câu n., \\choice…) trong ô dán — dán nguyên câu trả lời của AI cho trang " + khTr(cur.tu, cur.den) + ".");
+							// 20.5: AI bỏ sót câu (số câu nhảy cóc) / thiếu HINH_JSON khi nhịp có hình → hộp vàng: chép lệnh nhắc AI chép bù, hoặc vẫn tiếp tục
+							if (o.trim() && !LO.boQuaThieu) {
+								const kt = kiemThieuCau(oT, LO.dan.slice(0, j).filter(Boolean).join("\n"));
+								if (kt.cau.length || kt.hinh) {
+									const ds = moTaThieu(kt), pv = "Nhịp " + (j + 1) + " (trang " + khTr(cur.tu, cur.den) + ")";
+									$("awLoThieuChu").textContent = (ds ? "Phát hiện AI bỏ sót: " + ds : "Nhịp này có câu nhắc tới hình nhưng câu trả lời không có dòng HINH_JSON") + (ds && kt.hinh ? "; thiếu cả dòng HINH_JSON cho hình thực tế" : "") + " — Bạn có muốn yêu cầu AI chép bù rồi dán lại, hay vẫn tiếp tục?";
+									LO.nhacBu = (ds ? "Bạn đã BỎ SÓT " + ds + " trong " + pv + ". " : "Câu trả lời của " + pv + " thiếu dòng HINH_JSON cho các hình thực tế. ") +
+										"Hãy chép LẠI TOÀN BỘ " + pv + " từ đầu: liệt kê ĐỦ mọi câu theo đúng thứ tự của đề gốc, KHÔNG bỏ hay gộp câu nào (kể cả câu có hình, bảng, lời giải dài). Giữ nguyên quy ước: mỗi trang mở đầu bằng dòng === TRANG k === đứng riêng một dòng (có dòng trống trước và sau); mọi ảnh thực tế, mô hình, lưới ô vuông khai báo trong HINH_JSON với đúng \"trang\" gốc; hình toán vẽ bằng TikZ. Chỉ trả về nội dung đã chép, không giải thích.";
+									$("awLoThieu").hidden = false; tt.textContent = ""; tt.className = "ttKhoa";
+									return;
+								}
+							}
+							LO.boQuaThieu = false; $("awLoThieu").hidden = true;
 							// 20.3: còn trang sau "đến" của nhịp này → LƯU nhịp, xoá ô dán, sang nhịp kế (gợi ý nối tiếp ngay sau trang cuối), cuộn lên đầu hộp
 							if (ke) {
 								if (!o.trim()) return loiTT("Ô kết quả đang trống — dán câu trả lời của Nhịp " + (j + 1) + " (trang " + cur.tu + "–" + cur.den + ").");
