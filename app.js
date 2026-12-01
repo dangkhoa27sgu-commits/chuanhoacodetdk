@@ -204,7 +204,8 @@
 	if (!AI.lo203) { AI.loLon = true; AI.lo203 = true; }
 	// 20.2: mặc định 8 trang/nhịp (cấu hình cũ 5 trang → 8 một lần)
 	if (!AI.nhip202) { AI.nhipLo = 8; AI.nhip202 = true; }
-	if (![4, 5, 6, 8, 10].includes(+AI.nhipLo)) AI.nhipLo = 8;
+	if (!(Math.round(+AI.nhipLo) >= 1 && Math.round(+AI.nhipLo) <= 20)) AI.nhipLo = 8;
+	if (AI.phamVi !== "tuychon") AI.phamVi = "lientiep";   // 20.4: phạm vi chuyển nhịp
 	const dsKhoaGemini = () => [...new Set([AI.khoaGemini].concat(AI.khoaPhu).map(k => String(k || "").trim()).filter(Boolean))];
 	const luuAI = () => ghiO("ai", JSON.stringify(AI));
 	const TEN_NGUON = { gemini: "Gemini", claude: "Claude", anthropic: "Claude API", tesseract: "Tesseract", web: "AI web miễn phí" };
@@ -261,18 +262,46 @@
 	// 20.2: cả file PDF — người dùng tải thẳng PDF gốc lên AI web; trang đánh số theo PDF GỐC (a..b);
 	//   dan[j] = câu trả lời đã lưu của nhịp j; nhip = nhịp đang làm. Kết quả gộp mọi nhịp rồi mới trả về bộ luật.
 	// 20.3: khoảng trang của nhịp hiện tại do người dùng chỉnh được (tu..den, tối đa "số trang/nhịp"); nhịp kế nối tiếp ngay sau den.
-	const LO = { khoa: "", a: 0, b: 0, kq: new Map(), canhBaoThieu: false, nhip: 0, dan: [], nhacHienTai: "", tu: 0, den: 0 };
+	const LO = { khoa: "", a: 0, b: 0, kq: new Map(), canhBaoThieu: false, nhip: 0, dan: [], nhacHienTai: "", tu: 0, den: 0, tuychon: false, tuTr: 0, denTr: 0 };
 	// moiTrang: lần chuyển này engine đọc MỌI trang bằng AI (aiMoiTrang) — nếu không, đổi sang "Cả file PDF" giữa chừng phải chạy lại từ trang đầu
 	function datNguonWeb(bytes, ten, soTrang, dsTrang, moiTrang) {
 		const khoa = String(ten || "") + "|" + (bytes ? bytes.length : 0);
 		Object.assign(NGUON_WEB, { bytes, ten: ten || "de", soTrang: +soTrang || 0, dsTrang: dsTrang && dsTrang.length ? dsTrang.slice() : null, khoa, moiTrang: !!moiTrang });
-		if (LO.khoa !== khoa) { LO.khoa = khoa; LO.kq = new Map(); LO.a = LO.b = 0; LO.tu = LO.den = 0; LO.canhBaoThieu = false; LO.nhip = 0; LO.dan = []; if ($("awLoKQ")) $("awLoKQ").value = ""; }
+		if (LO.khoa !== khoa) { LO.khoa = khoa; LO.kq = new Map(); LO.a = LO.b = 0; LO.tu = LO.den = LO.tuTr = LO.denTr = 0; LO.canhBaoThieu = false; LO.nhip = 0; LO.dan = []; if ($("awLoKQ")) $("awLoKQ").value = ""; }
+	}
+	const RE_DONG_TRANG = /^[\s%>#*_\-=\\~`]*TRANG[ \t]*(\d+)[\s:.\-=*_#\\%~`]*$/i;
+	const RE_DE_TOAN = /\\begin\{ex\}|\\choice(?:TF)?(?![A-Za-z])|\\shortans|PHẦN|(?:^|\n)[ \t*]*(?:\\textbf\{)?\s*C[âa]u\s*\d+/i;
+	/* 20.4: AI quên hẳn dòng phân trang → đề Toán/LaTeX hợp lệ vẫn dùng được: chèn dòng "=== TRANG k ===" cho nhịp [tu..den].
+	   Nhịp 1 trang → toàn bộ nội dung vào trang đó; nhiều trang → chia đều các khối câu (\begin{ex}…\end{ex} / "Câu n.") cho từng trang,
+	   không cắt ngang khối; dòng HINH_JSON gom về cuối (giữ nguyên "trang" bên trong để cắt ảnh đúng). Có sẵn dòng trang / không phải đề → giữ nguyên. */
+	function chuanHoaTrang(text, tu, den) {
+		const t = lamSachKQWeb(text);
+		if (!t || t.split("\n").some(l => RE_DONG_TRANG.test(l)) || !RE_DE_TOAN.test(t)) return t;
+		if (!(tu >= 1 && den >= tu)) return t;
+		const hj = [], dong = [];
+		t.split("\n").forEach(l => (/^[\s*]*HINH[_ ]?JSON\s*\**\s*:/i.test(l) ? hj : dong).push(l));
+		const khoi = []; let cur = [], coCau = false, sau = 0;
+		const dau = l => /^[ \t*]*(?:\\textbf\{)?\s*C[âa]u\s*\d+/i.test(l) || /^\s*\\begin\{ex\}/.test(l), phan = l => /^[ \t*#]*(?:\\textbf\{)?\s*PHẦN\b/i.test(l);
+		for (const l of dong) {
+			if (!sau && coCau && (dau(l) || phan(l))) { khoi.push(cur); cur = []; coCau = false; }
+			cur.push(l); if (dau(l)) coCau = true;
+			if (/\\begin\{ex\}/.test(l)) sau++; if (/\\end\{ex\}/.test(l)) sau = Math.max(0, sau - 1);
+		}
+		if (cur.length) khoi.push(cur);
+		const P = den - tu + 1, ra = [];
+		for (let i = 0; i < P; i++) {
+			const a = Math.floor(i * khoi.length / P), b = Math.floor((i + 1) * khoi.length / P), nd = khoi.slice(a, b).map(x => x.join("\n")).join("\n").trim();
+			if (nd || P === 1) ra.push("=== TRANG " + (tu + i) + " ===\n" + nd);
+		}
+		if (hj.length && ra.length) ra[ra.length - 1] += "\n" + hj.join("\n");
+		return ra.join("\n");
 	}
 	// tách bài chép dán gộp nhiều nhịp → Map(số trang trong PDF lô → {vb, hinh[]}); trang xuất hiện lại (chép lại) thì lấy bản sau
 	function tachKQLo(text) {
 		const t = lamSachKQWeb(text), trang = new Map(); let k = 0, dau = [];
-		// 20.3: nhận cả "\=\=\= TRANG k \=\=\=" (chép từ khung chat markdown) và "> === TRANG k ==="
-		const reT = /^[ \t*#_>]*(?:\\?=)+[ \t]*TRANG[ \t]*(\d+)[ \t]*(?:\\?=)+[ \t*#_]*$/i, reD = /^[ \t*#_>]*(?:\\?=)+[ \t]*DỪNG[^\n]*?(?:\\?=)+[ \t*#_]*$/i;
+		// 20.4: nhận mọi biến thể tiêu đề trang — "=== TRANG 1 ===", "== Trang 1 ==", "--- TRANG 1 ---", "*** TRANG 1 ***", "\=\=\= TRANG 1 \=\=\=",
+		//   "### TRANG 1", "## Trang 1", "# TRANG 1", "**TRANG 1**", "% === TRANG 1 ===", "% Trang 1", "Trang 1:" (một dòng riêng, không phân biệt hoa thường)
+		const reT = RE_DONG_TRANG, reD = /^[\s%>#*_\-=\\~`]*DỪNG[^\n]*$/i;
 		for (const l of t.split("\n")) {
 			const m = l.match(reT);
 			if (m) { k = +m[1]; trang.set(k, { dong: [], hinh: [] }); continue; }
@@ -297,7 +326,17 @@
 		return ra;
 	}
 	const soTrangCuoi = () => NGUON_WEB.dsTrang ? Math.max(...NGUON_WEB.dsTrang) : NGUON_WEB.soTrang || 9999;
-	const nhipLo = () => Math.max(1, +AI.nhipLo || 8);
+	const nhipLo = () => Math.max(1, Math.min(20, Math.round(+AI.nhipLo) || 8));
+	// 20.4: phạm vi chuyển [LO.a .. LO.b] — "Liên tiếp từ trang 1": trang đầu (hoặc trang đầu các trang đã chọn) → trang cuối; "Tùy chọn khoảng trang": 1 ≤ từ ≤ đến ≤ tổng trang.
+	//   Các nhịp chia liên tiếp từ LO.a, mỗi nhịp tối đa nhipLo() trang, nhịp cuối dừng đúng ở LO.b.
+	function datPhamVi() {
+		const tong = NGUON_WEB.soTrang || soTrangCuoi(), ds = NGUON_WEB.dsTrang, dau = ds ? Math.min(...ds) : 1, cuoi = ds ? Math.max(...ds) : tong;
+		LO.tuychon = AI.phamVi === "tuychon";
+		if (LO.tuychon) {
+			const tu = Math.max(1, Math.min(tong, Math.round(+LO.tuTr) || dau)), den = Math.max(tu, Math.min(tong, Math.round(+LO.denTr) || cuoi));
+			LO.tuTr = LO.a = tu; LO.denTr = LO.b = den;
+		} else { LO.a = dau; LO.b = Math.max(dau, cuoi); }
+	}
 	// 20.3: khoảng trang của nhịp hiện tại — từ ∈ [a, b], đến ∈ [từ, min(b, từ + n − 1)] (n = số trang/nhịp); thiếu "đến" → từ + n − 1
 	function datKhoang(tu, den) {
 		const n = nhipLo();
@@ -310,7 +349,7 @@
 	const tongNhip = () => LO.nhip + 1 + (LO.den >= LO.b ? 0 : Math.ceil((LO.b - LO.den) / nhipLo()));
 	// gộp câu trả lời các nhịp đã lưu (+ ô đang dán) → Map(trang gốc → {vb, hinh}); trang chép lặp bị bỏ
 	function gopLo(coO) {
-		const vb = LO.dan.filter(Boolean).concat(coO === false ? [] : [$("awLoKQ").value]).join("\n\n");
+		const vb = LO.dan.filter(Boolean).concat(coO === false ? [] : [chuanHoaTrang($("awLoKQ").value, LO.tu, LO.den)]).join("\n\n");
 		let ra = tachKQLo(vb);
 		// khoảng không bắt đầu từ trang 1 (chia đợt) mà AI đánh số 1..N theo vị trí → đổi về trang gốc
 		{ const ks = [...ra.keys()], N = LO.b - LO.a + 1; if (LO.a > 1 && ks.length && ks.every(k => k >= 1 && k <= N) && ks.some(k => k < LO.a)) ra = new Map(ks.map(k => [k + LO.a - 1, ra.get(k)])); }
@@ -325,9 +364,10 @@
 		if (!(LO.tu >= LO.a && LO.tu <= LO.b && LO.den >= LO.tu)) datKhoang(LO.a, 0); else datKhoang(LO.tu, LO.den);
 		const j = LO.nhip, KM = window.KM_PROMPT_AI, N = LO.b - LO.a + 1, n = nhipLo();
 		$("awLoNhip").value = String(n);
-		const tuO = $("awLoTu"), denO = $("awLoDen");
-		tuO.min = LO.a; tuO.max = LO.b; tuO.value = LO.tu; denO.min = LO.tu; denO.max = Math.min(LO.b, LO.tu + n - 1); denO.value = LO.den;
-		$("awLoGhi").textContent = "File “" + NGUON_WEB.ten + ".pdf”: trang " + LO.a + "–" + LO.b + " (" + N + " trang), mỗi nhịp tối đa " + n + " trang. Dùng chính file PDF gốc, không cần tải thêm file nào.";
+		const tuO = $("awLoTu"), denO = $("awLoDen"), tong = NGUON_WEB.soTrang || soTrangCuoi(), k = Math.ceil(N / n);
+		$("awPVTiep").checked = !LO.tuychon; $("awPVTuy").checked = LO.tuychon; $("awLoKhoang").hidden = !LO.tuychon;
+		tuO.min = 1; tuO.max = tong; tuO.value = LO.a; denO.min = LO.a; denO.max = tong; denO.value = LO.b;
+		$("awLoGhi").textContent = (LO.tuychon ? "Chuyển trang " : "Chuyển liên tiếp trang ") + LO.a + "–" + LO.b + " (" + (k > 1 ? k + " nhịp × tối đa " + n + " trang/nhịp" : "1 nhịp") + "). Dùng chính file PDF gốc, không cần tải thêm file nào.";
 		const vb = j ? KM.nhacNhipTiep({ tu: LO.tu, den: LO.den, dau: LO.a }) : KM.nhacLo(nhac, { soTrang: NGUON_WEB.soTrang || LO.b, tu: LO.tu, den: LO.den, nhip: n, dau: LO.a, cuoi: LO.b });
 		LO.nhacHienTai = vb; $("awLoNhac").value = vb;
 		$("awLoChep").textContent = "Chép Prompt Nhịp " + (j + 1) + ": trang " + khTr(LO.tu, LO.den);
@@ -392,9 +432,9 @@
 			if (c !== "lo") return;
 			// 20.3: khoảng = TỪ TRANG ĐẦU của file (hoặc của đợt / các trang đã chọn) tới trang cuối — không còn bắt đầu từ trang AI hỏi đầu tiên
 			//   (trước đây lớp chữ đọc trang 1, AI chỉ được hỏi từ trang 2 → Nhịp 1 bắt đầu từ trang 2)
-			const dau = Math.min(pLo, NGUON_WEB.dsTrang ? Math.min(...NGUON_WEB.dsTrang) : 1);
-			if (!(LO.a && pLo >= LO.a && pLo <= LO.b)) { LO.a = dau; LO.b = Math.max(pLo, soTrangCuoi()); LO.canhBaoThieu = false; LO.nhip = 0; LO.dan = []; datKhoang(LO.a, 0); $("awLoKQ").value = ""; }
-			else if (LO.kq.size) { LO.nhip = LO.dan.length; datKhoang(pLo, 0); $("awLoKQ").value = ""; $("awTT").textContent = "Trang " + pLo + " chưa có trong kết quả đã dán — chép Prompt Nhịp " + (LO.nhip + 1) + " (cùng cuộc trò chuyện) rồi dán kết quả, hoặc chuyển sang “1–3 trang ảnh”."; $("awTT").className = "ttKhoa loi"; }
+			// 20.4: phạm vi theo chế độ "Liên tiếp từ trang 1" / "Tùy chọn khoảng trang" (datPhamVi); tuỳ chọn thì không bị đặt lại khi trang đang hỏi nằm ngoài khoảng
+			if (!LO.a || (!LO.tuychon && !(pLo >= LO.a && pLo <= LO.b))) { datPhamVi(); LO.canhBaoThieu = false; LO.nhip = 0; LO.dan = []; datKhoang(LO.a, 0); $("awLoKQ").value = ""; }
+			else if (LO.kq.size && pLo >= LO.a && pLo <= LO.b) { LO.nhip = LO.dan.length; datKhoang(pLo, 0); $("awLoKQ").value = ""; $("awTT").textContent = "Trang " + pLo + " chưa có trong kết quả đã dán — chép Prompt Nhịp " + (LO.nhip + 1) + " (cùng cuộc trò chuyện) rồi dán kết quả, hoặc chuyển sang “1–3 trang ảnh”."; $("awTT").className = "ttKhoa loi"; }
 			veLo(nhac);
 		};
 		const lenDau = () => { const t = h.querySelector(".thanHop"); if (t) t.scrollTop = 0; h.scrollTop = 0; const n = $("awLoChep"); if (n && n.focus) n.focus({ preventScroll: true }); };
@@ -407,11 +447,14 @@
 					if (r.value === "lo" && pLo && !NGUON_WEB.moiTrang) { $("awTT").textContent = "Đang chuyển sang “Cả file PDF” — đọc lại từ trang đầu…"; return loi(Object.assign(new Error("chuyển sang chế độ cả file PDF — đọc lại từ trang đầu"), { dungHan: true, dung: true, khoiDongLai: true })); }
 					datCheDo(r.value);
 				}, { signal: ac.signal }));
-				// đổi số trang/nhịp: giữ "Từ trang", "đến" = từ + n − 1
-				on("awLoNhip", () => { AI.nhipLo = +$("awLoNhip").value || 8; luuAI(); datKhoang(LO.tu, LO.tu + nhipLo() - 1); LO.canhBaoThieu = false; veLo(nhac); }, "change");
-				// 20.3: chỉnh tay khoảng trang của nhịp hiện tại (tự giới hạn theo số trang/nhịp)
-				on("awLoTu", () => { const tu = +$("awLoTu").value, n = nhipLo(); datKhoang(tu, LO.den >= tu && LO.den <= tu + n - 1 ? LO.den : tu + n - 1); LO.canhBaoThieu = false; veLo(nhac); }, "change");
-				on("awLoDen", () => { datKhoang(LO.tu, Math.max(LO.tu, +$("awLoDen").value || LO.tu)); LO.canhBaoThieu = false; veLo(nhac); }, "change");
+				// 20.4: đổi số trang/nhịp (1–20) — chưa dán nhịp nào: chia lại từ đầu phạm vi; đã dán: áp dụng cho các trang còn lại (nhịp hiện tại giữ trang đầu)
+				on("awLoNhip", () => { AI.nhipLo = Math.max(1, Math.min(20, Math.round(+$("awLoNhip").value) || 8)); luuAI(); datKhoang(LO.dan.some(Boolean) ? LO.tu : LO.a, 0); LO.canhBaoThieu = false; veLo(nhac); }, "change");
+				// 20.4: đổi chế độ / khoảng trang → chia lại các nhịp từ đầu phạm vi mới
+				const chiaLai = () => { datPhamVi(); LO.nhip = 0; LO.dan = []; LO.canhBaoThieu = false; $("awLoKQ").value = ""; datKhoang(LO.a, 0); veLo(nhac); };
+				on("awPVTiep", () => { AI.phamVi = "lientiep"; luuAI(); chiaLai(); }, "change");
+				on("awPVTuy", () => { AI.phamVi = "tuychon"; luuAI(); chiaLai(); }, "change");
+				on("awLoTu", () => { LO.tuTr = +$("awLoTu").value; chiaLai(); }, "change");
+				on("awLoDen", () => { LO.denTr = +$("awLoDen").value; chiaLai(); }, "change");
 				on("awLoKQ", () => { LO.canhBaoThieu = false; demLo(); }, "input");
 				on("awLoChep", async () => { const vb = LO.nhacHienTai, j = LO.nhip; try { await navigator.clipboard.writeText(vb); toast("Đã chép Prompt Nhịp " + (j + 1) + " — dán vào khung chat AI" + (j ? " (cùng cuộc trò chuyện)" : " cùng file PDF gốc")); } catch (e) { const ta = $("awLoNhac"); ta.value = vb; ta.closest("details").open = true; ta.focus(); ta.select(); toast("Trình duyệt chặn chép — nội dung đã được bôi đen, bấm Ctrl+C"); } });
 				on("awLoDan", async () => { try { const t = await navigator.clipboard.readText(); if (t && t.trim()) { $("awLoKQ").value = t.trim() + "\n"; LO.canhBaoThieu = false; demLo(); return; } } catch (e) { } const ta = $("awLoKQ"); ta.focus(); toast("Không đọc được bộ nhớ — bấm vào ô rồi dán (Ctrl+V / giữ ngón tay → Dán)"); });
@@ -423,28 +466,32 @@
 						try {
 							const j = LO.nhip, cur = { tu: LO.tu, den: LO.den }, o = $("awLoKQ").value, g = demLo(), ke = tuNhipKe(g);
 							if (!o.trim() && !LO.dan.some(Boolean)) return loiTT("Ô kết quả đang trống — dán câu trả lời của Nhịp " + (j + 1) + " (trang " + cur.tu + "–" + cur.den + ").");
-							if (o.trim() && !tachKQLo(o).size) return loiTT("Không thấy dòng “=== TRANG k ===” nào — dán nguyên câu trả lời của AI (mỗi trang mở đầu bằng dòng === TRANG k ===).");
+							// 20.4: AI bỏ dòng phân trang mà có nội dung đề → tự gán / chia vào các trang của nhịp (chuanHoaTrang); chỉ báo lỗi khi trống hoặc không phải đề
+							const oT = chuanHoaTrang(o, cur.tu, cur.den);
+							if (o.trim() && !tachKQLo(oT).size) return loiTT("Không thấy nội dung đề thi (\\begin{ex}, Câu n., \\choice…) trong ô dán — dán nguyên câu trả lời của AI cho trang " + khTr(cur.tu, cur.den) + ".");
 							// 20.3: còn trang sau "đến" của nhịp này → LƯU nhịp, xoá ô dán, sang nhịp kế (gợi ý nối tiếp ngay sau trang cuối), cuộn lên đầu hộp
 							if (ke) {
 								if (!o.trim()) return loiTT("Ô kết quả đang trống — dán câu trả lời của Nhịp " + (j + 1) + " (trang " + cur.tu + "–" + cur.den + ").");
 								const thieuNhip = g.thieu.filter(k => k >= cur.tu && k <= cur.den);
 								if (thieuNhip.length && !LO.canhBaoThieu) { LO.canhBaoThieu = true; return loiTT("Nhịp " + (j + 1) + " còn thiếu trang " + gonDs(thieuNhip) + " (AI dừng giữa chừng?). Bấm lần nữa để vẫn sang nhịp kế — trang thiếu sẽ được hỏi lại sau."); }
-								LO.dan[j] = o; LO.canhBaoThieu = false; LO.nhip = j + 1; datKhoang(ke, 0);
+								LO.dan[j] = oT; LO.canhBaoThieu = false; LO.nhip = j + 1; datKhoang(ke, 0);
 								$("awLoKQ").value = "";
 								veLo(nhac);
 								tt.textContent = "Đã lưu Nhịp " + (j + 1) + " (trang " + khTr(cur.tu, cur.den) + "). Bước 2: chép Prompt Nhịp " + (LO.nhip + 1) + " (trang " + khTr(LO.tu, LO.den) + ") dán vào CÙNG cuộc trò chuyện, rồi dán kết quả vào ô."; tt.className = "ttKhoa";
 								lenDau(); return;
 							}
 							// Hoàn tất: gộp tất cả các nhịp thành một bài chép hoàn chỉnh
-							if (o.trim()) LO.dan[j] = o;
-							if (!g.co.length) return loiTT("Chưa nhận được trang nào — mỗi trang trong câu trả lời phải mở đầu bằng dòng “=== TRANG k ===”.");
-							if (!g.co.includes(pLo)) return loiTT("Kết quả chưa có trang " + pLo + " (trang KMath đang hỏi) — đặt “Từ trang " + pLo + "”, chép Prompt và dán kết quả, hoặc chuyển sang “1–3 trang ảnh”.");
+							if (o.trim()) LO.dan[j] = oT;
+							if (!g.co.length) return loiTT("Chưa nhận được trang nào — dán câu trả lời của AI (mỗi trang mở đầu bằng dòng “=== TRANG k ===”).");
+							if (!(LO.tuychon && (pLo < LO.a || pLo > LO.b)) && !g.co.includes(pLo)) return loiTT("Kết quả chưa có trang " + pLo + " (trang KMath đang hỏi) — đặt “Từ trang " + pLo + "”, chép Prompt và dán kết quả, hoặc chuyển sang “1–3 trang ảnh”.");
 							if (g.thieu.length && !LO.canhBaoThieu) { LO.canhBaoThieu = true; return loiTT("Còn thiếu trang " + gonDs(g.thieu) + ". Bấm “Hoàn tất” lần nữa để vẫn dùng (trang thiếu sẽ được hỏi lại riêng), hoặc dán thêm kết quả."); }
 							if (!/HINH_JSON/i.test(LO.dan.join("\n")) && !canhBaoHinh) { canhBaoHinh = true; return loiTT("Câu trả lời không có dòng HINH_JSON nào — hình thực tế sẽ không được cắt (hình toán chuẩn vẫn có nếu AI đã vẽ TikZ). Bấm lần nữa để vẫn dùng."); }
 							g.ra.forEach((v, k) => { if (k < LO.a || k > LO.b) return; LO.kq.set(k, v.vb + "\nHINH_JSON: " + JSON.stringify(v.hinh.map(x => Object.assign({}, x, { anh: 1 })))); });
+							// tuỳ chọn khoảng: các trang đã chọn nằm ngoài khoảng không chuyển → trả rỗng để hộp không mở lại cho từng trang
+							if (LO.tuychon) { const ds = NGUON_WEB.dsTrang || Array.from({ length: soTrangCuoi() }, (_, i) => i + 1); ds.forEach(p => { if ((p < LO.a || p > LO.b) && !LO.kq.has(p)) LO.kq.set(p, ""); }); }
 							LO.canhBaoThieu = false; $("awLoKQ").value = "";
 							if (g.thieu.length) { LO.nhip = LO.dan.length; datKhoang(g.thieu[0], 0); }
-							xong(LO.kq.get(pLo)); return;
+							xong(LO.kq.get(pLo) || ""); return;
 						} catch (er) { console.error("[KMath] AI web nhịp:", er); return loiTT("Lỗi khi xử lí kết quả nhịp: " + (er && er.message || er)); }
 					}
 					const t = lamSachKQWeb($("awKQ").value), tt = $("awTT");

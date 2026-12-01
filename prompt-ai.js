@@ -30,7 +30,7 @@ D. BẢNG ĐÚNG/SAI KHÔNG PHẢI HÌNH: câu Đúng/Sai thường trình bày 
 				.replace(/Chỉ trả về nội dung đã chép và dòng HINH_JSON cuối cùng/, "Chỉ trả về nội dung đã chép, các dòng \"=== TRANG k ===\" và dòng HINH_JSON của từng trang");
 			const dau = `Bạn là bộ chép đề thi Toán. Kèm theo là file PDF gồm ${o.soTrang} trang của một đề thi Toán tiếng Việt; cần chép trang ${dau0}–${cuoi}. Đề dài nên làm theo NHỊP, mỗi nhịp tối đa ${o.nhip} trang. LẦN NÀY chỉ chép trang ${o.tu}–${o.den} của file PDF — chép đủ từng câu, KHÔNG tóm tắt, KHÔNG bỏ câu, KHÔNG gộp câu, KHÔNG dừng giữa chừng.
 QUY ƯỚC NHỊP (bắt buộc):
-- Trước nội dung của mỗi trang viết một dòng riêng "=== TRANG k ===" (k = số thứ tự trang trong file PDF, ${o.tu}..${o.den}), kể cả trang trống.
+- Trước nội dung của mỗi trang viết một dòng riêng "=== TRANG k ===" (k = số thứ tự trang trong file PDF GỐC, ${o.tu}..${o.den}), kể cả trang trống. Dòng này nằm NGOÀI khối code, đúng nguyên văn "=== TRANG k ===" (không thêm chữ khác, không đánh số lại từ 1).
 - Ngay sau nội dung của mỗi trang viết dòng HINH_JSON của riêng trang đó; mỗi phần tử có thêm "trang": k (số trang trong tệp PDF) và "anh": 1; "khung" tính theo phần nghìn chiều rộng và chiều cao của CẢ trang k (0-1000, gốc trên trái). Trang không có hình cần cắt: HINH_JSON: [].
 - Nếu sắp hết độ dài trả lời: dừng ở CUỐI một trang trọn vẹn và viết dòng "=== DỪNG Ở TRANG k ===" (người dùng sẽ yêu cầu chép tiếp).
 - Mỗi nhịp CHỈ chép đúng các trang được yêu cầu; KHÔNG chép lại các trang trước (kể cả trang ${dau0}), KHÔNG chép lại đề từ đầu.
@@ -41,8 +41,8 @@ QUY ƯỚC NHỊP (bắt buộc):
 		},
 		/* lệnh nhịp tiếp — dán vào CÙNG khung chat, không tải lại PDF; o = {tu, den, dau} theo số trang file gốc */
 		nhacNhipTiep(o) {
-			return `Tiếp tục với CÙNG file PDF ở trên, đúng mọi quy tắc như trước: chép đủ trang ${o.tu}–${o.den} của file PDF (không tóm tắt, không bỏ câu); KHÔNG chép lại các trang trước (trang ${o.dau || 1}–${o.tu - 1} đã chép xong) — bắt đầu ngay bằng dòng "=== TRANG ${o.tu} ===".
-Mỗi trang mở đầu bằng dòng "=== TRANG k ===" và kết thúc bằng dòng HINH_JSON có "trang": k; hình toán chuẩn tự vẽ TikZ thuần / tkz-tab ngay trong câu; bảng Đúng/Sai kẻ khung (cột Đúng | Sai, ô ☐) KHÔNG đưa vào HINH_JSON — chép 4 ý a) b) c) d) thành chữ, bỏ tiêu đề cột và ô ☐.`;
+			return `Tiếp tục với CÙNG file PDF ở trên, đúng mọi quy tắc như trước: chép đủ trang ${o.tu}–${o.den} của file PDF (không tóm tắt, không bỏ câu); KHÔNG chép lại các trang trước (trang ${o.dau || 1}–${o.tu - 1} đã chép xong) — bắt đầu ngay bằng dòng "=== TRANG ${o.tu} ===", tuyệt đối không lặp lại nội dung các trang của nhịp trước.
+Mỗi trang mở đầu bằng dòng "=== TRANG k ===" (k = số trang của file PDF gốc, nằm ngoài khối code) và kết thúc bằng dòng HINH_JSON có "trang": k; hình toán chuẩn tự vẽ TikZ thuần / tkz-tab ngay trong câu; bảng Đúng/Sai kẻ khung (cột Đúng | Sai, ô ☐) KHÔNG đưa vào HINH_JSON — chép 4 ý a) b) c) d) thành chữ, bỏ tiêu đề cột và ô ☐.`;
 		}
 	};
 	const gan = () => { [window.TDK, window.__TDK].forEach(T => { if (T && T._suaNhac !== KM.suaNhac) T._suaNhac = KM.suaNhac; }); };

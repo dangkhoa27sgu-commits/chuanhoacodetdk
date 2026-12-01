@@ -6,7 +6,7 @@
 <title>KMath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="style.css?v=20261201c">
+<link rel="stylesheet" href="style.css?v=20261201d">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap">
@@ -1974,7 +1974,7 @@ Lớp: ...</textarea></div>
 				<p class="ghiChuAI">Không cần khoá, dùng được trên laptop và iPad. Mỗi lượt đọc trang scan, KMath hiện ảnh trang + prompt chuẩn: bạn gửi ảnh và prompt sang một AI web miễn phí (Gemini, ChatGPT, Claude, DeepSeek, Qwen), bấm nút sao chép câu trả lời rồi dán về. Hình vẽ được cắt tự động theo dòng <b>HINH_JSON</b> trên chính ảnh bạn đã gửi. Trang PDF có lớp chữ vẫn đọc trực tiếp, không cần dán.</p>
 				<p class="ghiChuAI">Đề thi được gửi sang dịch vụ bạn chọn — không dùng cho đề cần giữ kín. Nên để 1–2 trang mỗi lượt để AI không chép thiếu.</p>
 				<label class="chonAI"><input type="checkbox" id="aiLoLon"> <span><b>Chế độ cả file PDF (chia nhịp)</b> — bạn tải thẳng file PDF gốc lên Gemini/Claude web một lần, KMath chia nhịp (mặc định 8 trang/nhịp) và nối tiếp tới trang cuối; mọi trang đọc bằng AI, hình cắt đúng trang theo <b>HINH_JSON</b>.</span></label>
-				<label class="truong">Số trang mỗi nhịp<select id="aiNhipLo"><option value="4">4 trang</option><option value="5">5 trang</option><option value="6">6 trang</option><option value="8">8 trang</option><option value="10">10 trang</option></select></label>
+				<label class="truong">Số trang mỗi nhịp<select id="aiNhipLo"><option value="3">3 trang</option><option value="4">4 trang</option><option value="5">5 trang</option><option value="6">6 trang</option><option value="8">8 trang</option><option value="10">10 trang</option><option value="12">12 trang</option></select></label>
 			</div>
 
 			<div class="phanAI" data-nguon="tesseract" hidden>
@@ -2003,7 +2003,8 @@ Lớp: ...</textarea></div>
 		</div>
 		<ol class="buocDai" id="awLo" hidden>
 			<li><div><b>Bước 1: Tải trực tiếp file PDF gốc lên Gemini Web</b> (hoặc AI web bạn chọn)
-				<div class="awHang"><a class="nutMo" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a><a class="nutMo" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="nutMo" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><label class="awNhipChon"><select id="awLoNhip" aria-label="Số trang mỗi nhịp"><option value="4">4 trang/nhịp</option><option value="5">5 trang/nhịp</option><option value="6">6 trang/nhịp</option><option value="8">8 trang/nhịp</option><option value="10">10 trang/nhịp</option></select></label><span class="awKhoang">Từ trang <input type="number" id="awLoTu" min="1" step="1" inputmode="numeric" aria-label="Nhịp hiện tại: từ trang"> đến <input type="number" id="awLoDen" min="1" step="1" inputmode="numeric" aria-label="Nhịp hiện tại: đến trang"></span></div>
+				<div class="awHang"><a class="nutMo" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a><a class="nutMo" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="nutMo" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><label class="awNhipChon">Số trang/nhịp <input type="number" id="awLoNhip" min="1" max="20" step="1" list="awLoNhipDs" inputmode="numeric" aria-label="Số trang mỗi nhịp (1–20)"><datalist id="awLoNhipDs"><option value="3"><option value="5"><option value="8"><option value="10"><option value="12"></datalist></label></div>
+					<div class="awHang awPV" role="radiogroup" aria-label="Phạm vi chuyển"><label><input type="radio" name="awPV" id="awPVTiep" value="lientiep" checked> <span>Liên tiếp từ trang 1</span></label><label><input type="radio" name="awPV" id="awPVTuy" value="tuychon"> <span>Tùy chọn khoảng trang</span></label><span class="awKhoang" id="awLoKhoang" hidden>Từ trang <input type="number" id="awLoTu" min="1" step="1" inputmode="numeric" aria-label="Từ trang"> đến trang <input type="number" id="awLoDen" min="1" step="1" inputmode="numeric" aria-label="Đến trang"></span></div>
 				<p class="awGhi" id="awLoGhi"></p></div></li>
 			<li><div><b>Bước 2: Chép Prompt nhịp hiện tại, dán vào khung chat AI</b>
 				<div class="awHang"><button class="nut chinh" type="button" id="awLoChep">Chép Prompt Nhịp 1</button></div>
@@ -2045,8 +2046,8 @@ Lớp: ...</textarea></div>
 <script src="tronde.js?v=20261124u"></script>
 <script src="tronde-mau.js?v=20261124u"></script>
 <script src="tronde-goi.js?v=20261124u"></script>
-<script src="prompt-ai.js?v=20261201c"></script>
-<script src="app.js?v=20261201c"></script>
+<script src="prompt-ai.js?v=20261201d"></script>
+<script src="app.js?v=20261201d"></script>
 
 </body>
 </html>

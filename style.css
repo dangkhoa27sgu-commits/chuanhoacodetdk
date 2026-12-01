@@ -408,6 +408,12 @@ dialog#hopAIWeb { width: min(760px, calc(100vw - 32px)); }
 .awNhipChon select { font: inherit; padding: 5px 8px; border: 1px solid var(--vien); border-radius: 6px; background: var(--code); color: var(--chu); }
 .awKhoang { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--phu); white-space: nowrap; }
 .awKhoang input { width: 4.2em; font: inherit; color: var(--chu); padding: 5px 6px; border: 1px solid var(--vien); border-radius: 6px; background: var(--code); text-align: center; }
+/* 20.4: số trang/nhịp (nhập 1–20) + chọn phạm vi chuyển (liên tiếp từ trang 1 / tuỳ chọn khoảng trang) */
+.awNhipChon { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--phu); white-space: nowrap; }
+.awNhipChon input { width: 4em; font: inherit; color: var(--chu); padding: 5px 6px; border: 1px solid var(--vien); border-radius: 6px; background: var(--code); text-align: center; }
+.awPV { align-items: center; gap: 6px 14px; }
+.awPV label { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; cursor: pointer; }
+.awKhoang[hidden] { display: none; }
 .awNhipSo { margin: 4px 0 0; font-size: 11.5px; }
 .awNhipSo:empty { display: none; }
 /* 20.3: thanh nút Tiếp tục / Hoàn tất / Dừng luôn ghim ở đáy hộp — chỉ thân hộp cuộn */
