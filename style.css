@@ -170,13 +170,12 @@ a.nut { text-decoration: none; display: inline-block; }
 .cdRa { width: 100%; height: 420px; resize: vertical; border: 1px solid var(--vien); border-radius: 6px; background: var(--code); color: var(--chu); font-family: var(--f-code); font-size: 13px; line-height: 1.55; padding: 12px 14px; tab-size: 4; white-space: pre; overflow: auto; }
 .cdRa[hidden] { display: none; }
 /* PDF → LaTeX: kết quả chia đôi (máy tính) / chuyển tab (iPad, điện thoại) */
-.ptHai { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.ptHai { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
 .ptHai[hidden] { display: none; }
 .ptTabHai { display: none; gap: 8px; grid-column: 1 / -1; }
 .ptCot { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.ptHai .cdRa { height: 560px; }
-.ptLint { max-height: 160px; overflow: auto; border-left-color: #d9534f; }
-.ptLint li { cursor: pointer; }
+/* 20.2: khung mã bên trái kéo dài bằng cả cột phải (nút biên dịch + PDF + danh sách lỗi + log) */
+.ptHai .cdRa { height: auto; min-height: 560px; flex: 1 1 auto; resize: none; }
 .ptKhungPdf { width: 100%; height: 560px; border: 1px solid var(--vien); border-radius: 6px; background: #fff; }
 .ptKhungPdf[hidden], .ptLog[hidden] { display: none; }
 .ptLog { margin: 0; max-height: 160px; overflow: auto; font-family: var(--f-code); font-size: 12px; background: var(--code); border: 1px solid var(--vien); border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; }
@@ -185,7 +184,7 @@ a.nut { text-decoration: none; display: inline-block; }
 	.ptHai { grid-template-columns: minmax(0, 1fr); }
 	.ptTabHai { display: flex; }
 	.ptHai[data-tab="ma"] #ptCotPdf, .ptHai[data-tab="pdf"] #ptCotMa { display: none; }
-	.ptHai .cdRa, .ptKhungPdf { height: 440px; }
+	.ptHai .cdRa, .ptKhungPdf { height: 440px; min-height: 0; flex: none; }
 }
 .nut[disabled] { opacity: .55; cursor: progress; }
 @media (max-width: 600px) { .tabChinh button small { display: none; } .cdRa { height: 300px; } }
@@ -405,6 +404,13 @@ dialog#hopAIWeb { width: min(760px, calc(100vw - 32px)); }
 #hopAIWeb details summary { cursor: pointer; font-size: 12.5px; color: var(--phu); margin-top: 6px; }
 .awWeb { display: flex; flex-wrap: wrap; gap: 6px; }
 .awHang { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 7px; }
+/* 20.2: tiến độ các nhịp của chế độ "Cả file PDF" */
+.awNhipChon select { font: inherit; padding: 5px 8px; border: 1px solid var(--vien); border-radius: 6px; background: var(--code); color: var(--chu); }
+.awTienDo { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.awTienDo:empty { display: none; }
+.awNhipO { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--vien); color: var(--phu); background: var(--code); }
+.awNhipO[data-tt="xong"] { color: var(--xanh); border-color: var(--xanh); }
+.awNhipO[data-tt="dang"] { color: var(--chu); border-color: var(--chu); font-weight: 600; }
 .awAnh { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 8px; }
 .awAnh figure { margin: 0; display: grid; gap: 6px; padding: 6px; border: 1px solid var(--vien); border-radius: 8px; background: var(--code); }
 .awAnh img { width: 100%; height: 170px; object-fit: contain; background: #fff; border-radius: 4px; }

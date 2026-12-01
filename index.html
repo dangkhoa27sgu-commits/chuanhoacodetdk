@@ -6,7 +6,7 @@
 <title>KMath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="style.css?v=20261201a">
+<link rel="stylesheet" href="style.css?v=20261201b">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap">
@@ -261,14 +261,12 @@
 <section class="manTab" id="tabPdfTex" role="tabpanel" aria-labelledby="nutTabPdfTex" hidden>
 	<div class="cdO">
 		<h2>PDF/Ảnh → LaTeX</h2>
-		<p class="moTa">Chọn file PDF đề hoặc ảnh chụp đề (tải lên, kéo thả hay dán bằng Ctrl+V; nhiều ảnh thành nhiều trang), web dựng lại code LaTeX theo mẫu ex_test (công thức, câu trắc nghiệm, đúng sai, trả lời ngắn, lời giải) và chuẩn hoá theo bộ luật. Hình vẽ được cắt thành ảnh, tải kèm file .zip.</p>
 		<label class="cdTha" id="thaPdfTex">
 			<b>Chọn, kéo thả file PDF / ảnh vào đây — hoặc dán ảnh (Ctrl+V)</b>
 			<span id="tenPdfTex">PDF xuất từ LaTeX / Word đọc trực tiếp; PDF scan, ảnh chụp do AI đọc cả công thức và hình</span>
 			<input type="file" id="pdfTex" accept="application/pdf,.pdf,image/*" multiple>
 		</label>
 		<div class="cdHang">
-			<label><input type="checkbox" id="ptChuan" checked> Chuẩn hoá theo bộ luật</label>
 			<label title="Làm trắng nền và watermark màu nhạt trên ảnh, trang scan trước khi nhận dạng và cắt hình"><input type="checkbox" id="lamSachTex" checked> Làm sạch nền / watermark</label>
 			<label>Trang scan <select id="ptScan"><option value="ai">Đọc theo cấu hình AI</option><option value="khong">Bỏ qua</option></select></label>
 			<label title="Trang do AI đọc: bảng biến thiên, bảng xét dấu được viết lại bằng tkz-tab thay vì cắt ảnh. Đồ thị, hình hình học vẫn cắt ảnh."><input type="checkbox" id="ptVeBang"> BBT / bảng xét dấu → tkz-tab</label>
@@ -277,7 +275,6 @@
 			<button class="nut chinh" id="nutPdfTex" type="button">Chuyển sang LaTeX</button>
 		</div>
 		<div class="cdTrangThai" id="ttPdfTex" role="status"></div>
-		<div class="cdKetQua" id="kqPdfTex" hidden></div>
 		<div class="ptHai" id="ptHai" hidden>
 			<div class="ptTabHai" role="tablist" aria-label="Chọn khung hiển thị">
 				<button class="nut chinh" id="ptTabMa" type="button" role="tab" aria-selected="true">Mã LaTeX</button>
@@ -285,14 +282,9 @@
 			</div>
 			<div class="ptCot ptTrai" id="ptCotMa">
 				<textarea class="cdRa" id="raPdfTex" spellcheck="false" aria-label="Code LaTeX từ PDF"></textarea>
-				<div class="cdKetQua ptLint" id="ptLint" hidden></div>
 				<div class="cdHang" id="nhomPdfTex">
 					<button class="nut" id="ptChep" type="button">Sao chép code</button>
-					<button class="nut" id="ptTuVa" type="button" title="Chạy lại LaTeX Linter và tự vá cân bằng $, { }, \begin{ex}…\end{ex}, \choice, \immini">Tự vá lỗi cú pháp</button>
-					<button class="nut" id="ptTaiTex" type="button">Tải file .tex</button>
-					<button class="nut chinh" id="ptTaiZip" type="button" title="main.tex + noidung/de_bai.tex + hinh/ + ans/ + ex_test.sty">Tải gói .zip chuẩn</button>
-					<button class="nut" id="ptTaiAnh" type="button">Tải ảnh hình vẽ (.zip)</button>
-					<button class="nut" id="ptSangChuan" type="button">Mở ở tab Chuẩn hoá</button>
+					<button class="nut chinh" id="ptTaiZip" type="button" title="Gói .zip: main.tex + noidung/de_bai.tex + ex_test.sty + hinh/ + ans/">Tải file</button>
 				</div>
 			</div>
 			<div class="ptCot ptPhai" id="ptCotPdf">
@@ -305,10 +297,10 @@
 					<span class="ptMauTen" id="ptMauTen">main.tex: mẫu có sẵn</span>
 				</div>
 				<div class="cdHang ptCauNoi"><span class="ptDen" id="ptDen" data-tt="tat" title="Trạng thái cầu nối TeX Live"></span><label for="ptUrlCau">Cầu nối biên dịch:</label><input type="text" id="ptUrlCau" class="ptUrlCau" value="http://127.0.0.1:8765" spellcheck="false" autocomplete="off"><label for="ptTokenCau">Token:</label><input type="password" id="ptTokenCau" class="ptUrlCau ptTokenCau" placeholder="dán token in trong cửa sổ cầu nối" spellcheck="false" autocomplete="off"><button class="nut" id="ptKiemCau" type="button">Kiểm tra</button><label class="ptKiemChung"><input type="checkbox" id="ptKiemChung" checked> Kiểm chứng pdflatex — 0 lỗi mới trả sản phẩm</label></div>
-					<div class="cdTrangThai" id="ptTrangThaiPdf" role="status">Chưa bật cầu nối: nhấp đúp <b>cau-noi-tex/chay-cau-noi.bat</b> rồi bấm Kiểm tra. Hiện vẫn có thể tải gói .zip chuẩn.</div>
-					<div class="ptNhanSach" id="ptNhanSach" hidden>✔ Biên dịch sạch 0 lỗi</div>
-					<div class="cdKetQua ptDsLoi" id="ptDsLoi" hidden></div>
+				<div class="cdTrangThai" id="ptTrangThaiPdf" role="status">Chưa bật cầu nối: nhấp đúp <b>cau-noi-tex/chay-cau-noi.bat</b> rồi bấm Kiểm tra. Hiện vẫn có thể bấm Tải file.</div>
 				<iframe class="ptKhungPdf" id="ptKhungPdf" title="Xem trước PDF" hidden></iframe>
+				<div class="ptNhanSach" id="ptNhanSach" hidden>✔ Biên dịch sạch 0 lỗi</div>
+				<div class="cdKetQua ptDsLoi" id="ptDsLoi" hidden></div>
 				<pre class="ptLog" id="ptLog" hidden></pre>
 			</div>
 		</div>
@@ -1981,8 +1973,8 @@ Lớp: ...</textarea></div>
 			<div class="phanAI" data-nguon="web" hidden>
 				<p class="ghiChuAI">Không cần khoá, dùng được trên laptop và iPad. Mỗi lượt đọc trang scan, KMath hiện ảnh trang + prompt chuẩn: bạn gửi ảnh và prompt sang một AI web miễn phí (Gemini, ChatGPT, Claude, DeepSeek, Qwen), bấm nút sao chép câu trả lời rồi dán về. Hình vẽ được cắt tự động theo dòng <b>HINH_JSON</b> trên chính ảnh bạn đã gửi. Trang PDF có lớp chữ vẫn đọc trực tiếp, không cần dán.</p>
 				<p class="ghiChuAI">Đề thi được gửi sang dịch vụ bạn chọn — không dùng cho đề cần giữ kín. Nên để 1–2 trang mỗi lượt để AI không chép thiếu.</p>
-				<label class="chonAI"><input type="checkbox" id="aiLoLon"> <span><b>Chế độ lô lớn (10–20 trang / 1 tệp PDF)</b> — KMath trích khoảng trang thành MỘT tệp PDF con, bạn thả 1 lần lên Gemini/Claude web rồi xuất cuốn chiếu theo nhịp; mọi trang trong lô đọc bằng AI, hình cắt đúng trang theo <b>HINH_JSON</b>.</span></label>
-				<label class="truong">Số trang mỗi nhịp (lô lớn)<select id="aiNhipLo"><option value="3">3 trang</option><option value="4">4 trang</option><option value="5">5 trang</option><option value="6">6 trang</option><option value="8">8 trang</option></select></label>
+				<label class="chonAI"><input type="checkbox" id="aiLoLon"> <span><b>Chế độ cả file PDF (chia nhịp)</b> — bạn tải thẳng file PDF gốc lên Gemini/Claude web một lần, KMath chia nhịp (mặc định 8 trang/nhịp) và nối tiếp tới trang cuối; mọi trang đọc bằng AI, hình cắt đúng trang theo <b>HINH_JSON</b>.</span></label>
+				<label class="truong">Số trang mỗi nhịp<select id="aiNhipLo"><option value="4">4 trang</option><option value="5">5 trang</option><option value="6">6 trang</option><option value="8">8 trang</option><option value="10">10 trang</option></select></label>
 			</div>
 
 			<div class="phanAI" data-nguon="tesseract" hidden>
@@ -2007,20 +1999,19 @@ Lớp: ...</textarea></div>
 	<div class="thanHop">
 		<div class="awCheDo" role="radiogroup" aria-label="Chế độ AI web">
 			<label><input type="radio" name="awCheDo" value="anh" checked> <span>1–3 trang ảnh</span></label>
-			<label><input type="radio" name="awCheDo" value="lo"> <span>Lô lớn (10–20 trang / 1 tệp PDF)</span></label>
+			<label><input type="radio" name="awCheDo" value="lo"> <span>Cả file PDF (chia nhịp)</span></label>
 		</div>
 		<ol class="buocDai" id="awLo" hidden>
-			<li><div><b>Chọn khoảng trang của lô</b>
-				<div class="awHang awKhoang"><label>Từ trang <input type="number" id="awLoTu" min="1" inputmode="numeric"></label><label>đến <input type="number" id="awLoDen" min="1" inputmode="numeric"></label><label><select id="awLoNhip" aria-label="Số trang mỗi nhịp"><option value="3">3 trang/nhịp</option><option value="4">4 trang/nhịp</option><option value="5">5 trang/nhịp</option><option value="6">6 trang/nhịp</option><option value="8">8 trang/nhịp</option></select></label></div>
+			<li><div><b>Bước 1: Tải trực tiếp file PDF gốc lên Gemini Web</b> (hoặc AI web bạn chọn)
+				<div class="awHang"><a class="nutMo" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a><a class="nutMo" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="nutMo" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><label class="awNhipChon"><select id="awLoNhip" aria-label="Số trang mỗi nhịp"><option value="4">4 trang/nhịp</option><option value="5">5 trang/nhịp</option><option value="6">6 trang/nhịp</option><option value="8">8 trang/nhịp</option><option value="10">10 trang/nhịp</option></select></label></div>
 				<p class="awGhi" id="awLoGhi"></p></div></li>
-			<li><div><b>Tải tệp PDF lô, mở AI web và thả tệp vào khung chat MỘT lần</b>
-				<div class="awHang"><button class="nut chinh" type="button" id="awLoTai">Tải PDF lô (10–20 trang)</button><a class="nutMo" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a><a class="nutMo" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a></div></div></li>
-			<li><div><b>Gửi Prompt Nhịp 1 cùng tệp PDF; các nhịp sau chỉ dán lệnh ngắn vào CÙNG cuộc trò chuyện</b>
-				<div class="awHang awNhip" id="awLoNhipNut"></div>
-				<details><summary>Xem prompt nhịp 1</summary><textarea id="awLoNhac" rows="6" readonly spellcheck="false" aria-label="Prompt nhịp 1"></textarea></details></div></li>
-			<li><div><b>Dán câu trả lời của từng nhịp, nối tiếp nhau</b><p>Giữ nguyên các dòng <b>=== TRANG k ===</b> và <b>HINH_JSON</b>. Có thể dán gộp tất cả một lần.</p>
-				<textarea id="awLoKQ" rows="9" spellcheck="false" placeholder="Dán câu trả lời nhịp 1, rồi bấm “+ Dán thêm nhịp tiếp” cho các nhịp sau…" aria-label="Câu trả lời các nhịp"></textarea>
-				<div class="awHang"><button class="nut" type="button" id="awLoDanThem">+ Dán thêm nhịp tiếp</button><button class="nut" type="button" id="awLoXoa">Xoá ô</button></div>
+			<li><div><b>Bước 2: Chép Prompt nhịp hiện tại, dán vào khung chat AI</b>
+				<div class="awHang"><button class="nut chinh" type="button" id="awLoChep">Chép Prompt Nhịp 1</button></div>
+				<div class="awTienDo" id="awLoTienDo" aria-label="Tiến độ các nhịp"></div>
+				<details><summary>Xem prompt</summary><textarea id="awLoNhac" rows="6" readonly spellcheck="false" aria-label="Prompt nhịp hiện tại"></textarea></details></div></li>
+			<li><div><b>Bước 3: Dán kết quả AI trả về vào ô dưới</b> → bấm <b>Tiếp tục nhịp kế</b> (nếu còn trang) hoặc <b>Hoàn tất</b> ở nhịp cuối
+				<textarea id="awLoKQ" rows="9" spellcheck="false" placeholder="Dán câu trả lời của nhịp hiện tại (giữ nguyên các dòng === TRANG k === và HINH_JSON)…" aria-label="Câu trả lời nhịp hiện tại"></textarea>
+				<div class="awHang"><button class="nut" type="button" id="awLoDan">Dán từ bộ nhớ</button></div>
 				<p class="awGhi" id="awLoDem" role="status"></p></div></li>
 		</ol>
 		<ol class="buocDai" id="awThuong">
@@ -2054,8 +2045,8 @@ Lớp: ...</textarea></div>
 <script src="tronde.js?v=20261124u"></script>
 <script src="tronde-mau.js?v=20261124u"></script>
 <script src="tronde-goi.js?v=20261124u"></script>
-<script src="prompt-ai.js?v=20261201a"></script>
-<script src="app.js?v=20261201a"></script>
+<script src="prompt-ai.js?v=20261201b"></script>
+<script src="app.js?v=20261201b"></script>
 
 </body>
 </html>
