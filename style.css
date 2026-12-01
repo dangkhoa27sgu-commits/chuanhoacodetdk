@@ -404,13 +404,17 @@ dialog#hopAIWeb { width: min(760px, calc(100vw - 32px)); }
 #hopAIWeb details summary { cursor: pointer; font-size: 12.5px; color: var(--phu); margin-top: 6px; }
 .awWeb { display: flex; flex-wrap: wrap; gap: 6px; }
 .awHang { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 7px; }
-/* 20.2: tiến độ các nhịp của chế độ "Cả file PDF" */
+/* 20.2–20.3: chế độ "Cả file PDF" — số trang/nhịp + khoảng trang của nhịp hiện tại; Bước 2 chỉ một nút + dòng phụ */
 .awNhipChon select { font: inherit; padding: 5px 8px; border: 1px solid var(--vien); border-radius: 6px; background: var(--code); color: var(--chu); }
-.awTienDo { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.awTienDo:empty { display: none; }
-.awNhipO { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--vien); color: var(--phu); background: var(--code); }
-.awNhipO[data-tt="xong"] { color: var(--xanh); border-color: var(--xanh); }
-.awNhipO[data-tt="dang"] { color: var(--chu); border-color: var(--chu); font-weight: 600; }
+.awKhoang { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--phu); white-space: nowrap; }
+.awKhoang input { width: 4.2em; font: inherit; color: var(--chu); padding: 5px 6px; border: 1px solid var(--vien); border-radius: 6px; background: var(--code); text-align: center; }
+.awNhipSo { margin: 4px 0 0; font-size: 11.5px; }
+.awNhipSo:empty { display: none; }
+/* 20.3: thanh nút Tiếp tục / Hoàn tất / Dừng luôn ghim ở đáy hộp — chỉ thân hộp cuộn */
+dialog#hopAIWeb[open] { display: flex; flex-direction: column; overflow: hidden; }
+#hopAIWeb .thanHop { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+#hopAIWeb .dauHop { flex-shrink: 0; }
+#hopAIWeb .chanHop { position: sticky; bottom: 0; z-index: 2; flex-shrink: 0; background: var(--mat); }
 .awAnh { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 8px; }
 .awAnh figure { margin: 0; display: grid; gap: 6px; padding: 6px; border: 1px solid var(--vien); border-radius: 8px; background: var(--code); }
 .awAnh img { width: 100%; height: 170px; object-fit: contain; background: #fff; border-radius: 4px; }

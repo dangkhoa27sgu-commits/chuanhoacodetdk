@@ -13,7 +13,8 @@ A. HÌNH TOÁN CHUẨN → TỰ VIẾT MÃ LaTeX ngay trong bài chép, đúng c
  Nhãn đặt theo hướng góc luôn viết +(\\g:.35) node {$\\x$} hoặc node[above]/node[below left]…; TUYỆT ĐỐI KHÔNG viết node[\\g], node[135], node[-45] (TikZ báo lỗi). Không đặt "\\\\" ở cuối lệnh TikZ.
  Mỗi hình viết dạng \\begin{tikzpicture}[scale=1,line join=round] … \\end{tikzpicture}; chỉ dùng thư viện calc, angles, quotes, intersections, arrows.meta; KHÔNG \\usepackage, \\documentclass, \\begin{document}, KHÔNG khối \`\`\`.
 B. HÌNH THỰC TẾ / MINH HOẠ PHỨC TẠP (ảnh chụp, mô hình thực tế nhiều chi tiết, hình có hoạ tiết / màu, sơ đồ hoặc bảng số liệu phức tạp dạng ảnh, hình không vẽ lại chính xác được): KHÔNG vẽ — chỉ ghi toạ độ trong HINH_JSON như quy tắc ở trên để KMath cắt ảnh. Chữ chú thích nằm BÊN TRONG ảnh (nhãn điểm, số đo, tên vật, chữ in trên ảnh) thuộc về ảnh: KHÔNG chép lại các chữ vụn đó vào bài chép.
-C. Không chắc hình thuộc loại A hay B → coi là loại B (cắt ảnh).`;
+C. Không chắc hình thuộc loại A hay B → coi là loại B (cắt ảnh).
+D. BẢNG ĐÚNG/SAI KHÔNG PHẢI HÌNH: câu Đúng/Sai thường trình bày thành bảng kẻ khung (khung / hàng tiêu đề tô màu xanh hoặc xám) có hàng tiêu đề "Xét tính đúng sai các mệnh đề sau:" (hoặc "Mệnh đề" / "Phát biểu" / "Ý") | "Đúng" | "Sai", 4 hàng a) b) c) d) và cột ô vuông ☐. TUYỆT ĐỐI KHÔNG đưa bảng này (hay bất kỳ phần nào của nó: hàng tiêu đề, ô ☐, cả khung) vào HINH_JSON. Luôn chép 4 hàng thành văn bản / công thức LaTeX: a) …, b) …, c) …, d) … mỗi ý một dòng (KMath ghép thành \\choiceTF{…}{…}{…}{…}); bỏ hẳn tiêu đề cột "Đúng" / "Sai" và mọi ô vuông ☐ — không chép chúng, không vẽ lại bảng bằng tabular.`;
 	const KM = window.KM_PROMPT_AI = {
 		bat: true,
 		TIKZ,
@@ -41,7 +42,7 @@ QUY ƯỚC NHỊP (bắt buộc):
 		/* lệnh nhịp tiếp — dán vào CÙNG khung chat, không tải lại PDF; o = {tu, den, dau} theo số trang file gốc */
 		nhacNhipTiep(o) {
 			return `Tiếp tục với CÙNG file PDF ở trên, đúng mọi quy tắc như trước: chép đủ trang ${o.tu}–${o.den} của file PDF (không tóm tắt, không bỏ câu); KHÔNG chép lại các trang trước (trang ${o.dau || 1}–${o.tu - 1} đã chép xong) — bắt đầu ngay bằng dòng "=== TRANG ${o.tu} ===".
-Mỗi trang mở đầu bằng dòng "=== TRANG k ===" và kết thúc bằng dòng HINH_JSON có "trang": k; hình toán chuẩn tự vẽ TikZ thuần / tkz-tab ngay trong câu.`;
+Mỗi trang mở đầu bằng dòng "=== TRANG k ===" và kết thúc bằng dòng HINH_JSON có "trang": k; hình toán chuẩn tự vẽ TikZ thuần / tkz-tab ngay trong câu; bảng Đúng/Sai kẻ khung (cột Đúng | Sai, ô ☐) KHÔNG đưa vào HINH_JSON — chép 4 ý a) b) c) d) thành chữ, bỏ tiêu đề cột và ô ☐.`;
 		}
 	};
 	const gan = () => { [window.TDK, window.__TDK].forEach(T => { if (T && T._suaNhac !== KM.suaNhac) T._suaNhac = KM.suaNhac; }); };
