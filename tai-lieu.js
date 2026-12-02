@@ -114,6 +114,76 @@
 	// các khối đang mở ở cuối chuỗi (không sửa)
 	const khoiMo = t => canBang(t, false).ho;
 
+	/* ================= 2b. BẢNG: khôi phục \\ cuối hàng bị mất =================
+	   Chép câu trả lời từ AI web hay rơi dấu: "\\" còn "\" hoặc mất hẳn → "Misplaced \noalign", "Extra alignment tab". Chỉ sửa bên trong bảng / khối căn hàng. */
+	const BANG = ["tabular", "tabular*", "tabularx", "longtable", "array"];
+	const CAN_HANG = ["align", "align*", "aligned", "eqnarray", "eqnarray*", "gather", "gather*", "gathered", "alignat*", "cases", "matrix", "pmatrix", "bmatrix", "vmatrix"];
+	const KE = "(?:hline|toprule|midrule|bottomrule|cline|cmidrule|hdashline)(?![A-Za-z])";
+	// vị trí sau nhóm {…} bắt đầu tại i (bỏ qua khoảng trắng); -1 nếu không có
+	function hetNhom(s, i, mo, dong) {
+		while (/\s/.test(s[i] || "")) i++; if (s[i] !== mo) return -1;
+		for (let d = 0; i < s.length; i++) { const c = s[i]; if (c === "\\") { i++; continue; } if (c === mo) d++; else if (c === dong && !--d) return i + 1; }
+		return -1;
+	}
+	// số cột theo khai báo; 0 = không chắc
+	function soCot(q) {
+		for (let k = 0; k < 4; k++) q = q.replace(/\*\s*\{(\d+)\}\s*\{([^{}]*)\}/g, (x, n, v) => v.repeat(Math.min(40, +n)));
+		let o = "", d = 0, bo = false;
+		for (const c of q.replace(/[@!><]\s*(?=\{)/g, "\u0001")) { if (c === "\u0001") { bo = true; continue; } if (c === "{") { d++; continue; } if (c === "}") { d--; if (!d) bo = false; continue; } if (!d) o += c; }
+		return /^[\s|lcrXpmbS:]*$/.test(o) ? (o.match(/[lcrXpmbS]/g) || []).length : 0;
+	}
+	const soO = l => { let n = 0; const u = l.replace(/%.*$/, "").replace(/\\multicolumn\s*\{(\d+)\}/g, (x, k) => { n += +k - 1; return ""; }).replace(/\\(?:heva|hoac)\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}/g, "").replace(/\\[\s\S]/g, ""); let d = 0; for (const c of u) { if (c === "{") d++; else if (c === "}") d--; else if (c === "&" && d <= 0) n++; } return n; };
+	function suaThanBang(b, cot, bang) {
+		const con = []; b = b.replace(/\\begin\{([A-Za-z]+\*?)\}(?:(?!\\begin\{)[\s\S])*?\\end\{\1\}/g, x => { con.push(x); return "\uE0F7" + (con.length - 1) + "\uE0F8"; });   // khối con đã được sửa riêng
+		b = b.replace(/(^|[^\\])((?:\\\\)*)\\[ \t]*(?=\n|$)/g, "$1$2 \\\\");                                  // một dấu \ lẻ ở cuối dòng
+		b = b.replace(/\n(?:[ \t]*\n)+/g, "\n");                                                                     // dòng trống trong bảng / công thức
+		if (bang) {
+			b = b.replace(/(^|[^\\])((?:\\\\)*)\\[ \t]+(?=\\hline)/g, "$1$2 \\\\ ");                              // "\ \hline"
+			b = b.replace(/(^|[^\\])\\\\(?=(?:hline|toprule|midrule|bottomrule)(?![A-Za-z])|cline\{)/g, "$1\\\\ \\");        // "\\\hline" rơi một dấu → "\\hline"
+			// vạch kẻ phải đứng sau \\, sau vạch khác hoặc ở đầu bảng
+			b = b.replace(new RegExp("\\\\" + KE, "g"), (x, i, s) => {
+				if (/(?:^|\\\\\*?(?:[ \t]*\[[^\]\n]*\])?|\\(?:tabularnewline|cr|noalign\{[^{}]*\}|end(?:first)?(?:head|foot)|endlastfoot)|\\(?:hline|toprule|midrule|bottomrule|hdashline)(?:\[[^\]]*\])?|\\(?:cline|cmidrule)(?:\([a-z]+\))?\{[^}]*\})\s*$/.test(s.slice(0, i).replace(/%[^\n]*\n/g, "\n"))) return x;
+				return "\\\\ " + x;
+			});
+			// hai hàng chỉ cách nhau bằng xuống dòng: đã đủ số ô mà dòng sau lại là một hàng đủ ô
+			if (cot > 1) {
+				const L = b.split("\n"); let o = 0;
+				for (let i = 0; i < L.length; i++) {
+					const l = L[i].replace(/%.*$/, "").trim(); if (!l) continue;
+					o += soO(L[i]); const het = /\\\\\*?(?:\[[^\]]*\])?(?:\s*\\[a-z]+(?:\{[^}]*\})?)*\s*$/.test(l) || new RegExp("^(?:\\\\" + KE + "(?:\\{[^}]*\\})?\\s*)+$").test(l);
+					if (het) { o = 0; continue; }
+					let j = i + 1; while (j < L.length && !L[j].replace(/%.*$/, "").trim()) j++;
+					if (o === cot - 1 && j < L.length && !/^\s*&/.test(L[j]) && !/&\s*$/.test(l) && soO(L[j]) === cot - 1) { L[i] = L[i].replace(/\s*$/, " \\\\"); o = 0; }
+				}
+				b = L.join("\n");
+			}
+		}
+		for (let k = 0; k < 2; k++) b = b.replace(/\uE0F7(\d+)\uE0F8/g, (x, j) => con[+j]);
+		return b;
+	}
+	function suaBang(t) {
+		const re = /\\(begin|end)\{([A-Za-z]+\*?)\}/g, st = []; let m;
+		// từ trong ra ngoài: mỗi khi gặp \end của một khối đang xét thì sửa thân khối đó
+		while ((m = re.exec(t))) {
+			const ten = m[2], bang = BANG.includes(ten); if (!bang && !CAN_HANG.includes(ten)) continue;
+			if (m[1] === "begin") { st.push({ ten, i: m.index, j: re.lastIndex }); continue; }
+			const x = st.length - 1; if (x < 0 || st[x].ten !== ten) { const k = st.map(e => e.ten).lastIndexOf(ten); if (k < 0) continue; st.splice(k + 1); }
+			const g = st.pop(); let a = g.j, spec = "";
+			if (bang) {
+				if (ten === "tabular*" || ten === "tabularx") { const e = hetNhom(t, a, "{", "}"); if (e < 0) continue; a = e; }
+				const v = /^\s*\[[a-z]\]/.exec(t.slice(a, a + 12)); if (v) a += v[0].length;
+				const e = hetNhom(t, a, "{", "}"); if (e < 0) continue; spec = t.slice(a, e); a = e;
+			}
+			// cột \centering làm hỏng \\ của bảng → thêm \arraybackslash
+			const spec2 = spec.replace(/>(\s*\{[^{}]*\\(?:centering|raggedright|raggedleft)(?![A-Za-z]))(?![^{}]*\\arraybackslash)/g, ">$1\\arraybackslash");
+			const than = t.slice(a, m.index), moi = suaThanBang(than, bang ? soCot(spec.trim().slice(1, -1)) : 0, bang);
+			if (moi === than && spec2 === spec) continue;
+			const dau = t.slice(0, a - spec.length) + spec2 + moi; t = dau + t.slice(m.index); re.lastIndex = dau.length + m[0].length;
+		}
+		// hệ / tuyển: "\&" (một dấu) trong \heva{…}, \hoac{…} là \\& bị rơi dấu
+		return t.replace(/(\\(?:heva|hoac)\s*\{)((?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*)\}/g, (x, a, b) => a + b.replace(/(^|[^\\])((?:\\\\)*)\\(?=\s*&)/g, "$1$2\\\\") + "}");
+	}
+
 	/* ================= 3. NỐI TRANG (lời giải vắt trang) ================= */
 	const RE_TIEP = /^\s*(?:%+\s*)?[(\[]?\s*(?:TIẾP(?:\s+THEO)?(?:\s+TRANG\s+TRƯỚC)?)\s*[)\]]?\s*[.:]?[ \t]*(?:\n|$)/i;
 	const RE_DAU_KHOI = /^\s*(?:%[^\n]*\n\s*)*\\(?:begin\{(?:vd|bt|ex|dang|dn|dl|tc|nx|cy|pp|hq|bd|md|definition|theorem|lemma|proposition|corollary|remark|example|proof)\}|chapter|section|subsection|subsubsection)/;
@@ -145,7 +215,7 @@
 			// dòng chữ ngắt giữa câu: nối bằng xuống dòng đơn; hai khối: cách một dòng trống là không cần thiết
 			o += (o ? "\n" : "") + t;
 		});
-		const cb = canBang(o);
+		const cb = canBang(suaBang(o));
 		return { t: cb.t, sua: cb.sua, noi };
 	}
 
@@ -179,7 +249,7 @@
 	}
 
 	/* ================= 5. CHE BẢO VỆ + CHUẨN HOÁ + HẬU XỬ LÍ ================= */
-	const CHE_ENV = ["tikzpicture", "tabular", "tabular*", "tabularx", "longtable", "align*", "align", "eqnarray*", "eqnarray", "gather*", "verbatim", "lstlisting"];
+	const CHE_ENV = ["tikzpicture", "tabular", "tabular*", "tabularx", "longtable", "array", "align*", "align", "eqnarray*", "eqnarray", "gather*", "verbatim", "lstlisting"];
 	const chu = n => { let s = ""; n++; while (n > 0) { n--; s = String.fromCharCode(97 + n % 26) + s; n = Math.floor(n / 26); } return "kmq" + s; };   // tiền tố dài: mã một chữ cái trong ngoặc nhọn bị bộ luật hiểu là tên điểm
 	// che các môi trường → \kmche{ab} (chỉ chữ cái nên bộ luật không đổi); lồng nhau: lấy lớp ngoài cùng
 	function che(t) {
@@ -308,6 +378,7 @@
 		t = String(t || "").replace(/\r\n?/g, "\n").split("\n").filter(l => !RE_RAC.some(r => r.test(l)) && !RE_DONG_TRANG.test(l)).join("\n");
 		t = t.replace(/[ \t]*(?:Scanned\s+with\s+)?(?:CS\s+)?CamScanner\b/gi, "").replace(/^[ \t]*%+[ \t]*TIẾP[ \t]*$/gim, "");
 		t = t.replace(RE_CHO, "");
+		t = suaBang(t);
 		// \begin{dang}[T] → \begin{dang}{T}; thiếu tiêu đề → {}
 		t = t.replace(/\\begin\{dang\}\s*\[((?:[^\[\]]|\[[^\]]*\])*)\]/g, "\\begin{dang}{$1}").replace(/\\begin\{dang\}(?!\s*\{)/g, "\\begin{dang}{}");
 		// tiền tố số thứ tự trùng trong tiêu đề mục
@@ -408,7 +479,7 @@
 \usepackage[` + m.geometry + R`]{geometry}
 \usepackage{amsmath,amssymb,mathrsfs}
 \allowdisplaybreaks
-\usepackage{array,multirow,multicol,longtable,booktabs,etoolbox}
+\usepackage{array,tabularx,multirow,multicol,longtable,booktabs,etoolbox}
 ` + (ex ? "\\usepackage[loigiai]{ex_test}   % nội dung có câu trắc nghiệm ex_test\n" : "") + TIKZ + R`\usepackage{tcolorbox}
 \tcbuselibrary{skins,breakable}
 \usepackage{enumitem}
@@ -495,7 +566,7 @@
 \usepackage[` + m.geometry + R`]{geometry}
 \usepackage{amsmath,amssymb,mathrsfs}
 \allowdisplaybreaks
-` + (ex ? "\\usepackage[loigiai]{ex_test}   % nội dung có lệnh ex_test (ntheorem) nên không nạp amsthm\n" : "\\usepackage{amsthm}\n") + R`\usepackage{array,multirow,multicol,longtable,booktabs,etoolbox}
+` + (ex ? "\\usepackage[loigiai]{ex_test}   % nội dung có lệnh ex_test (ntheorem) nên không nạp amsthm\n" : "\\usepackage{amsthm}\n") + R`\usepackage{array,tabularx,multirow,multicol,longtable,booktabs,etoolbox}
 ` + TIKZ + R`\usepackage{tcolorbox}
 \tcbuselibrary{skins,breakable,theorems}
 \usepackage{enumitem}
@@ -636,7 +707,7 @@
 		return { trang: ra, anh: kho.anh, so: kho.so, canhBao };
 	}
 
-	const api = { TEN, LOAI, donTrang, tachHinh, chiaTrang, laNoiDung, canBang, noiTrang, chenHinh, che, tra, chuanHoa, hauXuLi, xuLi, kiemThieu, coExTest, coChapter, dungGoi, khungCat, docTrang };
+	const api = { TEN, LOAI, donTrang, suaBang, tachHinh, chiaTrang, laNoiDung, canBang, noiTrang, chenHinh, che, tra, chuanHoa, hauXuLi, xuLi, kiemThieu, coExTest, coChapter, dungGoi, khungCat, docTrang };
 	if (typeof window !== "undefined") window.KM_TAILIEU = api;
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();
