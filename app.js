@@ -8986,7 +8986,7 @@ function khoiDongThiOnline() {
 		document.getElementById("toTKXuat").addEventListener("click", xuatExcel);
 		const K = window.KFB;
 		try {
-			const snap = await K.getDocs(K.query(K.collection(K.db, "baiThi"), K.where("ma", "==", p.ma)));
+			const snap = await K.getDocs(K.query(K.collection(K.db, "baiThi"), K.where("ma", "==", p.ma), K.where("teacherId", "==", K.uid())));
 			TK.ds = snap.docs.map(x => { const o = x.data(); o._nop = o.nopLuc && o.nopLuc.seconds ? o.nopLuc.seconds : 0; o.hoTen = o.hoTen || "—"; o.lop = o.lop || "—"; o.diem = +o.diem || 0; return o; });
 		} catch (e) { document.getElementById("toTKBang").innerHTML = '<p class="mdTrong">⚠️ Không đọc được bài thi (' + esc2(e.code || e.message || e) + '). Cần Rules cho collection <code>baiThi</code>.</p>'; return; }
 		TK.sx = "hang"; TK.nguoc = false; TK.phong = p;
@@ -9075,11 +9075,29 @@ async function thiChay(ma) {
 	// chạy song song tối đa n việc (vẽ hình gọi máy chủ — tránh chờ tuần tự)
 	async function chayLuong(ds, n, f) { let k = 0; await Promise.all(Array.from({ length: Math.min(n, ds.length) }, async () => { while (k < ds.length) { const i = k++; try { await f(ds[i], i); } catch (e) { console.warn("dựng câu lỗi:", e); } } })); }
 	// ---- tải phòng ----
+	function canDangNhapGoogle(K) {
+		return new Promise(ok => {
+			let xong = false, un = null;
+			const ovl = document.getElementById("thiOverlay");
+			const vao = () => { if (xong) return; xong = true; try { un && un(); } catch (e) { } ok(); };
+			const hienNut = () => {
+				if (!ovl) return;
+				ovl.innerHTML = '<div class="thiBoc"><div class="thiDN"><h1>Đăng nhập để vào thi</h1><div class="canhBao" style="background:transparent">Bấm nút bên dưới và chọn <b>tài khoản Gmail bất kỳ</b> của bạn.</div>'
+					+ '<button class="vao" id="thiGoogle">Đăng nhập bằng Google</button><div class="loiMa" id="thiLoiDN"></div></div></div>';
+				document.getElementById("thiGoogle").addEventListener("click", async () => {
+					const l = document.getElementById("thiLoiDN"); if (l) l.textContent = "";
+					try { await K.signInWithPopup(K.auth, new K.GoogleAuthProvider()); }
+					catch (e) { if (l) l.textContent = "Không đăng nhập được (" + (e.code || e.message || e) + "). Hãy cho phép cửa sổ bật lên và thử lại."; }
+				});
+			};
+			un = K.onAuthStateChanged(K.auth, u => { if (u && !u.isAnonymous) vao(); else hienNut(); });
+		});
+	}
 	async function taiPhong(m) {
 		if (window.__thiDemo) return window.__thiDemo;
 		const K = window.KFB; if (!K || !K.db) throw new Error("Firebase chưa sẵn sàng");
-		if (K.signInAnonymously && !(K.taiKhoan && K.taiKhoan())) { try { await K.signInAnonymously(K.auth); } catch (e) { console.warn("anon auth:", e.code || e); } }
-		const snap = await K.getDocs(K.query(K.collection(K.db, "phongThi"), K.where("ma", "==", m)));
+		await canDangNhapGoogle(K); // chờ Firebase Auth xác nhận user != null (Gmail bất kỳ) rồi mới đọc đề
+		const snap = await K.getDocs(K.query(K.collection(K.db, "phongThi"), K.where("ma", "==", m), K.limit(1)));
 		if (snap.empty) return null; const d = snap.docs[0]; return Object.assign({ id: d.id }, d.data());
 	}
 	function kiemGio(r) {
@@ -9310,7 +9328,7 @@ async function thiChay(ma) {
 		try {
 			const K = window.KFB;
 			if (K && K.db && !window.__thiDemo) {
-				await K.addDoc(K.collection(K.db, "baiThi"), { phongId: room.id, ma: room.ma, hoTen: HS.hoTen, lop: HS.lop, deviceId: DEV, variant: VARIDX, diem: kq.tong, d1: kq.d1, d2: kq.d2, d3: kq.d3, soCau: CAU.length, tabRoi: TABROI, auto: !!auto, giay: TGBD ? Math.round((Date.now() - TGBD) / 1000) : 0, batDauLuc: TGBD, nopLuc: K.serverTimestamp() });
+				const U = K.taiKhoan && K.taiKhoan(); await K.addDoc(K.collection(K.db, "baiThi"), { uid: U ? U.uid : "", email: U ? (U.email || "") : "", displayName: U ? (U.displayName || "") : "", teacherId: room.teacherId || "", phongId: room.id, ma: room.ma, hoTen: HS.hoTen, lop: HS.lop, deviceId: DEV, variant: VARIDX, diem: kq.tong, d1: kq.d1, d2: kq.d2, d3: kq.d3, soCau: CAU.length, tabRoi: TABROI, auto: !!auto, giay: TGBD ? Math.round((Date.now() - TGBD) / 1000) : 0, batDauLuc: TGBD, nopLuc: K.serverTimestamp() });
 				try { await K.updateDoc(K.doc(K.db, "phongThi", room.id), { soHS: K.increment(1) }); } catch (e) { }
 			}
 		} catch (e) { console.error("Lưu bài lỗi:", e); }

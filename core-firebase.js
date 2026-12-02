@@ -16,7 +16,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 // ===== Cầu nối Firebase cho module Thi Online (dùng collection/query/realtime) =====
-window.KFB = { db, auth, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, getDocs, query, where, orderBy, limit, onSnapshot, serverTimestamp, writeBatch, increment, arrayUnion, signInAnonymously,
+window.KFB = { db, auth, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, getDocs, query, where, orderBy, limit, onSnapshot, serverTimestamp, writeBatch, increment, arrayUnion, signInAnonymously, GoogleAuthProvider, signInWithPopup, onAuthStateChanged,
 	uid: () => auth.currentUser && auth.currentUser.uid, taiKhoan: () => auth.currentUser };
 window.KFB.veTikzThu = async ma => {
 	if (!boMay || typeof boMay.veTikz !== "function") return { ok: false, log: "Bộ vẽ hình chưa sẵn sàng." };
@@ -161,8 +161,8 @@ const LA_THI = new URLSearchParams(location.search).has("thi");
 onAuthStateChanged(auth, async user => {
 	if (LA_THI) {
 		$("taiKhoan").hidden = true;
-		if (!user) { try { await signInAnonymously(auth); } catch (e) { console.error("Đăng nhập ẩn danh lỗi:", e.code || e); } return; }
-		try { await taiBoLuat(); } catch (e) { console.error("Tải bộ luật (chế độ thi) lỗi:", e.message || e); }
+		// Học sinh đăng nhập Google (Gmail bất kỳ) ngay trên màn thi (app.js) — KHÔNG đăng nhập ẩn danh, KHÔNG kiểm tra duyệt/whitelist
+		if (user && !user.isAnonymous) { try { await taiBoLuat(); } catch (e) { console.warn("Bộ luật (chế độ thi):", e.message || e); } }
 		return;
 	}
 	if (!user) { $("taiKhoan").hidden = true; man("manDangNhap"); return; }
