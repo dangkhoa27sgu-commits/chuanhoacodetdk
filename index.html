@@ -6,7 +6,7 @@
 <title>KMath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="style.css?v=20261202c">
+<link rel="stylesheet" href="style.css?v=20261202g">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap">
@@ -1113,8 +1113,8 @@
 		<!-- 3 CHẾ ĐỘ -->
 		<div class="cpCheDo" role="tablist" aria-label="Chế độ game">
 			<button class="cpCheNut" type="button" data-che="md" role="tab"><b>🏆 Mặc định</b><small>Bộ đề chính thức (kho web) · chỉ chơi</small></button>
-			<button class="cpCheNut" type="button" data-che="xay" role="tab"><b>🛠️ Xây game</b><small>Tự soạn từ ngân hàng cá nhân · tạo link</small></button>
-			<button class="cpCheNut" type="button" data-che="luyen" role="tab"><b>⚡ Luyện tập</b><small>Nạp .tex, cắt mỗi câu 1 ải · chơi ngay</small></button>
+			<button class="cpCheNut" type="button" data-che="xay" role="tab"><b>🛠️ Xây game</b><small>Tự soạn từ ngân hàng cá nhân · tạo phòng</small></button>
+			<button class="cpCheNut" type="button" data-che="luyen" role="tab"><b>⚡ Luyện tập</b><small>Nạp .tex, cắt mỗi câu 1 ải · chơi ngay hoặc tạo phòng</small></button>
 		</div>
 
 		<!-- ===== MẶC ĐỊNH ===== -->
@@ -1136,10 +1136,10 @@
 		<!-- ===== XÂY GAME + LUYỆN TẬP (chung trình soạn) ===== -->
 		<div class="cpThan cpMode" id="cpModeEdit" hidden>
 			<div class="cpTrai">
-				<div class="cpChiXay">
+				<div>
 					<label class="cpO"><span>Tên thử thách</span><input type="text" id="cpTen" placeholder="VD: Ôn tập chương 1 — Hàm số" maxlength="80"></label>
 					<div class="cpHang2">
-						<label class="cpO"><span>Mã phòng (tuỳ chọn)</span><input type="text" id="cpMa" placeholder="VD: TOAN12A1" maxlength="10" autocapitalize="characters"></label>
+						<label class="cpO"><span>Mã phòng (6 ký tự, để trống = tự sinh)</span><input type="text" id="cpMa" placeholder="VD: 12A1HK" maxlength="6" autocapitalize="characters"></label>
 						<label class="cpO"><span>Giờ chung cả đề (phút, 0 = dùng giờ từng ải)</span><input type="number" id="cpPhut" min="0" max="180" placeholder="0" value="0"></label>
 					</div>
 				</div>
@@ -1172,13 +1172,14 @@
 				<button class="cpThemAi" type="button" id="cpThemAi">＋ Thêm ải</button>
 			</div>
 
-			<aside class="cpPhai cpChiXay">
+			<aside class="cpPhai">
 				<div class="cpHop">
-					<b>Tạo link cho học sinh</b>
-					<p class="cpGhi">Soạn xong bấm nút dưới để sinh link &amp; mã QR. Link này cố định — học sinh lưu lại để chơi tiếp.</p>
-					<button class="vt3NutChinh" type="button" id="cpTao">⚙ Tạo link game</button>
+					<b>Tạo phòng cho học sinh</b>
+					<p class="cpGhi">Lưu bộ đề lên phòng và sinh link ngắn, mã QR. Học sinh đăng nhập Google để lưu điểm; chơi ẩn danh vẫn được.</p>
+					<button class="vt3NutChinh" type="button" id="cpTao">⚙ Tạo phòng &amp; link</button>
 					<div class="cpKetQua" id="cpKetQua" hidden>
-						<label class="cpO"><span>Link game</span><textarea id="cpLink" rows="3" readonly></textarea></label>
+						<div class="cpMaTo" id="cpMaPhong"></div>
+						<label class="cpO"><span>Link phòng</span><textarea id="cpLink" rows="2" readonly></textarea></label>
 						<div class="cpKqNut">
 							<button class="vdNutNho" type="button" id="cpChep">📋 Sao chép link</button>
 							<button class="vdNutNho" type="button" id="cpMoLink">↗ Mở link</button>
@@ -1188,6 +1189,22 @@
 				</div>
 			</aside>
 		</div>
+
+		<!-- Phòng của tôi & kết quả học sinh -->
+		<section class="cpKQ">
+			<div class="cpKQDau"><b>📊 Phòng của tôi &amp; kết quả học sinh</b><span><button class="vdNutNho" type="button" id="cpKQKho" hidden>🏆 Kết quả bộ đề chính thức</button> <button class="vdNutNho" type="button" id="cpPhongTai">↻ Tải lại</button></span></div>
+			<div id="cpPhongDs"></div>
+			<div class="cpKQHop" id="cpKQHop" hidden>
+				<div class="cpKQDau"><b id="cpKQTen"></b><span class="cpGhi" id="cpKQDem"></span></div>
+				<div class="cpNHLoc cpKQLoc">
+					<select id="cpKQLop" aria-label="Lọc theo lớp"></select>
+					<select id="cpKQDe" aria-label="Lọc theo chương" hidden></select>
+					<button class="vt3NutChinh nho" type="button" id="cpKQXuat">⬇ Xuất CSV</button>
+					<button class="vdNutNho" type="button" id="cpKQDong">Đóng</button>
+				</div>
+				<div class="cpKQBang" id="cpKQBang"></div>
+			</div>
+		</section>
 	</div>
 
 	<!-- Bộ chọn câu từ Ngân hàng -->
@@ -2052,7 +2069,7 @@ Lớp: ...</textarea></div>
 <script src="tronde-goi.js?v=20261124u"></script>
 <script src="prompt-ai.js?v=20261202c"></script>
 <script src="tai-lieu.js?v=20261202d"></script>
-<script src="app.js?v=20261202c"></script>
+<script src="app.js?v=20261202g"></script>
 
 </body>
 </html>

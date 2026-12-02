@@ -1395,7 +1395,7 @@ textarea.mdO { height: auto; padding: 10px 12px; resize: vertical; font-family: 
 .cpMDHop .cpO{margin:12px 0 8px}
 .cpMDAdmin{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.3);color:var(--chu)}
 .cpMDAdmin code{background:rgba(0,0,0,.18);padding:1px 5px;border-radius:5px;font-size:12px}
-/* Luyện tập: ẩn tên/mã/phút, xây nhanh, panel tạo link */
+/* Luyện tập: ẩn xây nhanh */
 #cpModeEdit.luyen .cpChiXay{display:none}
 .cpThan{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start;margin-top:14px}
 @media(max-width:820px){.cpThan{grid-template-columns:1fr}}
@@ -1445,6 +1445,21 @@ textarea.mdO { height: auto; padding: 10px 12px; resize: vertical; font-family: 
 .cpKqNut .vdNutNho{flex:1}
 .cpQR{display:flex;justify-content:center;padding:6px 0 2px}
 .cpQR img{width:180px;height:180px;border-radius:10px;border:1px solid var(--vien);background:#fff}
+.cpMaTo{font:800 30px/1.1 ui-monospace,Consolas,monospace;letter-spacing:5px;text-align:center;color:var(--vang)}
+/* phòng của tôi & kết quả */
+.cpKQ{margin-top:22px;padding-top:16px;border-top:1px solid var(--vien)}
+.cpKQDau{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cpPhong{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--vien);border-radius:12px;background:var(--mat,#fff);padding:11px 13px;margin-bottom:8px}
+.cpPhongTen{min-width:0;flex:1 1 220px}.cpPhongTen b{display:block;overflow-wrap:anywhere}
+.cpPhongTen code{font-family:ui-monospace,Consolas,monospace;font-weight:800;color:var(--vang)}
+.cpPhongTen i{font-style:normal;font-weight:700}.cpPhongTen i.mo{color:var(--luc,#2f9e44)}.cpPhongTen i.dong{color:var(--do,#e03131)}
+.cpPhongNut{display:flex;flex-wrap:wrap;gap:6px}
+.cpKQHop{border:1.5px solid var(--vang);border-radius:14px;padding:13px;margin-top:12px}
+.cpKQLoc{padding:0 0 10px}.cpKQLoc select{width:auto;max-width:100%}.cpKQLoc select[hidden]{display:none}
+.cpKQBang{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cpKQBang table{width:100%;border-collapse:collapse;font-size:13px}
+.cpKQBang th,.cpKQBang td{padding:8px 10px;border-bottom:1px solid var(--vien);text-align:center;white-space:nowrap}
+.cpKQBang th{color:var(--phu);font-weight:700}.cpKQBang .t{text-align:left;font-weight:600}
 /* modal ngân hàng */
 .cpModal{position:fixed;inset:0;z-index:200;background:rgba(10,15,25,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .cpModal[hidden]{display:none}

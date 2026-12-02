@@ -8309,23 +8309,119 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			toastCP(ds.length ? "Đã thêm " + ds.length + " câu vào ải " + (nhAi + 1) : "Không thêm được câu nào (có thể là câu đúng/sai hoặc có hình).");
 		}
 
-		/* ---------- tạo link ---------- */
-		function b64(j) { return btoa(unescape(encodeURIComponent(j))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+		/* ---------- tạo phòng (link ngắn ?phong=MÃ, lưu ở Firestore phongGame) ---------- */
 		function buildTT() {
 			const man = AI.map((a, i) => ({ ten: a.ten || ("Ải " + (i + 1)), muc: +a.muc || 1, boss: !!a.boss, bossIco: +a.bossIco || 1, giay: Math.max(0, +a.giay || 0), pool: cauCua(a) }));
 			return { ten: $c("cpTen").value.trim() || "Chinh phục Toán", ma: $c("cpMa").value.trim().toUpperCase(), phut: +$c("cpPhut").value || 0, man };
 		}
 		function kiemTra(tt) { if (!tt.man.length) return "Chưa có ải nào."; for (let i = 0; i < tt.man.length; i++) if (!tt.man[i].pool.length) return "Ải " + (i + 1) + " chưa có câu hỏi hợp lệ."; return ""; }
-		function linkGame(b) { try { return new URL("choi.html", location.href).href + "?tt=" + b; } catch (e) { return "choi.html?tt=" + b; } }
-		async function taoLink() {
+		const linkPhong = ma => linkCoDinh() + "?phong=" + ma;
+		const MAX_PHONG = 900 * 1000; // byte (Firestore giới hạn 1 MB mỗi tài liệu)
+		const maNgau = () => { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint32Array(6)); return Array.from(r, x => c[x % c.length]).join(""); };
+		const loiFB = e => { const m = (e && (e.code || e.message)) || String(e); return m + (/permission/.test(m) ? " — cần cập nhật Rules (phongGame, cpLuot) hoặc tài khoản chưa được duyệt" : ""); };
+		const gvUid = () => { const K = window.KFB, u = K && K.taiKhoan && K.taiKhoan(); return u && !u.isAnonymous ? u.uid : ""; };
+		async function maTrong(tuChon) { // mã chưa ai dùng; phòng đã đóng của người khác thì get bị chặn → coi như đã dùng
+			const K = window.KFB, daDung = async m => { try { return (await K.getDoc(K.doc(K.db, "phongGame", m))).exists(); } catch (e) { if (/permission/.test(e.code || "")) return true; throw e; } };
+			if (tuChon) return (await daDung(tuChon)) ? "" : tuChon;
+			for (let i = 0; i < 5; i++) { const m = maNgau(); if (!(await daDung(m))) return m; }
+			throw new Error("không sinh được mã — kiểm tra Rules phongGame");
+		}
+		async function taoPhong() {
 			const tt = buildTT(), loi = kiemTra(tt);
 			if (loi) { toastCP("⚠ " + loi); return; }
-			const b = b64(JSON.stringify(tt)), link = linkGame(b);
-			$c("cpLink").value = link; $c("cpKetQua").hidden = false;
-			const qbox = $c("cpQR"); qbox.innerHTML = "";
-			try { if (qrURL) URL.revokeObjectURL(qrURL); const blob = await XL.qrPng(link, { o: 6, muc: "L" }); qrURL = URL.createObjectURL(blob); const im = new Image(); im.src = qrURL; im.alt = "QR link game"; qbox.appendChild(im); }
-			catch (e) { qbox.innerHTML = '<p class="cpGhi">Link quá dài để tạo mã QR — hãy gửi link trực tiếp cho học sinh.</p>'; }
-			toastCP("Đã tạo link! Gửi hoặc chiếu QR cho học sinh.");
+			const uid = gvUid(); if (!uid) { toastCP("⚠ Hãy đăng nhập trước khi tạo phòng."); return; }
+			if (tt.ma && !/^[A-Z0-9]{6}$/.test(tt.ma)) { toastCP("⚠ Mã phòng phải đúng 6 ký tự chữ không dấu / số, hoặc để trống."); return; }
+			const de = JSON.stringify({ ten: tt.ten, phut: tt.phut, man: tt.man }), co = new TextEncoder().encode(de).length;
+			if (co >= MAX_PHONG - 2000) { toastCP("⚠ Bộ đề " + Math.ceil(co / 1000) + " KB, vượt giới hạn 900 KB — hãy bớt ải / bớt câu rồi tạo lại."); return; }
+			const K = window.KFB, nut = $c("cpTao"); nut.disabled = true; nut.textContent = "Đang tạo phòng…";
+			try {
+				const ma = await maTrong(tt.ma); if (!ma) { toastCP("⚠ Mã " + tt.ma + " đã có phòng dùng — chọn mã khác hoặc để trống."); return; }
+				await K.setDoc(K.doc(K.db, "phongGame", ma), { ma, teacherId: uid, tenPhong: tt.ten.slice(0, 120), dangMo: true, cheDo: CHE, soAi: tt.man.length, soCau: tt.man.reduce((t, m) => t + m.pool.length, 0), de, taoLuc: K.serverTimestamp() });
+				$c("cpLink").value = linkPhong(ma); $c("cpMaPhong").textContent = ma; $c("cpKetQua").hidden = false;
+				const qbox = $c("cpQR"); qbox.innerHTML = "";
+				try { if (qrURL) URL.revokeObjectURL(qrURL); const blob = await XL.qrPng(linkPhong(ma), { o: 6, muc: "M" }); qrURL = URL.createObjectURL(blob); const im = new Image(); im.src = qrURL; im.alt = "QR phòng " + ma; qbox.appendChild(im); } catch (e) { }
+				toastCP("Đã tạo phòng " + ma + ". Gửi link hoặc chiếu QR cho học sinh.");
+				taiPhong();
+			} catch (e) { console.error("Tạo phòng game:", e); toastCP("✕ Không tạo được phòng: " + loiFB(e)); }
+			finally { nut.disabled = false; nut.textContent = "⚙ Tạo phòng & link"; }
+		}
+
+		/* ---------- phòng của tôi & kết quả học sinh ---------- */
+		let PH = [], KQ = { ten: "", ds: [] };
+		async function taiPhong() {
+			const h = $c("cpPhongDs"), uid = gvUid(), K = window.KFB;
+			if (!uid) { h.innerHTML = '<p class="cpNHTrong">Đăng nhập để xem phòng và kết quả.</p>'; return; }
+			$c("cpKQKho").hidden = false;
+			h.innerHTML = '<p class="cpNHTrong">Đang tải…</p>';
+			try {
+				const sn = await K.getDocs(K.query(K.collection(K.db, "phongGame"), K.where("teacherId", "==", uid)));
+				PH = sn.docs.map(d => { const x = d.data(); return { ma: d.id, tenPhong: x.tenPhong || "", dangMo: !!x.dangMo, soAi: x.soAi || 0, soCau: x.soCau || 0, luc: x.taoLuc && x.taoLuc.seconds || 0 }; }).sort((a, b) => b.luc - a.luc);
+				vePhong();
+			} catch (e) { console.error("Phòng game:", e); h.innerHTML = '<p class="cpNHTrong">⚠ Không đọc được danh sách phòng (' + esc(loiFB(e)) + ')</p>'; }
+		}
+		function vePhong() {
+			$c("cpPhongDs").innerHTML = PH.length ? PH.map(p => `<div class="cpPhong" data-ma="${esc(p.ma)}"><div class="cpPhongTen"><b>${esc(p.tenPhong || "(không tên)")}</b><span class="cpGhi"><code>${esc(p.ma)}</code> · ${p.soAi} ải · ${p.soCau} câu · <i class="${p.dangMo ? "mo" : "dong"}">${p.dangMo ? "Đang mở" : "Đã đóng"}</i></span></div>
+				<div class="cpPhongNut"><button class="vdNutNho" type="button" data-v="kq">📊 Kết quả</button><button class="vdNutNho" type="button" data-v="chep">Chép link</button><button class="vdNutNho" type="button" data-v="mo">${p.dangMo ? "Đóng phòng" : "Mở lại"}</button><button class="vdNutNho" type="button" data-v="xoa">Xoá</button></div></div>`).join("")
+				: '<p class="cpNHTrong">Chưa có phòng nào. Chọn <b>Xây game</b> hoặc <b>Luyện tập</b> rồi bấm <b>Tạo phòng</b>.</p>';
+		}
+		async function bamPhong(e) {
+			const n = e.target.closest("[data-v]"); if (!n) return;
+			const p = PH.find(x => x.ma === n.closest(".cpPhong").dataset.ma), K = window.KFB; if (!p) return;
+			const v = n.dataset.v, ref = K.doc(K.db, "phongGame", p.ma);
+			if (v === "kq") return moKQ(p.tenPhong + " (" + p.ma + ")", p.ma);
+			if (v === "chep") { try { await navigator.clipboard.writeText(linkPhong(p.ma)); toastCP("Đã chép link phòng " + p.ma); } catch (er) { toastCP(linkPhong(p.ma)); } return; }
+			if (v === "xoa" && !confirm("Xoá phòng " + p.ma + "? Link sẽ hỏng và không mở lại được. Kết quả đã lưu sẽ không còn xem được ở đây — nên xuất CSV trước, hoặc chỉ Đóng phòng.")) return;
+			n.disabled = true;
+			try {
+				if (v === "mo") { await K.updateDoc(ref, { dangMo: !p.dangMo }); p.dangMo = !p.dangMo; toastCP(p.dangMo ? "Đã mở phòng " + p.ma : "Đã đóng phòng " + p.ma); }
+				else { await K.deleteDoc(ref); PH = PH.filter(x => x !== p); toastCP("Đã xoá phòng " + p.ma); }
+			} catch (er) { console.error("Phòng game:", er); toastCP("✕ " + loiFB(er)); }
+			vePhong();
+		}
+		/* ma = mã phòng, hoặc "" = bộ đề chính thức (kho) */
+		async function moKQ(ten, ma) {
+			const K = window.KFB, b = $c("cpKQBang"); KQ = { ten, ma, ds: [] };
+			$c("cpKQHop").hidden = false; $c("cpKQTen").textContent = ten; b.innerHTML = '<p class="cpNHTrong">Đang tải…</p>';
+			$c("cpKQLop").innerHTML = '<option value="">Mọi lớp</option>'; $c("cpKQDe").innerHTML = '<option value="">Mọi chương</option>'; $c("cpKQDe").hidden = !!ma;
+			$c("cpKQHop").scrollIntoView({ behavior: "smooth", block: "nearest" });
+			const muon = KQ;
+			try {
+				const c = K.collection(K.db, "cpLuot"), w = K.where;
+				const sn = await K.getDocs(ma ? K.query(c, w("teacherId", "==", gvUid()), w("maDe", "==", ma)) : K.query(c, w("teacherId", "==", "kho"), K.limit(5000)));
+				if (KQ !== muon) return; // đã bấm xem phòng khác
+				KQ.ds = sn.docs.map(d => d.data());
+				const op = (k, nhan) => [...new Map(KQ.ds.map(r => [r[k] || "", nhan(r)])).entries()].filter(x => x[0]).sort((x, y) => x[1].localeCompare(y[1], "vi", { numeric: true })).map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join("");
+				$c("cpKQLop").insertAdjacentHTML("beforeend", op("lop", r => String(r.lop || "")));
+				if (!ma) $c("cpKQDe").insertAdjacentHTML("beforeend", op("maDe", r => String(r.tenDe || r.maDe || "")));
+				veKQ();
+				if (!ma && KQ.ds.length >= 5000) toastCP("Kho có hơn 5000 kết quả — chỉ hiện 5000.");
+			} catch (e) { console.error("Kết quả game:", e); if (KQ === muon) b.innerHTML = '<p class="cpNHTrong">⚠ Không đọc được kết quả (' + esc(loiFB(e)) + ')</p>'; }
+		}
+		function gomKQ() { // gộp theo học sinh
+			const lop = $c("cpKQLop").value, de = $c("cpKQDe").hidden ? "" : $c("cpKQDe").value, m = new Map();
+			KQ.ds.forEach(r => {
+				if (lop && r.lop !== lop || de && r.maDe !== de) return;
+				const ts = r.ts && r.ts.seconds || 0, o = m.get(r.uid) || { ten: "", lop: "", ai: 0, sao: 0, sai: 0, xp: 0, giay: 0, ts: -1 };
+				o.ai++; o.sao += +r.sao || 0; o.sai += +r.soSai || 0; o.xp += +r.xp || 0; o.giay += +r.giay || 0;
+				if (ts >= o.ts) { o.ts = ts; o.ten = r.ten || "—"; o.lop = r.lop || ""; } // tên/lớp theo lần chơi mới nhất
+				m.set(r.uid, o);
+			});
+			return [...m.values()].sort((a, b) => b.sao - a.sao || b.ai - a.ai || a.giay - b.giay);
+		}
+		const gioPhut = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+		const ngayGio = s => s > 0 ? new Date(s * 1000).toLocaleString("vi-VN") : "";
+		function veKQ() {
+			const ds = gomKQ(), ph = PH.find(p => p.ma === KQ.ma);
+			$c("cpKQDem").textContent = ds.length + " học sinh";
+			$c("cpKQBang").innerHTML = ds.length ? '<table><thead><tr><th>#</th><th>Họ tên</th><th>Lớp</th><th>Số ải qua</th><th>Tổng sao</th><th>Lần sai</th><th>Kinh nghiệm</th><th>Thời gian</th><th>Lần cuối</th></tr></thead><tbody>'
+				+ ds.map((o, i) => `<tr><td>${i + 1}</td><td class="t">${esc(o.ten)}</td><td>${esc(o.lop)}</td><td>${o.ai}${ph ? "/" + ph.soAi : ""}</td><td>${o.sao}</td><td>${o.sai}</td><td>${o.xp}</td><td>${gioPhut(o.giay)}</td><td>${esc(ngayGio(o.ts))}</td></tr>`).join("") + "</tbody></table>"
+				: '<p class="cpNHTrong">Chưa có học sinh nào lưu điểm (học sinh chơi ẩn danh không được ghi).</p>';
+		}
+		function xuatCSV() {
+			const ds = gomKQ(); if (!ds.length) { toastCP("Chưa có kết quả để xuất."); return; }
+			const o = v => { let t = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; }; // chặn công thức Excel trong tên học sinh
+			const csv = "﻿" + [["STT", "Họ tên", "Lớp", "Số ải qua", "Tổng sao", "Lần sai", "Kinh nghiệm", "Thời gian (giây)", "Lần cuối"]].concat(ds.map((r, i) => [i + 1, r.ten, r.lop, r.ai, r.sao, r.sai, r.xp, r.giay, ngayGio(r.ts)])).map(h => h.map(o).join(",")).join("\r\n");
+			taiVe(new Blob([csv], { type: "text/csv" }), "ket-qua-game-" + (KQ.ma || "kho") + ".csv");
 		}
 		function choiThu() {
 			const tt = buildTT(), loi = kiemTra(tt);
@@ -8333,7 +8429,7 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			try { localStorage.setItem("kmath_tt", JSON.stringify(tt)); } catch (e) { }
 			window.open("choi.html", "_blank");
 		}
-		function toastCP(t) { if (window.toast) return window.toast(t); const n = $c("toast"); if (n) { n.textContent = t; n.classList.add("hien"); clearTimeout(toastCP._t); toastCP._t = setTimeout(() => n.classList.remove("hien"), 2600); } }
+		function toastCP(t) { if (typeof window.toast === "function") return window.toast(t); const n = $c("toast"); if (n) { n.textContent = t; n.classList.add("hien"); clearTimeout(toastCP._t); toastCP._t = setTimeout(() => n.classList.remove("hien"), 2600); } }
 
 		/* ---------- sự kiện ---------- */
 		/* ---------- 3 chế độ ---------- */
@@ -8410,8 +8506,16 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			$c("cpNHChon").addEventListener("change", e => { const q = ($c("cpNHTim").value || "").toLowerCase().trim(), lo = $c("cpNHLoai").value; NH_DS.filter(r => (!lo || r.loai === lo) && (!q || (r.tom || "").toLowerCase().includes(q))).forEach(r => { if (e.target.checked) NH_chon.add(r.k); else NH_chon.delete(r.k); }); veNH(); });
 			$c("cpNHDs").addEventListener("change", e => { const cb = e.target.closest("input[data-k]"); if (!cb) return; if (cb.checked) NH_chon.add(cb.dataset.k); else NH_chon.delete(cb.dataset.k); $c("cpNHDem").textContent = "Đã chọn " + NH_chon.size + " câu"; });
 			$c("cpNHThem").addEventListener("click", themNH);
-			// tạo link
-			$c("cpTao").addEventListener("click", taoLink);
+			// tạo phòng
+			$c("cpTao").addEventListener("click", taoPhong);
+			// phòng của tôi & kết quả
+			$c("cpPhongTai").addEventListener("click", taiPhong);
+			$c("cpPhongDs").addEventListener("click", bamPhong);
+			$c("cpKQKho").addEventListener("click", () => moKQ("Bộ đề chính thức (kho)", ""));
+			$c("cpKQLop").addEventListener("change", veKQ);
+			$c("cpKQDe").addEventListener("change", veKQ);
+			$c("cpKQXuat").addEventListener("click", xuatCSV);
+			$c("cpKQDong").addEventListener("click", () => $c("cpKQHop").hidden = true);
 			$c("cpChoiThu").addEventListener("click", choiThu);
 			$c("cpChep").addEventListener("click", () => { const t = $c("cpLink"); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand("copy"); } toastCP("Đã sao chép link."); });
 			$c("cpMoLink").addEventListener("click", () => { const v = $c("cpLink").value; if (v) window.open(v, "_blank"); });
@@ -8423,6 +8527,7 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			$c("cpMDChoi").addEventListener("click", () => window.open(linkCoDinh(), "_blank"));
 			let cheDau = "md"; try { cheDau = localStorage.getItem("kmath_cp_che") || "md"; } catch (e) { }
 			datCheDo(["md", "xay", "luyen"].includes(cheDau) ? cheDau : "md");
+			taiPhong();
 		}
 		return { khoiDong };
 	})();
