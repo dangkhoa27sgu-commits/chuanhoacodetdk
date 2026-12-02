@@ -49,6 +49,7 @@ headheight=15pt, headsep=4mm, footskip=8mm
 \usepackage{refcount}     % Tính số trang theo nhãn A/B
 \usepackage{pgfornament}  % Hoa văn trang trí tiêu đề đề
 \usepackage{xstring}      % Xử lí chuỗi trong lệnh \indapan
+\usepackage{booktabs}     % Kẻ bảng \toprule, \midrule, \bottomrule (Văn bản)
 \setlength{\parindent}{0pt}
 
 %------------------------------------------------------------------
@@ -79,12 +80,26 @@ headheight=15pt, headsep=4mm, footskip=8mm
 \newtheorem{nx}{Nhận xét}
 \newtheorem{chuy}{Chú ý}
 \newtheorem{luuy}{Lưu ý}
+\newtheorem{cy}{Chú ý}              % Đề cương KMath
+\newtheorem{pp}{Phương pháp giải}   % Đề cương KMath
 
 % Ví dụ, bài tập: dùng chung kiểu với {ex} để hỗ trợ \choice, \loigiai
 \theoremstyle{immini}
 \theoremheaderfont{\normalfont\bfseries}
 \newtheorem{vd}{Ví dụ}
 \newtheorem{bt}{Bài}
+
+% Đề cương KMath: dạng toán \begin{dang}{Tiêu đề} ... \end{dang} (Ví dụ đánh số lại từ 1 trong mỗi dạng)
+\newcounter{dang}
+\newenvironment{dang}[1]{%
+	\par\medskip\refstepcounter{dang}\setcounter{vd}{0}%
+	\noindent\textbf{Dạng \thedang. #1}\par\nopagebreak\smallskip
+}{\par}
+% Lớp article không có \chapter: in tên chương căn giữa để nội dung đề cương vẫn biên dịch được
+\makeatletter
+\@ifundefined{c@chapter}{\newcounter{chapter}}{}
+\@ifundefined{chapter}{\newcommand{\chapter}[1]{\par\bigskip\stepcounter{chapter}{\centering\large\bfseries CHƯƠNG \arabic{chapter}. #1\par}\bigskip}}{}
+\makeatother
 
 %------------------------------------------------------------------
 % 7. ĐẦU TRANG & CHÂN TRANG
