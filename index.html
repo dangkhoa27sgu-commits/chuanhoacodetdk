@@ -6,7 +6,7 @@
 <title>KMath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="style.css?v=20261202g">
+<link rel="stylesheet" href="style.css?v=20261202d">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap">
@@ -1266,6 +1266,17 @@
 				<div class="toTHNut"><button class="vdNutNho" type="button" id="toLogoBo" hidden>✕ Bỏ logo</button><span class="vdGhi" style="margin:0">Bỏ trống cả khung → HS thấy thương hiệu KMath.edu. Logo vuông, tự thu 256×256; thông tin được nhớ cho lần sau.</span></div>
 			</div>
 
+			<div class="toThang">
+				<div class="mdNhan">Thang điểm</div>
+				<div class="toThangLuoi">
+					<label class="toF"><span class="mdNhan">Trắc nghiệm (điểm/câu)</span><input class="mdO" id="toDiemTN" type="number" min="0" step="any" value="0.25"></label>
+					<label class="toF"><span class="mdNhan">Đúng/Sai (điểm tối đa/câu)</span><input class="mdO" id="toDiemDS" type="number" min="0" step="any" value="1"></label>
+					<label class="toF"><span class="mdNhan">Cách tính Đúng/Sai</span><select class="mdO" id="toKieuDS"><option value="bgd">Theo quy định Bộ GD&amp;ĐT</option><option value="deu">Chia đều mỗi ý (1/4 câu)</option></select></label>
+					<label class="toF"><span class="mdNhan">Trả lời ngắn (điểm/câu)</span><input class="mdO" id="toDiemTLN" type="number" min="0" step="any" value="0.5"></label>
+				</div>
+				<div class="vdGhi" id="toTongDiem"></div>
+			</div>
+
 			<div class="toNhom2">
 				<div><div class="mdNhan" style="margin-bottom:8px">Sau khi HS nộp</div>
 					<label class="vdCong"><input type="checkbox" id="toDiem" checked><i aria-hidden="true"></i>Hiện điểm ngay</label>
@@ -2069,7 +2080,7 @@ Lớp: ...</textarea></div>
 <script src="tronde-goi.js?v=20261124u"></script>
 <script src="prompt-ai.js?v=20261202c"></script>
 <script src="tai-lieu.js?v=20261202d"></script>
-<script src="app.js?v=20261202g"></script>
+<script src="app.js?v=20261202d"></script>
 
 </body>
 </html>

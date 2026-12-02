@@ -1487,6 +1487,10 @@ textarea.mdO { height: auto; padding: 10px 12px; resize: vertical; font-family: 
 #tabThiOnline .toLuoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 14px;margin:6px 0 10px}
 #tabThiOnline .toF{display:flex;flex-direction:column;gap:5px;min-width:0}
 #tabThiOnline .toF.toFull{grid-column:1/-1}
+#tabThiOnline .toThang{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid var(--vien,#2c3850);margin-top:8px}
+#tabThiOnline .toThangLuoi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:720px){#tabThiOnline .toThangLuoi{grid-template-columns:1fr 1fr}}
+#toTKLop .bocBang{overflow-x:auto}
 #tabThiOnline .toNhom2{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:14px 0;border-top:1px solid var(--vien,#2c3850);margin-top:8px}
 #tabThiOnline .toNhom2 .vdCong{display:flex;margin:7px 0}
 @media(max-width:720px){#tabThiOnline .toNhom2{grid-template-columns:1fr}}
