@@ -6,7 +6,7 @@
 <title>KMath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="style.css?v=20261201e">
+<link rel="stylesheet" href="style.css?v=20261202c">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap">
@@ -261,6 +261,7 @@
 <section class="manTab" id="tabPdfTex" role="tabpanel" aria-labelledby="nutTabPdfTex" hidden>
 	<div class="cdO">
 		<h2>PDF/Ảnh → LaTeX</h2>
+		<div class="loaiTL" role="radiogroup" aria-label="Loại tài liệu"><span class="loaiTLNhan">Loại tài liệu</span><div class="loaiTLHang"><label class="loaiThe"><input type="radio" name="ptLoaiTL" value="dethi" checked><span><b>Đề thi</b><small>Trắc nghiệm, Đúng/Sai, Trả lời ngắn</small></span></label><label class="loaiThe"><input type="radio" name="ptLoaiTL" value="decuong"><span><b>Đề cương</b><small>Chương, bài, lý thuyết, dạng, ví dụ</small></span></label><label class="loaiThe"><input type="radio" name="ptLoaiTL" value="vanban"><span><b>Văn bản</b><small>Giáo trình, báo cáo, luận văn</small></span></label></div></div>
 		<label class="cdTha" id="thaPdfTex">
 			<b>Chọn, kéo thả file PDF / ảnh vào đây — hoặc dán ảnh (Ctrl+V)</b>
 			<span id="tenPdfTex">PDF xuất từ LaTeX / Word đọc trực tiếp; PDF scan, ảnh chụp do AI đọc cả công thức và hình</span>
@@ -1994,9 +1995,10 @@ Lớp: ...</textarea></div>
 </dialog>
 <dialog class="hopAI" id="hopAIWeb" aria-labelledby="awTieuDe">
 	<div class="dauHop">
-		<div><h2 id="awTieuDe">AI web miễn phí</h2><p>Gửi ảnh + prompt sang AI web, dán câu trả lời về. KMath tự chia câu, cắt hình, chuẩn hoá ex_test.</p></div>
+		<div><h2><span id="awTieuDe">AI web miễn phí</span> <span class="awBadge" id="awBadgeLoai" data-loai="dethi">Đề thi</span></h2><p>Gửi ảnh + prompt sang AI web, dán câu trả lời về. KMath tự chia câu, cắt hình, chuẩn hoá ex_test.</p></div>
 	</div>
 	<div class="thanHop">
+		<div class="loaiTL loaiTLGon" role="radiogroup" aria-label="Loại tài liệu"><span class="loaiTLNhan">Loại tài liệu</span><div class="loaiTLHang"><label class="loaiThe"><input type="radio" name="awLoaiTL" value="dethi" checked><span><b>Đề thi</b></span></label><label class="loaiThe"><input type="radio" name="awLoaiTL" value="decuong"><span><b>Đề cương</b></span></label><label class="loaiThe"><input type="radio" name="awLoaiTL" value="vanban"><span><b>Văn bản</b></span></label></div></div>
 		<div class="awCheDo" id="awCheDo" role="radiogroup" aria-label="Chế độ AI web">
 			<label><input type="radio" name="awCheDo" value="anh" checked> <span>1–3 trang ảnh</span></label>
 			<label><input type="radio" name="awCheDo" value="lo"> <span>Cả file PDF (chia nhịp)</span></label>
@@ -2048,8 +2050,9 @@ Lớp: ...</textarea></div>
 <script src="tronde.js?v=20261124u"></script>
 <script src="tronde-mau.js?v=20261124u"></script>
 <script src="tronde-goi.js?v=20261124u"></script>
-<script src="prompt-ai.js?v=20261202a"></script>
-<script src="app.js?v=20261202b"></script>
+<script src="prompt-ai.js?v=20261202c"></script>
+<script src="tai-lieu.js?v=20261202c"></script>
+<script src="app.js?v=20261202c"></script>
 
 </body>
 </html>

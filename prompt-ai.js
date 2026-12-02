@@ -16,6 +16,63 @@ B. MỌI HÌNH CÒN LẠI (ngoài 5 loại ở mục A) — BẮT BUỘC xuất 
 C. Không chắc hình thuộc 5 loại ở mục A hay không → coi là loại B (xuất toạ độ trong HINH_JSON để cắt ảnh).
 D. BẢNG ĐÚNG/SAI KHÔNG PHẢI HÌNH: câu Đúng/Sai thường trình bày thành bảng kẻ khung (khung / hàng tiêu đề tô màu xanh hoặc xám) có hàng tiêu đề "Xét tính đúng sai các mệnh đề sau:" (hoặc "Mệnh đề" / "Phát biểu" / "Ý") | "Đúng" | "Sai", 4 hàng a) b) c) d) và cột ô vuông ☐. TUYỆT ĐỐI KHÔNG đưa bảng này (hay bất kỳ phần nào của nó: hàng tiêu đề, ô ☐, cả khung) vào HINH_JSON. Luôn chép 4 hàng thành văn bản / công thức LaTeX: a) …, b) …, c) …, d) … mỗi ý một dòng (KMath ghép thành \\choiceTF{…}{…}{…}{…}); bỏ hẳn tiêu đề cột "Đúng" / "Sai" và mọi ô vuông ☐ — không chép chúng, không vẽ lại bảng bằng tabular.
 E. TRÌNH BÀY PHƯƠNG ÁN VÀ LỜI GIẢI (khi chép phần lời giải, hoặc khi viết \\choice / \\choiceTF / \\loigiai): KHÔNG đặt dấu chấm "." ở cuối các phương án của \\choice và \\choiceTF (gói ex_test.sty đã tự thêm dấu chấm cuối mỗi phương án); vẫn giữ nguyên dấu chấm lửng (..., \\dots), dấu "?" và "!". Nội dung \\loigiai{…} trình bày rõ ràng từng bước / từng câu, KẾT THÚC MỖI CÂU HOẶC MỖI BƯỚC GIẢI bằng "\\\\" để xuống dòng — trừ dòng cuối cùng của \\loigiai, và KHÔNG đặt "\\\\" ngay trước hoặc ngay sau công thức căn giữa \\[…\\] hay môi trường \\begin{…}…\\end{…} (tikzpicture, tabular, itemize, align*, cases…).`;
+	/* ===== 20.7: prompt riêng cho ĐỀ CƯƠNG và VĂN BẢN (loaiTaiLieu = "decuong" | "vanban"); "dethi" / không ghi → prompt đề thi như 20.6 ===== */
+	const R = String.raw;
+	const TL_TOAN = R`CÔNG THỨC TOÁN
+- Mọi biến, số, công thức đặt trong $...$; công thức đứng riêng một dòng viết \[ ... \]. Chuỗi biến đổi nhiều bước viết \begin{align*} ... \end{align*}, MỖI DÒNG TỐI ĐA 2–3 dấu = hoặc \Leftrightarrow để không tràn lề.
+- Tổ hợp \mathrm{C}_{n}^{k}, chỉnh hợp \mathrm{A}_{n}^{k}, hoán vị \mathrm{P}_{n}; xác suất \mathrm{P}; khoảng cách \mathrm{d}; số Euler \mathrm{e}; vi phân \mathrm{d}x; dấu nhân \cdot (không dùng dấu chấm); phân số \dfrac, riêng trong số mũ và chỉ số dưới dùng \tfrac; vectơ \overrightarrow{AB}; số thập phân {,} (2{,}5); ngoặc kép \lq\lq ... \rq\rq.
+- Hệ có dấu ngoặc nhọn viết \heva{&...\\&...}; tuyển có dấu ngoặc vuông viết \hoac{&...\\&...}. CẤM ghép dấu [ với \begin{matrix}, CẤM dùng \begin{cases}.
+- Tự phục hồi công thức nhòe / vỡ theo mạch biến đổi: soát từng dấu =, \Leftrightarrow, \Rightarrow, từng hệ số, số mũ, chỉ số giữa hai dòng liên tiếp. Không đoán được thì ghi [?].
+LIỆT KÊ VÀ XUỐNG DÒNG
+- Ý a), b), c) dùng \begin{enumerate} \item ... \end{enumerate} (bỏ chữ a), b), c)); dòng bắt đầu bằng • hoặc - dùng \begin{itemize} \item ... \end{itemize}. Không đặt dấu hai chấm ngay trước danh sách liệt kê.
+- Nối các dòng chỉ bị ngắt vì hết khổ giấy thành một dòng. \\ chỉ đặt CUỐI một câu / một bước trong lời giải; KHÔNG đặt \\ ngay trước hoặc sau \[...\], \begin{...}, \end{...}, \item, dòng trống, và không đặt ở cuối khối.
+- Bảng số liệu viết \begin{center}\begin{tabular}{|c|c|...} ... \end{tabular}\end{center}, đủ hàng, cột, nội dung từng ô.
+LỌC RÁC BẢN SCAN
+- Bỏ hoàn toàn dòng đóng dấu "Scanned with CamScanner" (kèm logo CS), số trang ở đầu / chân trang, đầu trang và chân trang lặp lại, chữ mờ hoặc chữ ngược hằn từ mặt giấy bên kia, vết bẩn, ngón tay, mép giấy.
+HÌNH VẼ
+- Hình phẳng / không gian cơ bản (đường thẳng song song, đa giác đều nội tiếp đường tròn, tam giác, đường tròn, đồ thị hàm số cơ bản, bảng biến thiên, bảng xét dấu, hình chóp, lăng trụ, hình hộp): TỰ VẼ bằng TikZ THUẦN đúng chỗ hình xuất hiện, bọc \begin{center}\begin{tikzpicture}[scale=1,line join=round] ... \end{tikzpicture}\end{center}. Khai báo điểm \path (0,0) coordinate (A); dùng \foreach để chấm điểm và gán nhãn: \foreach \x/\g in {A/180,B/-90} \fill (\x) circle (1.3pt)+(\g:.35) node {$\x$}; góc vuông \draw pic[draw,angle radius=2mm]{right angle=A--H--B}; cạnh khuất [dashed]. CẤM tkz-euclide (\tkzDefPoint, \tkzDrawSegments…), CẤM node[135]. Bảng biến thiên / xét dấu dùng tkz-tab (\tkzTabInit, \tkzTabLine, \tkzTabVar).
+- Hình thực tế, ảnh chụp, hình nhiều chi tiết hoặc tô màu phức tạp: KHÔNG vẽ, KHÔNG mô tả. Đặt đúng chỗ hình một dòng riêng [[HINH k.m]] (k = số trang, m = thứ tự hình trên trang đó) và ghi phần tử tương ứng trong HINH_JSON: {"ma": "k.m", "trang": k, "anh": 1, "khung": [x0, y0, x1, y1], "chu_thich": ""} — "khung" bao trọn hình (cả nhãn chữ), theo phần nghìn chiều rộng và chiều cao của cả trang (0–1000, gốc trên trái). Không khai báo logo, dấu đóng scan, số trang, dòng chữ, công thức, bảng số liệu. Không có hình cần cắt: HINH_JSON: [].`;
+	const TL_VAT = R`NỘI DUNG VẮT TRANG
+- Nếu trang BẮT ĐẦU bằng phần tiếp theo của ví dụ / lời giải / đoạn văn ở trang trước: dòng đầu tiên của trang ghi riêng "% TIẾP" rồi chép tiếp ngay, KHÔNG mở lại môi trường, KHÔNG viết lại đầu bài.
+- Nếu trang KẾT THÚC khi ví dụ / lời giải chưa xong: dừng đúng chỗ, KHÔNG tự đóng ngoặc } của lời giải hay \end{...}; phần đóng được viết ở trang có dòng cuối cùng của lời giải đó.`;
+	const TL_DC = R`CẤU TRÚC ĐỀ CƯƠNG (bắt buộc)
+- CHƯƠNG k → \chapter{Tên chương} (bỏ chữ "CHƯƠNG k:"; nếu chương đầu tiên có k khác 1 thì ghi \setcounter{chapter}{k-1} với số cụ thể ngay trước \chapter). BÀI k → \section{Tên bài} (bỏ chữ "BÀI k:"). "A. TÓM TẮT LÝ THUYẾT", "B. CÁC DẠNG BÀI TẬP" → \subsection{...} (bỏ chữ A., B.). Tiểu mục "1. Hoán vị" → \subsubsection{Hoán vị} (bỏ số). Không có CHƯƠNG thì không tự thêm \chapter.
+- "Loại k" / "Dạng k" → \begin{dang}{Tiêu đề dạng} ... \end{dang} (bỏ chữ "Loại k.", "Dạng k."); \end{dang} đặt ngay trước dạng kế tiếp, mục kế tiếp hoặc hết bài.
+- Định nghĩa, khái niệm: \begin{dn} ... \end{dn} (có tên thì \begin{dn}[Tên]); định lý: dl; tính chất, hệ quả: tc; nhận xét: nx; chú ý, lưu ý: cy; phương pháp giải, các bước giải: pp.
+- Ví dụ có lời giải ("Ví dụ n." … "Bài giải" / "Lời giải" / "Giải"): một dòng chú thích "% Ví dụ n" (đúng số n của bản gốc) rồi \begin{vd} Nội dung đề \loigiai{ Lời giải } \end{vd}. Bỏ chữ "Ví dụ n." và chữ "Bài giải" trong nội dung.
+- Bài tập tự luyện: một dòng "% Bài n" rồi \begin{bt} Nội dung \loigiai{ ... } \end{bt} (không có lời giải thì bỏ \loigiai).
+- Câu trắc nghiệm trong đề cương viết chuẩn ex_test: \begin{ex} Nội dung \choice {A} {\True B} {C} {D} \loigiai{ ... } \end{ex} (không có dấu chấm cuối phương án; chỉ đặt \True khi bản gốc có đánh dấu đáp án).
+- Ví dụ / bài tập phải liên tục theo số của bản gốc trong từng dạng; KHÔNG bỏ, KHÔNG gộp, KHÔNG tóm tắt.`;
+	const TL_VB = R`CẤU TRÚC VĂN BẢN (bắt buộc)
+- Chương → \chapter{...}; các cấp mục 1., 1.1., 1.1.1. → \section{...}, \subsection{...}, \subsubsection{...}; đoạn có tiêu đề in đậm đầu dòng → \paragraph{...}. Bỏ tiền tố số thứ tự (Chương k, 1., 1.1, a)…) vì LaTeX tự đánh số. Không có chương thì không tự thêm \chapter.
+- Dùng môi trường amsthm: definition (định nghĩa), theorem (định lý), lemma (bổ đề), proposition (mệnh đề), corollary (hệ quả), remark (nhận xét, chú ý), example (ví dụ), proof (chứng minh). Có tên thì ghi trong ngoặc vuông: \begin{theorem}[Tên]. Bỏ nhãn "Định lý 2.1." vì LaTeX tự đánh số; chứng minh đặt trong \begin{proof} ... \end{proof} ngay sau định lý.
+- Giữ nguyên văn phong học thuật, chính tả, thứ tự đoạn; các đoạn cách nhau bằng một dòng trống; KHÔNG tóm tắt, KHÔNG diễn đạt lại, KHÔNG thêm lời.
+- Chữ in đậm / nghiêng: \textbf{...}, \textit{...}. Chú thích cuối trang: \footnote{...}. Tài liệu tham khảo: \begin{thebibliography}{99} \bibitem{...} ... \end{thebibliography}.`;
+	const TL_KET = `Chỉ trả về nội dung LaTeX đã chép (không \\documentclass, không \\usepackage, không \\begin{document}) cùng các dòng quy ước nêu trên; không lời dẫn, không giải thích, không dùng khối \`\`\`.`;
+	const tlLoai = o => { const l = o && o.loaiTaiLieu; return l === "decuong" || l === "vanban" ? l : "dethi"; };
+	const tlTen = l => l === "vanban" ? "một văn bản học thuật (giáo trình, báo cáo, luận văn)" : "một đề cương / chuyên đề Toán";
+	const tlThan = l => [l === "vanban" ? TL_VB : TL_DC, TL_VAT, TL_TOAN, TL_KET].join("\n");
+	// cả file PDF, chia nhịp — mọi số trang theo file gốc
+	const tlNhacLo = (l, o) => {
+		const dau0 = o.dau || 1, cuoi = o.cuoi || o.soTrang;
+		return `Bạn là bộ chuyển tài liệu sang LaTeX. Kèm theo là file PDF gồm ${o.soTrang} trang của ${tlTen(l)} tiếng Việt (có thể là bản scan); cần chuyển trang ${dau0}–${cuoi}. Tài liệu dài nên làm theo NHỊP, mỗi nhịp tối đa ${o.nhip} trang. LẦN NÀY chỉ chuyển trang ${o.tu}–${o.den} của file PDF — CHÍNH XÁC, ĐẦY ĐỦ, theo đúng thứ tự đọc, không dừng giữa chừng.
+QUY ƯỚC NHỊP (bắt buộc)
+- Trước nội dung của mỗi trang viết một dòng riêng "=== TRANG k ===" (k = số thứ tự trang trong file PDF GỐC, ${o.tu}..${o.den}, KHÔNG phải số in ở chân trang), đứng một mình, có một dòng trống trước và sau, nằm ngoài khối code; không đánh số lại từ 1.
+- Cuối mỗi trang viết một dòng HINH_JSON: [...] của riêng trang đó (không có hình cần cắt: HINH_JSON: []).
+- Nếu sắp hết độ dài trả lời: dừng ở CUỐI một trang trọn vẹn và viết dòng "=== DỪNG Ở TRANG k ===".
+- Mỗi nhịp CHỈ chuyển đúng các trang được yêu cầu; KHÔNG chép lại các trang trước.
+` + tlThan(l);
+	};
+	const tlNhacNhipTiep = (l, o) => `Tiếp tục với CÙNG file PDF ở trên (${tlTen(l)}), đúng mọi quy tắc như trước: chuyển đủ trang ${o.tu}–${o.den} của file PDF (không tóm tắt, không bỏ đoạn, không bỏ ví dụ); KHÔNG chép lại trang ${o.dau || 1}–${o.tu - 1}. Bắt đầu ngay bằng dòng "=== TRANG ${o.tu} ===".
+Mỗi trang mở đầu bằng dòng "=== TRANG k ===" (số trang của file PDF gốc, đứng riêng, ngoài khối code) và kết thúc bằng dòng HINH_JSON của trang đó. Trang bắt đầu giữa chừng một lời giải / đoạn văn: dòng đầu ghi "% TIẾP" rồi viết tiếp, không mở lại môi trường; trang kết thúc khi lời giải chưa xong: không tự đóng ngoặc và môi trường. Bỏ dấu đóng scan và số trang; hình cơ bản vẽ TikZ thuần bọc center, hình thực tế đặt [[HINH k.m]] và khai báo trong HINH_JSON; hệ dùng \\heva, tuyển dùng \\hoac${l === "decuong" ? `; trước mỗi \\begin{vd} ghi "% Ví dụ n"` : ""}.`;
+	// ảnh rời (1–3 ảnh)
+	const tlNhacAnh = (l, o) => {
+		const n = Math.max(1, Math.min(3, Math.round(+(o && o.soAnh)) || 1));
+		return (n === 1
+			? `Bạn là bộ chuyển tài liệu sang LaTeX. Kèm theo là MỘT ảnh (ảnh chụp / ảnh scan) của một trang thuộc ${tlTen(l)} tiếng Việt. Hãy đọc trọn vẹn hình ảnh được gửi kèm, từ trên xuống dưới, từ trái sang phải, chuyển CHÍNH XÁC, ĐẦY ĐỦ. Không bắt buộc ghi dòng "=== TRANG 1 ===". Cuối bài chép ghi một dòng HINH_JSON: [...]; trong đó "trang": 1, "anh": 1, mã hình dạng "1.m"; "khung" tính theo phần nghìn chiều rộng và chiều cao của chính ảnh đó.`
+			: `Bạn là bộ chuyển tài liệu sang LaTeX. Kèm theo là ${n} ảnh (ảnh chụp / ảnh scan) liên tiếp của ${tlTen(l)} tiếng Việt, gửi theo thứ tự Ảnh 1 … Ảnh ${n}. Hãy đọc lần lượt từ Ảnh 1 đến Ảnh ${n}, chuyển CHÍNH XÁC, ĐẦY ĐỦ. Trước nội dung của mỗi ảnh viết một dòng riêng "=== TRANG i ===" (i = 1..${n} theo thứ tự ảnh gửi lên, kể cả khi ảnh trống), có dòng trống trước và sau. Cuối bài chép ghi một dòng HINH_JSON: [...]; mỗi phần tử ghi "trang": i và "anh": i đúng bằng thứ tự của ảnh chứa hình, mã hình dạng "i.m"; "khung" tính theo phần nghìn chiều rộng và chiều cao của chính ảnh i.`)
+			+ "\n" + tlThan(l);
+	};
 	const KM = window.KM_PROMPT_AI = {
 		bat: true,
 		TIKZ,
@@ -25,6 +82,7 @@ E. TRÌNH BÀY PHƯƠNG ÁN VÀ LỜI GIẢI (khi chép phần lời giải, ho�
 		   Không có chữ nào nhắc tới PDF (tải file, số trang của file, trang x–y). 1 ảnh: đọc trọn ảnh, không bắt buộc dòng "=== TRANG 1 ===";
 		   2–3 ảnh: đọc lần lượt Ảnh 1…N, mở đầu mỗi ảnh bằng "=== TRANG i ===" và HINH_JSON ghi "trang" = "anh" = thứ tự ảnh. */
 		nhacAnh(nhacGoc, o) {
+			if (tlLoai(o) !== "dethi") return tlNhacAnh(tlLoai(o), o);   // 20.7
 			const n = Math.max(1, Math.min(3, Math.round(+(o && o.soAnh)) || 1));
 			const dau = n === 1
 				? `Bạn là bộ chép đề thi Toán. Kèm theo là MỘT ảnh (ảnh chụp / ảnh scan) của một trang đề thi Toán tiếng Việt. Hãy đọc trọn vẹn hình ảnh được gửi kèm, từ trên xuống dưới, từ trái sang phải. Không bắt buộc ghi dòng "=== TRANG 1 ===". Hình thực tế cần cắt (nếu có) ghi trong HINH_JSON với "trang": 1 và "anh": 1, khung "khung" tính theo phần nghìn chiều rộng và chiều cao của chính ảnh đó.`
@@ -35,6 +93,7 @@ E. TRÌNH BÀY PHƯƠNG ÁN VÀ LỜI GIẢI (khi chép phần lời giải, ho�
 		},
 		/* 20.2: prompt nhịp 1 khi người dùng tải thẳng file PDF GỐC: o = {soTrang (cả file), tu, den, nhip, dau, cuoi} — mọi số trang theo file gốc */
 		nhacLo(nhacGoc, o) {
+			if (tlLoai(o) !== "dethi") return tlNhacLo(tlLoai(o), o);   // 20.7
 			const dau0 = o.dau || 1, cuoi = o.cuoi || o.soTrang;
 			let r = KM.suaNhac(nhacGoc);
 			r = r.replace(/^Bạn là bộ chép đề thi Toán\.\s*Kèm theo là[\s\S]*?(?=\n|Chép lại CHÍNH XÁC)/, "")
@@ -57,6 +116,7 @@ QUY ƯỚC NHỊP (bắt buộc):
 		},
 		/* lệnh nhịp tiếp — dán vào CÙNG khung chat, không tải lại PDF; o = {tu, den, dau} theo số trang file gốc */
 		nhacNhipTiep(o) {
+			if (tlLoai(o) !== "dethi") return tlNhacNhipTiep(tlLoai(o), o);   // 20.7
 			return `Tiếp tục với CÙNG file PDF ở trên, đúng mọi quy tắc như trước: chép đủ trang ${o.tu}–${o.den} của file PDF (không tóm tắt, không bỏ câu); KHÔNG chép lại các trang trước (trang ${o.dau || 1}–${o.tu - 1} đã chép xong) — bắt đầu ngay bằng dòng "=== TRANG ${o.tu} ===", tuyệt đối không lặp lại nội dung các trang của nhịp trước. Liệt kê ĐỦ mọi câu theo đúng thứ tự (không nhảy cóc số câu); dòng "=== TRANG k ===" đứng riêng, có dòng trống trước và sau; mọi ảnh thực tế / lưới ô vuông đều có trong HINH_JSON với đúng "trang" gốc; hình tích phân / diện tích vẽ TikZ có tô màu miền (\\fill[gray!30]).
 Mỗi trang mở đầu bằng dòng "=== TRANG k ===" (k = số trang của file PDF gốc, nằm ngoài khối code) và kết thúc bằng dòng HINH_JSON có "trang": k; hình toán chuẩn tự vẽ TikZ thuần / tkz-tab ngay trong câu; bảng Đúng/Sai kẻ khung (cột Đúng | Sai, ô ☐) KHÔNG đưa vào HINH_JSON — chép 4 ý a) b) c) d) thành chữ, bỏ tiêu đề cột và ô ☐.`;
 		}
