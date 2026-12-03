@@ -8583,14 +8583,16 @@ function khoiDongThiOnline() {
 	$t("toLop").addEventListener("input", () => { const m = $t("toLop").value.trim().match(/^(10|11|12)(?!\d)/); if (m && !$t("toKhoi").value) $t("toKhoi").value = m[1]; });
 	$t("toLinkKE").addEventListener("click", () => {
 		const u = window.KFB && window.KFB.uid && window.KFB.uid(); if (!u) { nhac("⚠ Chưa đăng nhập", "loi"); return; }
-		const l = linkKE(u); if (navigator.clipboard) navigator.clipboard.writeText(l).catch(() => { });
-		nhac("Đã chép link K-Exam của bạn: " + l + " — gửi link này cho học sinh", "ok");
+		const l = linkKE(u), nut = $t("toLinkKE"), cu = "🔗 Link K-Exam";
+		const xong = () => { nut.textContent = "✓ Đã chép link K-Exam"; clearTimeout(nut._h); nut._h = setTimeout(() => { nut.textContent = cu; }, 2500); if (typeof toast === "function") { try { toast("Đã chép link K-Exam: " + l + " — dán gửi cho học sinh"); } catch (e) { } } };
+		const tay = () => window.prompt("Chép link K-Exam này gửi cho học sinh (Ctrl+C):", l);
+		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(l).then(xong, tay); else tay();
 	});
 	$t("toDsHS").addEventListener("click", () => moDsHS());
 
 	const maNgauNhien = () => { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 6; i++) s += c[Math.floor(Math.random() * c.length)]; return s; };
-	const linkCua = ma => location.origin + location.pathname + "?thi=" + ma;
-	const linkKE = uid => location.origin + location.pathname.replace(/[^/]*$/, "") + "kexam.html?gv=" + uid;
+	const linkCua = ma => "https://k-exam.io.vn/?thi=" + ma;
+	const linkKE = uid => "https://k-exam.io.vn/?gv=" + uid;
 
 	// ---------- Thông tin hiển thị (thương hiệu GV) + logo ----------
 	let LOGO = "";
@@ -9272,7 +9274,7 @@ function khoiDongThiOnline() {
 		}).join("");
 		$t("toDs").querySelectorAll("[data-tk]").forEach(b => b.addEventListener("click", () => { const p = DS.find(x => x.id === b.dataset.tk); if (p) moThongKe(p); }));
 		$t("toDs").querySelectorAll("[data-sua]").forEach(b => b.addEventListener("click", () => { const p = DS.find(x => x.id === b.dataset.sua); if (p) moSua(p); }));
-		$t("toDs").querySelectorAll("[data-chep]").forEach(b => b.addEventListener("click", () => { const l = linkCua(b.dataset.chep); navigator.clipboard && navigator.clipboard.writeText(l); nhac("Đã chép link: " + l); }));
+		$t("toDs").querySelectorAll("[data-chep]").forEach(b => b.addEventListener("click", () => { const l = linkCua(b.dataset.chep), tay = () => window.prompt("Chép link phòng thi này gửi cho học sinh (Ctrl+C):", l); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(l).then(() => { b.textContent = "✓ Đã chép"; setTimeout(() => { b.textContent = "Chép link"; }, 2000); nhac("Đã chép link: " + l); }, tay); else tay(); }));
 		$t("toDs").querySelectorAll("[data-xoa]").forEach(b => b.addEventListener("click", async () => { if (!confirm("Xoá phòng thi này? Không khôi phục được.")) return; const K = window.KFB; try { await K.deleteDoc(K.doc(K.db, "phongThi", b.dataset.xoa)); nhac("Đã xoá", "ok"); } catch (e) { nhac("Lỗi xoá: " + (e.code || e), "loi"); } }));
 	}
 	$t("toTimDs").addEventListener("input", ve);
