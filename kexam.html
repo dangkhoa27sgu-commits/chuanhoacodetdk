@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>K-Exam — Thi Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kexam.css?v=20261203a">
+</head>
+<body>
+<header class="dau">
+	<div class="thuongHieu">
+		<span class="logo" aria-hidden="true">K</span>
+		<div><b>K-Exam</b><span id="tenGV">Thi Online</span></div>
+	</div>
+	<div class="tk" id="tkChip" hidden>
+		<span class="av" id="tkAv">?</span>
+		<div class="tkTen"><b id="tkTen"></b><span id="tkDN"></span></div>
+		<button class="nutPhu" id="nutDoiTK" type="button">Đổi tài khoản</button>
+	</div>
+</header>
+
+<main>
+	<!-- đang tải -->
+	<section class="man" id="manTai"><div class="quay"></div><p>Đang tải…</p></section>
+
+	<!-- link sai -->
+	<section class="man" id="manLoi" hidden>
+		<div class="hop"><h1>Link K-Exam chưa đúng</h1><p id="loiChu">Hãy mở đúng link K-Exam mà giáo viên gửi cho bạn.</p></div>
+	</section>
+
+	<!-- đăng ký / đăng nhập -->
+	<section class="man" id="manTK" hidden>
+		<div class="hop hopTK">
+			<div class="tab2" role="tablist">
+				<button type="button" role="tab" data-che="dk" id="tabDK">Đăng ký</button>
+				<button type="button" role="tab" data-che="dn" id="tabDN">Đăng nhập</button>
+			</div>
+			<form id="formTK" novalidate>
+				<p class="ghi" id="ghiTK"></p>
+				<label><span>Tên đăng nhập</span>
+					<input id="oTen" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="VD: nguyenvanan">
+					<small id="goiTen">Chữ không dấu và số, viết liền, 3–20 ký tự.</small></label>
+				<label class="chiDK"><span>Họ và tên</span>
+					<input id="oHoTen" autocomplete="name" maxlength="60" placeholder="VD: Nguyễn Văn An"></label>
+				<label><span>Mật khẩu</span>
+					<span class="oMk"><input id="oMk" type="password" autocomplete="new-password" maxlength="40" placeholder="Ít nhất 6 ký tự"><button type="button" id="nutHienMk" aria-label="Hiện mật khẩu">Hiện</button></span>
+					<small class="chiDK">Không dùng lại mật khẩu Gmail, Facebook… Giáo viên xem được mật khẩu này để gửi lại khi bạn quên.</small></label>
+				<div class="bao" id="baoTK" role="alert"></div>
+				<button class="nutChinh" id="nutTK" type="submit">Đăng ký</button>
+				<p class="ghi nho" id="ghiQuen">Quên tên đăng nhập hoặc mật khẩu? Hỏi giáo viên của bạn.</p>
+			</form>
+		</div>
+	</section>
+
+	<!-- danh sách đề -->
+	<section class="man" id="manDe" hidden>
+		<div class="thanh">
+			<div class="khoi" role="tablist" id="tabKhoi">
+				<button type="button" role="tab" data-k="10">Khối 10 <i></i></button>
+				<button type="button" role="tab" data-k="11">Khối 11 <i></i></button>
+				<button type="button" role="tab" data-k="12">Khối 12 <i></i></button>
+			</div>
+			<button class="nutPhu" id="nutTaiLai" type="button" title="Tải lại danh sách">↻ Tải lại</button>
+		</div>
+		<div class="luoi" id="dsDe"></div>
+	</section>
+</main>
+<footer>K-Exam · hệ thống thi online của <b>KMath</b></footer>
+<script type="module" src="kexam.js?v=20261203a"></script>
+</body>
+</html>

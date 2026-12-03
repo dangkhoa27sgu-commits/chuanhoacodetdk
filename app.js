@@ -8545,6 +8545,7 @@ try { window.TDKMod = Object.assign(window.TDKMod || {}, { QB }); } catch (e) { 
 	up();
 })();
 /* ----- Thang điểm Thi Online (dùng chung GV + HS). Phòng cũ không có thangDiem → mặc định như trước ----- */
+const KE_DUOI = "@kexam.local";   // tài khoản học sinh K-Exam: tên đăng nhập + đuôi email ẩn
 function kmThangDiem(t) {
 	t = t || {};
 	const so = (v, md) => { const x = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(x) && x >= 0 ? x : md; };
@@ -8579,9 +8580,17 @@ function khoiDongThiOnline() {
 	// mở / đóng form
 	$t("toTao").addEventListener("click", () => { const f = $t("toForm"); f.hidden = !f.hidden; if (!f.hidden) $t("toTen").focus(); });
 	$t("toHuy").addEventListener("click", () => { $t("toForm").hidden = true; thoatSua(); });
+	$t("toLop").addEventListener("input", () => { const m = $t("toLop").value.trim().match(/^(10|11|12)(?!\d)/); if (m && !$t("toKhoi").value) $t("toKhoi").value = m[1]; });
+	$t("toLinkKE").addEventListener("click", () => {
+		const u = window.KFB && window.KFB.uid && window.KFB.uid(); if (!u) { nhac("⚠ Chưa đăng nhập", "loi"); return; }
+		const l = linkKE(u); if (navigator.clipboard) navigator.clipboard.writeText(l).catch(() => { });
+		nhac("Đã chép link K-Exam của bạn: " + l + " — gửi link này cho học sinh", "ok");
+	});
+	$t("toDsHS").addEventListener("click", () => moDsHS());
 
 	const maNgauNhien = () => { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 6; i++) s += c[Math.floor(Math.random() * c.length)]; return s; };
 	const linkCua = ma => location.origin + location.pathname + "?thi=" + ma;
+	const linkKE = uid => location.origin + location.pathname.replace(/[^/]*$/, "") + "kexam.html?gv=" + uid;
 
 	// ---------- Thông tin hiển thị (thương hiệu GV) + logo ----------
 	let LOGO = "";
@@ -8839,6 +8848,7 @@ function khoiDongThiOnline() {
 		$t("toMaDe").value = p.khoaMa ? (p.maDe || "") : "";
 		if (p.thuongHieu) datTH(p.thuongHieu);
 		datThang(p.thangDiem);
+		$t("toKhoi").value = p.khoi || ""; $t("toKExam").checked = p.kexam !== false;
 		$t("toPhat").textContent = "✦ Lưu thay đổi";
 		bang("Đang sửa phòng · mã " + p.ma + " — sửa xong bấm “Lưu thay đổi”. Link và mã QR cũ giữ nguyên.", "");
 		$t("toForm").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -9049,12 +9059,13 @@ function khoiDongThiOnline() {
 			if (!tenDe) { nhac("⚠ Chưa nhập Tên đề thi", "loi"); $t("toTen").focus(); return; }
 			if (!demCau(deRaw)) { nhac("⚠ Đề chưa có câu hỏi \\begin{ex}…\\end{ex}", "loi"); return; }
 		}
+		if ($t("toKExam").checked && !$t("toKhoi").value) { nhac("⚠ Chọn Khối (10/11/12) để đưa đề lên K-Exam, hoặc bỏ chọn “Đưa lên K-Exam”", "loi"); $t("toKhoi").focus(); return; }
 		const b = $t("toPhat"); b.disabled = true; b.textContent = SUAID ? "Đang lưu…" : "Đang phát hành…";
 		nhoTH();
 		const chung = () => ({
 			thuongHieu: layTH(),
 			thangDiem: layThang(),
-			mon: $t("toMon").value.trim(), lop: $t("toLop").value.trim(),
+			mon: $t("toMon").value.trim(), lop: $t("toLop").value.trim(), khoi: $t("toKhoi").value, kexam: $t("toKExam").checked,
 			thoiLuong: +$t("toPhut").value || 45, soLan: +$t("toLan").value || 1,
 			moLuc: $t("toMo").value || "", dongLuc: $t("toDong").value || "",
 			cheDo: { hienDiem: $t("toDiem").checked, xemDapAn: $t("toDA").checked, xemLoiGiai: $t("toLG").checked },
@@ -9138,12 +9149,12 @@ function khoiDongThiOnline() {
 		const th = (k, t) => '<th data-sx="' + k + '" class="' + (TK.sx === k ? "on" : "") + '">' + t + (TK.sx === k ? (TK.nguoc ? " ▲" : " ▼") : "") + "</th>";
 		box.innerHTML = '<table><thead><tr><th>#</th>' + th("ten", "HỌ TÊN") + th("lop", "LỚP") + th("bd", "BẮT ĐẦU") + th("nop", "KẾT THÚC") + th("giay", "THỜI GIAN") + th("d1", "TRẮC NGHIỆM") + th("d2", "ĐÚNG/SAI") + th("d3", "TRẢ LỜI NGẮN") + th("hang", "TỔNG ĐIỂM") + th("vp", "VI PHẠM") + '</tr></thead><tbody>'
 			+ d.map((r, i) => '<tr><td class="hang ' + (TK.sx === "hang" && !TK.nguoc && i < 3 ? "top" + (i + 1) : "") + '">' + (i + 1) + "</td>"
-				+ "<td><b>" + esc2(r.hoTen) + "</b></td><td>" + esc2(r.lop) + "</td><td>" + lucRa(r.batDauLuc) + "</td><td>" + lucRa(r.nopLuc) + "</td><td>" + giayRa(r.giay) + "</td><td>" + diemPhan(r, 1) + "</td><td>" + diemPhan(r, 2) + "</td><td>" + diemPhan(r, 3) + '</td><td class="dm">' + r.diem + "</td><td>"
+				+ "<td><b>" + esc2(r.hoTen) + "</b>" + (r.tenDN ? '<small class="toTenDN">' + esc2(r.tenDN) + "</small>" : "") + "</td><td>" + esc2(r.lop) + "</td><td>" + lucRa(r.batDauLuc) + "</td><td>" + lucRa(r.nopLuc) + "</td><td>" + giayRa(r.giay) + "</td><td>" + diemPhan(r, 1) + "</td><td>" + diemPhan(r, 2) + "</td><td>" + diemPhan(r, 3) + '</td><td class="dm">' + r.diem + "</td><td>"
 				+ (r.tabRoi || r.auto ? '<span class="vp">' + (r.tabRoi ? "rời tab " + r.tabRoi + "×" : "") + (r.tabRoi && r.auto ? " · " : "") + (r.auto ? "tự nộp" : "") + "</span>" : '<span class="sach">—</span>') + "</td></tr>").join("")
 			+ "</tbody></table>";
 		box.querySelectorAll("[data-sx]").forEach(h => h.addEventListener("click", () => { const k = h.dataset.sx; if (TK.sx === k) TK.nguoc = !TK.nguoc; else { TK.sx = k; TK.nguoc = false; } veTK(); }));
 	}
-	// ---- xuất .xlsx (Office) theo form mẫu: STT | Họ và tên | Lớp | Bắt đầu | Kết thúc | Thời gian | Trắc nghiệm | Đúng/Sai | Trả lời ngắn | Tổng điểm | Vi phạm ----
+	// ---- xuất .xlsx (Office) theo form mẫu: STT | Họ và tên | Tên đăng nhập | Lớp | Bắt đầu | Kết thúc | Thời gian | Trắc nghiệm | Đúng/Sai | Trả lời ngắn | Tổng điểm | Vi phạm ----
 	const BANG_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 	const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = BANG_CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
 	function zipTao(ds) {                               // ds: [{ten, data:Uint8Array}] — nén kiểu "store"
@@ -9164,26 +9175,18 @@ function khoiDongThiOnline() {
 	}
 	const xmlEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
 	const U8 = t => new TextEncoder().encode(t);
-	function xuatExcel() {
-		const d = sapTK(), p = TK.phong || {};
-		const cot = ["STT", "Họ và tên", "Lớp", "Bắt đầu", "Kết thúc", "Thời gian", "Trắc nghiệm", "Đúng/Sai", "Trả lời ngắn", "Tổng điểm", "Vi phạm"];
-		const soHoa = v => { const t = String(v == null ? "" : v).trim().replace(",", "."); return t !== "" && isFinite(+t) ? +t : v; };
-		const hang = d.map((r, i) => [i + 1, r.hoTen, soHoa(r.lop), lucRa(r.batDauLuc), lucRa(r.nopLuc), giayRa(r.giay), diemPhan(r, 1), diemPhan(r, 2), diemPhan(r, 3), r.diem,
-			(r.tabRoi ? "rời tab " + r.tabRoi + " lần" : "") + (r.auto ? (r.tabRoi ? "; " : "") + "tự nộp" : "") || "—"]);
+	function taoXlsx(tieuDe, cot, hang, rong, tenTep, trai) {
 		const o = (c, rI, v, st) => typeof v === "number"
 			? '<c r="' + c + rI + '" s="' + st + '"><v>' + v + "</v></c>"
 			: '<c r="' + c + rI + '" s="' + st + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(v) + "</t></is></c>";
-		const C = "ABCDEFGHIJK".split("");
-		let rows = '<row r="1" ht="26" customHeight="1">' + o("A", 1, "TỔNG KẾT BẢNG ĐIỂM + " + (p.tenDe || ""), 1) + C.slice(1).map(c => '<c r="' + c + '1" s="1"/>').join("") + "</row>";
+		const C = cot.map((_, i) => String.fromCharCode(65 + i)), cuoi = C[C.length - 1];
+		let rows = '<row r="1" ht="26" customHeight="1">' + o("A", 1, tieuDe, 1) + C.slice(1).map(c => '<c r="' + c + '1" s="1"/>').join("") + "</row>";
 		rows += '<row r="2" ht="20" customHeight="1">' + cot.map((t, i) => o(C[i], 2, t, 2)).join("") + "</row>";
-		hang.forEach((h, i) => { const rI = i + 3; rows += '<row r="' + rI + '">' + h.map((v, j) => o(C[j], rI, v, j === 1 ? 4 : 3)).join("") + "</row>"; });
+		hang.forEach((h, i) => { const rI = i + 3; rows += '<row r="' + rI + '">' + h.map((v, j) => o(C[j], rI, v, trai.includes(j) ? 4 : 3)).join("") + "</row>"; });
 		const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 			+ '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>'
-			+ '<col min="1" max="1" width="9.07" customWidth="1"/><col min="2" max="2" width="26" customWidth="1"/><col min="3" max="3" width="7" customWidth="1"/>'
-			+ '<col min="4" max="4" width="15" customWidth="1"/><col min="5" max="5" width="15" customWidth="1"/><col min="6" max="6" width="11" customWidth="1"/>'
-			+ '<col min="7" max="7" width="13" customWidth="1"/><col min="8" max="8" width="11" customWidth="1"/><col min="9" max="9" width="14" customWidth="1"/>'
-			+ '<col min="10" max="10" width="11" customWidth="1"/><col min="11" max="11" width="20" customWidth="1"/></cols>'
-			+ "<sheetData>" + rows + "</sheetData><mergeCells count=\"1\"><mergeCell ref=\"A1:K1\"/></mergeCells></worksheet>";
+			+ rong.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join("") + "</cols>"
+			+ "<sheetData>" + rows + '</sheetData><mergeCells count="1"><mergeCell ref="A1:' + cuoi + '1"/></mergeCells></worksheet>';
 		const vien = '<border><left style="thin"><color rgb="FFB0B7C3"/></left><right style="thin"><color rgb="FFB0B7C3"/></right><top style="thin"><color rgb="FFB0B7C3"/></top><bottom style="thin"><color rgb="FFB0B7C3"/></bottom></border>';
 		const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 			+ '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
@@ -9211,8 +9214,18 @@ function khoiDongThiOnline() {
 		];
 		const a = document.createElement("a");
 		a.href = URL.createObjectURL(new Blob([zipTao(tep)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
-		a.download = "ThongKe_" + (p.ma || "phong") + "_" + String(p.tenDe || "").replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40) + ".xlsx";
+		a.download = tenTep;
 		a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+	}
+	function xuatExcel() {
+		const d = sapTK(), p = TK.phong || {};
+		const soHoa = v => { const t = String(v == null ? "" : v).trim().replace(",", "."); return t !== "" && isFinite(+t) ? +t : v; };
+		taoXlsx("TỔNG KẾT BẢNG ĐIỂM + " + (p.tenDe || ""),
+			["STT", "Họ và tên", "Tên đăng nhập", "Lớp", "Bắt đầu", "Kết thúc", "Thời gian", "Trắc nghiệm", "Đúng/Sai", "Trả lời ngắn", "Tổng điểm", "Vi phạm"],
+			d.map((r, i) => [i + 1, r.hoTen, r.tenDN || "", soHoa(r.lop), lucRa(r.batDauLuc), lucRa(r.nopLuc), giayRa(r.giay), diemPhan(r, 1), diemPhan(r, 2), diemPhan(r, 3), r.diem,
+				(r.tabRoi ? "rời tab " + r.tabRoi + " lần" : "") + (r.auto ? (r.tabRoi ? "; " : "") + "tự nộp" : "") || "—"]),
+			[9.07, 26, 16, 7, 15, 15, 11, 13, 11, 14, 11, 20],
+			"ThongKe_" + (p.ma || "phong") + "_" + String(p.tenDe || "").replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40) + ".xlsx", [1, 2]);
 	}
 
 	async function moThongKe(p) {
@@ -9254,7 +9267,7 @@ function khoiDongThiOnline() {
 			const cg = []; if (p.chongGian) { if (p.chongGian.tronCau) cg.push("trộn câu"); if (p.chongGian.tronDapAn) cg.push("trộn đáp án"); if (p.chongGian.doiSo) cg.push("đổi số"); if (p.chongGian.khoaTab) cg.push("khoá tab"); }
 			return '<div class="toPhong"><span class="tt">' + p.soCau + '<br>câu</span>'
 				+ '<div><div class="ten">' + esc2(p.tenDe) + '</div><div class="meta"><span>Mã đề <b>' + esc2(p.maDe || p.ma) + '</b>' + (p.khoaMa ? ' 🔒' : '') + '</span><span>' + (p.thoiLuong || 45) + ' phút</span>'
-				+ (p.lop ? '<span>Lớp ' + esc2(p.lop) + '</span>' : '') + '<span>' + (p.soHS || 0) + ' lượt làm</span>' + (cg.length ? '<span>· ' + cg.join(", ") + '</span>' : '') + '</div></div>'
+				+ (p.lop ? '<span>Lớp ' + esc2(p.lop) + '</span>' : '') + (p.kexam && p.khoi ? '<span class="toKETag">K-Exam · Khối ' + esc2(p.khoi) + '</span>' : '') + '<span>' + (p.soHS || 0) + ' lượt làm</span>' + (cg.length ? '<span>· ' + cg.join(", ") + '</span>' : '') + '</div></div>'
 				+ '<div style="display:flex;align-items:center;gap:10px">' + tt + '<div class="toPhongNut"><button class="vdNutNho" data-tk="' + p.id + '">📊 Thống kê</button><button class="vdNutNho" data-sua="' + p.id + '">Sửa</button><button class="vdNutNho" data-chep="' + esc2(p.ma) + '">Chép link</button><button class="vdNutNho toXoa" data-xoa="' + p.id + '">Xoá</button></div></div></div>';
 		}).join("");
 		$t("toDs").querySelectorAll("[data-tk]").forEach(b => b.addEventListener("click", () => { const p = DS.find(x => x.id === b.dataset.tk); if (p) moThongKe(p); }));
@@ -9264,11 +9277,78 @@ function khoiDongThiOnline() {
 	}
 	$t("toTimDs").addEventListener("input", ve);
 
+	// ---------- K-Exam: mục lục đề (kexamMuc) + danh sách học sinh (kexamHS) ----------
+	let MUC = null, HSDS = [], MOI_XEM = new Set(), henDB = 0, loiDB = false, HSTim = "";
+	const khoaOn = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+	const mucCua = p => ({ teacherId: p.teacherId, teacherName: p.teacherName || "", ten1: (p.thuongHieu && p.thuongHieu.ten1) || "", ten2: (p.thuongHieu && p.thuongHieu.ten2) || "",
+		ma: p.ma, tenDe: p.tenDe || "", khoi: String(p.khoi), mon: p.mon || "", soCau: +p.soCau || 0, thoiLuong: +p.thoiLuong || 45,
+		moLuc: p.moLuc || "", dongLuc: p.dongLuc || "", trangThai: p.trangThai || "mo", khoaMa: !!p.khoaMa, taoLuc: (p.createdAt && p.createdAt.seconds) || 0 });
+	function henDongBo() { clearTimeout(henDB); henDB = setTimeout(dongBoKE, 700); }
+	async function dongBoKE() {
+		const K = window.KFB, uid = K && K.uid && K.uid(); if (!uid || !MUC) return;
+		const muon = new Map(), viec = [];
+		DS.forEach(p => { if (p.kexam && p.khoi && p.teacherId === uid) muon.set(p.id, mucCua(p)); });
+		muon.forEach((m, id) => { const c = MUC.get(id); if (!c || khoaOn(c) !== khoaOn(m)) viec.push(K.setDoc(K.doc(K.db, "kexamMuc", id), m)); });
+		MUC.forEach((_, id) => { if (!muon.has(id)) viec.push(K.deleteDoc(K.doc(K.db, "kexamMuc", id))); });
+		if (!viec.length) return;
+		try { await Promise.all(viec); }
+		catch (e) { console.warn("K-Exam đồng bộ:", e); if (!loiDB) { loiDB = true; nhac("⚠ Chưa đồng bộ được đề lên K-Exam (" + (e.code || e.message || e) + ") — cần cập nhật Firestore Rules (kexamMuc)", "loi"); } }
+	}
+	function veSoMoi() { const n = HSDS.filter(h => !h.daXem).length, b = $t("toDsHSMoi"); if (b) { b.hidden = !n; b.textContent = n; } }
+	function langHS(uid) {
+		const K = window.KFB;
+		K.onSnapshot(K.query(K.collection(K.db, "kexamMuc"), K.where("teacherId", "==", uid)),
+			s => { MUC = new Map(s.docs.map(d => [d.id, d.data()])); henDongBo(); }, e => console.warn("kexamMuc:", e.code || e));
+		K.onSnapshot(K.query(K.collection(K.db, "kexamHS"), K.where("teacherId", "==", uid)),
+			s => { HSDS = s.docs.map(d => Object.assign({ id: d.id }, d.data())); HSDS.sort((a, b) => ((b.taoLuc && b.taoLuc.seconds) || 0) - ((a.taoLuc && a.taoLuc.seconds) || 0)); veSoMoi(); veHS(); },
+			e => console.warn("kexamHS:", e.code || e));
+	}
+	function veHS() {
+		const box = document.getElementById("toHSBang"); if (!box) return;
+		const q = HSTim.trim().toLowerCase(), d = HSDS.filter(h => !q || ((h.tenDN || "") + " " + (h.hoTen || "")).toLowerCase().includes(q));
+		document.getElementById("toHSSo").textContent = HSDS.length + " tài khoản";
+		if (!d.length) { box.innerHTML = '<p class="mdTrong">' + (HSDS.length ? "Không khớp tìm kiếm." : "Chưa có học sinh nào đăng ký qua link K-Exam của bạn.") + "</p>"; return; }
+		box.innerHTML = "<table><thead><tr><th>#</th><th>TÊN ĐĂNG NHẬP</th><th>HỌ TÊN</th><th>MẬT KHẨU</th><th>NGÀY ĐĂNG KÝ</th><th></th></tr></thead><tbody>"
+			+ d.map((h, i) => "<tr><td>" + (i + 1) + "</td><td><b>" + esc2(h.tenDN) + "</b>" + (!h.daXem || MOI_XEM.has(h.id) ? ' <span class="toMoi">Mới</span>' : "") + "</td><td>" + esc2(h.hoTen)
+				+ '</td><td><code class="toMk">' + esc2(h.matKhau) + "</code></td><td>" + lucRa(h.taoLuc) + '</td><td class="toHSNut"><button class="vdNutNho" data-chephs="' + esc2(h.id) + '">Chép</button><button class="vdNutNho toXoa" data-xoahs="' + esc2(h.id) + '">Xoá</button></td></tr>').join("")
+			+ "</tbody></table>";
+	}
+	function xuatHS() {
+		taoXlsx("DANH SÁCH HỌC SINH K-EXAM", ["STT", "Tên đăng nhập", "Họ và tên", "Mật khẩu", "Ngày đăng ký"],
+			HSDS.map((h, i) => [i + 1, h.tenDN || "", h.hoTen || "", h.matKhau || "", lucRa(h.taoLuc)]), [7, 20, 28, 16, 16], "DanhSachHocSinh_KExam.xlsx", [1, 2, 3]);
+	}
+	async function moDsHS() {
+		let lop = document.getElementById("toTKLop");
+		if (!lop) { lop = document.createElement("div"); lop.id = "toTKLop"; document.body.appendChild(lop); }
+		lop.className = "mo";
+		lop.innerHTML = '<div class="hop"><div class="dau"><b>👥 Danh sách học sinh</b><span id="toHSSo"></span>'
+			+ '<div class="nut"><input class="mdO toTim" id="toHSTim" placeholder="Tìm tên / tên đăng nhập…"><button class="vdNutNho" id="toHSXuat">⬇ Xuất Excel</button><button class="vdNutNho" id="toHSDong">✕ Đóng</button></div></div>'
+			+ '<p class="vdGhi" style="margin:0 0 10px">Tài khoản học sinh đăng ký qua link K-Exam của bạn. Học sinh quên tên đăng nhập hoặc mật khẩu → bấm <b>Chép</b> rồi gửi lại cho em.</p>'
+			+ '<div class="bocBang" id="toHSBang"></div></div>';
+		lop.onclick = e => { if (e.target === lop) lop.classList.remove("mo"); };
+		document.getElementById("toHSDong").addEventListener("click", () => lop.classList.remove("mo"));
+		document.getElementById("toHSXuat").addEventListener("click", xuatHS);
+		const tim = document.getElementById("toHSTim"); tim.value = HSTim; tim.addEventListener("input", () => { HSTim = tim.value; veHS(); });
+		document.getElementById("toHSBang").addEventListener("click", async e => {
+			const c = e.target.closest("[data-chephs]"), x = e.target.closest("[data-xoahs]");
+			if (c) { const h = HSDS.find(v => v.id === c.dataset.chephs); if (!h) return; const t = "Họ tên: " + h.hoTen + "\nTên đăng nhập: " + h.tenDN + "\nMật khẩu: " + h.matKhau; if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => { }); c.textContent = "✓ Đã chép"; setTimeout(() => { c.textContent = "Chép"; }, 1500); }
+			if (x) { const h = HSDS.find(v => v.id === x.dataset.xoahs); if (!h || !confirm("Xoá " + h.tenDN + " (" + h.hoTen + ") khỏi danh sách?")) return; const K = window.KFB; try { await K.deleteDoc(K.doc(K.db, "kexamHS", h.id)); } catch (er) { alert("Lỗi xoá: " + (er.code || er.message || er)); } }
+		});
+		MOI_XEM = new Set(HSDS.filter(h => !h.daXem).map(h => h.id));
+		veHS();
+		const K = window.KFB, moi = [...MOI_XEM];
+		for (let i = 0; i < moi.length; i += 400) {
+			const lo = K.writeBatch(K.db); moi.slice(i, i + 400).forEach(id => lo.update(K.doc(K.db, "kexamHS", id), { daXem: true }));
+			try { await lo.commit(); } catch (e) { console.warn("đánh dấu đã xem:", e.code || e); }
+		}
+	}
+
 	function lang() {
 		const K = window.KFB; const u = K && K.db && K.taiKhoan && K.taiKhoan();
 		if (!u) { setTimeout(lang, 400); return; }
+		langHS(u.uid);
 		const q = K.query(K.collection(K.db, "phongThi"), K.where("teacherId", "==", u.uid));
-		K.onSnapshot(q, snap => { DS = snap.docs.map(d => Object.assign({ id: d.id }, d.data())); DS.sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0)); ve(); },
+		K.onSnapshot(q, snap => { DS = snap.docs.map(d => Object.assign({ id: d.id }, d.data())); DS.sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0)); ve(); henDongBo(); },
 			err => { $t("toDs").innerHTML = '<p class="mdTrong">⚠️ Không đọc được danh sách (' + (err.code || err) + '). Có thể cần cập nhật <b>Quy tắc bảo mật Firestore</b> cho phép GV đọc/ghi collection <code>phongThi</code>.</p>'; });
 	}
 	lang();
@@ -9322,17 +9402,32 @@ async function thiChay(ma) {
 			const vao = () => { if (xong) return; xong = true; try { un && un(); } catch (e) { } ok(); };
 			const hienNut = () => {
 				if (!ovl) return;
-				ovl.innerHTML = '<div class="thiBoc"><div class="thiDN"><h1>Đăng nhập để vào thi</h1><div class="canhBao" style="background:transparent">Bấm nút bên dưới và chọn <b>tài khoản Gmail bất kỳ</b> của bạn.</div>'
-					+ '<button class="vao" id="thiGoogle">Đăng nhập bằng Google</button><div class="loiMa" id="thiLoiDN"></div></div></div>';
+				ovl.innerHTML = '<div class="thiBoc"><div class="thiDN"><h1>Đăng nhập để vào thi</h1>'
+					+ '<label><span class="lb">Tên đăng nhập K-Exam</span><input id="thiTenDN" autocomplete="username" autocapitalize="none" spellcheck="false"></label>'
+					+ '<label><span class="lb">Mật khẩu</span><input id="thiMkDN" type="password" autocomplete="current-password"></label>'
+					+ '<button class="vao" id="thiVaoKE">Đăng nhập</button><div class="loiMa" id="thiLoiDN"></div>'
+					+ '<div class="canhBao" style="background:transparent;margin-top:12px">Chưa có tài khoản? Mở <b>link K-Exam</b> giáo viên gửi để đăng ký. Hoặc dùng Gmail:</div>'
+					+ '<button class="vao" id="thiGoogle" style="background:#fff;color:#1a2b4a">Đăng nhập bằng Google</button></div></div>';
+				const l = () => document.getElementById("thiLoiDN");
+				document.getElementById("thiVaoKE").addEventListener("click", async () => {
+					const ten = document.getElementById("thiTenDN").value.trim().toLowerCase(), mk = document.getElementById("thiMkDN").value;
+					l().textContent = "";
+					if (!/^[a-z0-9]{3,20}$/.test(ten) || !mk) { l().textContent = "Nhập tên đăng nhập (chữ không dấu, số, viết liền) và mật khẩu."; return; }
+					try { await K.signInWithEmailAndPassword(K.auth, ten + KE_DUOI, mk); }
+					catch (e) { l().textContent = /invalid-credential|wrong-password|user-not-found|invalid-email/.test(e.code || "") ? "Sai tên đăng nhập hoặc mật khẩu." : "Không đăng nhập được (" + (e.code || e.message || e) + ")."; }
+				});
+				document.getElementById("thiMkDN").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("thiVaoKE").click(); });
 				document.getElementById("thiGoogle").addEventListener("click", async () => {
-					const l = document.getElementById("thiLoiDN"); if (l) l.textContent = "";
+					l().textContent = "";
 					try { await K.signInWithPopup(K.auth, new K.GoogleAuthProvider()); }
-					catch (e) { if (l) l.textContent = "Không đăng nhập được (" + (e.code || e.message || e) + "). Hãy cho phép cửa sổ bật lên và thử lại."; }
+					catch (e) { l().textContent = "Không đăng nhập được (" + (e.code || e.message || e) + "). Hãy cho phép cửa sổ bật lên và thử lại."; }
 				});
 			};
 			un = K.onAuthStateChanged(K.auth, u => { if (u && !u.isAnonymous) vao(); else hienNut(); });
 		});
 	}
+	const taiKhoanKE = () => { const u = window.KFB && window.KFB.taiKhoan && window.KFB.taiKhoan(); return u && u.email && u.email.endsWith(KE_DUOI) ? { tenDN: u.email.slice(0, -KE_DUOI.length), hoTen: u.displayName || "" } : null; };
+	const veKE = () => { try { return !!localStorage.getItem("kexam_gv"); } catch (e) { return false; } };
 	async function taiPhong(m) {
 		if (window.__thiDemo) return window.__thiDemo;
 		const K = window.KFB; if (!K || !K.db) throw new Error("Firebase chưa sẵn sàng");
@@ -9372,14 +9467,16 @@ async function thiChay(ma) {
 	const loiGio = kiemGio(room);
 
 	function manDangNhap() {
+		const KE = taiKhoanKE(), lopNho = (() => { try { return localStorage.getItem("kexam_lop") || ""; } catch (e) { return ""; } })();
 		const tt = ttHS(room.ma), daLam = tt.lan || 0, conLuot = (room.soLan || 1) - daLam;
 		ov.innerHTML = '<div class="thiTop">' + thuongHieu(room) + '</div><div class="thiBoc"><div class="thiDN">'
+			+ (veKE() ? '<a class="thiVeKE" href="kexam.html" style="display:inline-block;margin-bottom:8px;color:#9fc0ea;font-size:13px;text-decoration:none">← Danh sách đề K-Exam</a>' : '')
 			+ '<div class="mon">' + esc2(room.mon || "Toán") + (room.lop ? " · Lớp " + esc2(room.lop) : "") + '</div><h1>' + esc2(room.tenDe || "Đề kiểm tra") + '</h1>'
 			+ '<div class="ttin"><span>⏱ <b>' + (room.thoiLuong || 45) + '</b> phút</span><span>📝 <b>' + (room.soCau || 0) + '</b> câu</span><span>🔁 <b>' + (room.soLan || 1) + '</b> lượt</span></div>'
 			+ (loiGio ? '<div class="canhBao">' + esc2(loiGio) + '</div>'
 				: conLuot <= 0 ? '<div class="canhBao">Bạn đã dùng hết lượt làm bài.' + (room.cheDo && room.cheDo.hienDiem && tt.diem != null ? ' Điểm gần nhất: <b>' + tt.diem + '</b>/' + (tt.max || 10) + '.' : '') + '</div>'
-					: '<label><span class="lb">Họ và tên <b style="color:#ff8080">*</b></span><input id="thiHoTen" placeholder="VD: Nguyễn Văn An" autocomplete="off"></label>'
-					+ '<div class="hang2"><label><span class="lb">Lớp <b style="color:#ff8080">*</b></span><input id="thiLop" placeholder="12A1" autocomplete="off"></label>'
+					: '<label><span class="lb">Họ và tên <b style="color:#ff8080">*</b></span><input id="thiHoTen" placeholder="VD: Nguyễn Văn An" autocomplete="off"' + (KE && KE.hoTen ? ' value="' + esc2(KE.hoTen) + '" readonly title="Họ tên theo tài khoản K-Exam ' + esc2(KE.tenDN) + '" style="opacity:.75"' : '') + '></label>'
+					+ '<div class="hang2"><label><span class="lb">Lớp <b style="color:#ff8080">*</b></span><input id="thiLop" placeholder="12A1" autocomplete="off" value="' + esc2(lopNho) + '"></label>'
 					+ (room.khoaMa ? '<label><span class="lb">Mã đề <b style="color:#ff8080">*</b></span><input id="thiMaNhap" placeholder="GV cung cấp" autocomplete="off"></label></div><div class="loiMa" id="thiLoiMa"></div>'
 						: '<label><span class="lb">Mã đề</span><input value="' + esc2(room.maDe || room.ma) + '" readonly style="opacity:.6"></label></div>')
 					+ '<button class="vao" id="thiVao" disabled>Vào thi →</button>')
@@ -9391,9 +9488,10 @@ async function thiChay(ma) {
 		[ht, lp, mn].forEach(x => x && x.addEventListener("input", ok));
 		vao.addEventListener("click", () => {
 			if (mn && mn.value.trim().toLowerCase() !== String(room.maDe || "").trim().toLowerCase()) { lm.textContent = "Mã đề không đúng — hỏi lại giáo viên."; mn.focus(); return; }
+			try { localStorage.setItem("kexam_lop", lp.value.trim()); } catch (e) { }
 			HS = { hoTen: ht.value.trim(), lop: lp.value.trim() }; batDau();
 		});
-		ht.focus();
+		ok(); ht.focus();
 	}
 
 	// gom câu theo PHẦN (BGĐ 2025) + trộn trong từng phần
@@ -9569,7 +9667,7 @@ async function thiChay(ma) {
 		try {
 			const K = window.KFB;
 			if (K && K.db && !window.__thiDemo) {
-				const U = K.taiKhoan && K.taiKhoan(); await K.addDoc(K.collection(K.db, "baiThi"), { uid: U ? U.uid : "", email: U ? (U.email || "") : "", displayName: U ? (U.displayName || "") : "", teacherId: room.teacherId || "", phongId: room.id, ma: room.ma, hoTen: HS.hoTen, lop: HS.lop, deviceId: DEV, variant: VARIDX, diem: kq.tong, d1: kq.d1, d2: kq.d2, d3: kq.d3, m1: kq.m1, m2: kq.m2, m3: kq.m3, tongMax: kq.max, soCau: CAU.length, tabRoi: TABROI, auto: !!auto, giay: TGBD ? Math.round((Date.now() - TGBD) / 1000) : 0, batDauLuc: TGBD, nopLuc: K.serverTimestamp() });
+				const U = K.taiKhoan && K.taiKhoan(); await K.addDoc(K.collection(K.db, "baiThi"), { uid: U ? U.uid : "", email: U ? (U.email || "") : "", displayName: U ? (U.displayName || "") : "", teacherId: room.teacherId || "", phongId: room.id, ma: room.ma, hoTen: HS.hoTen, tenDN: (taiKhoanKE() || {}).tenDN || "", lop: HS.lop, deviceId: DEV, variant: VARIDX, diem: kq.tong, d1: kq.d1, d2: kq.d2, d3: kq.d3, m1: kq.m1, m2: kq.m2, m3: kq.m3, tongMax: kq.max, soCau: CAU.length, tabRoi: TABROI, auto: !!auto, giay: TGBD ? Math.round((Date.now() - TGBD) / 1000) : 0, batDauLuc: TGBD, nopLuc: K.serverTimestamp() });
 				try { await K.updateDoc(K.doc(K.db, "phongThi", room.id), { soHS: K.increment(1) }); } catch (e) { }
 			}
 		} catch (e) { console.error("Lưu bài lỗi:", e); }
@@ -9591,7 +9689,7 @@ async function thiChay(ma) {
 		} else body += '<p style="color:#cfe0f7;margin:18px 0">Bài của bạn đã được ghi nhận. Giáo viên sẽ công bố điểm sau.</p>';
 		const choXem = room.cheDo && (room.cheDo.xemDapAn || room.cheDo.xemLoiGiai);
 		body += (choXem ? '<button class="thiNopTo" id="thiXemLai" style="max-width:320px;margin:4px auto 10px">📖 Xem đáp án &amp; lời giải</button>' : "")
-			+ '<button class="xong" onclick="location.href=location.pathname">Xong</button></div></div>';
+			+ '<button class="xong" onclick="location.href=' + (veKE() ? "'kexam.html'" : "location.pathname") + '">Xong</button></div></div>';
 		ov.className = ""; ov.innerHTML = body;
 		const bx = document.getElementById("thiXemLai");
 		if (bx) bx.addEventListener("click", () => xemLai(kq, auto));

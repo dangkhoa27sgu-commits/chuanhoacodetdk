@@ -16,7 +16,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 // ===== Cầu nối Firebase cho module Thi Online (dùng collection/query/realtime) =====
-window.KFB = { db, auth, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, getDocs, query, where, orderBy, limit, onSnapshot, serverTimestamp, writeBatch, increment, arrayUnion, signInAnonymously, GoogleAuthProvider, signInWithPopup, onAuthStateChanged,
+window.KFB = { db, auth, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, getDocs, query, where, orderBy, limit, onSnapshot, serverTimestamp, writeBatch, increment, arrayUnion, signInAnonymously, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signInWithEmailAndPassword, signOut,
 	uid: () => auth.currentUser && auth.currentUser.uid, taiKhoan: () => auth.currentUser };
 window.KFB.veTikzThu = async ma => {
 	if (!boMay || typeof boMay.veTikz !== "function") return { ok: false, log: "Bộ vẽ hình chưa sẵn sàng." };
@@ -166,6 +166,8 @@ onAuthStateChanged(auth, async user => {
 		return;
 	}
 	if (!user) { $("taiKhoan").hidden = true; man("manDangNhap"); return; }
+	// tài khoản học sinh K-Exam không dùng KMath → về trang K-Exam (không tạo hồ sơ chờ duyệt)
+	if (user.email && user.email.endsWith("@kexam.local")) { location.replace("kexam.html"); return; }
 	$("taiKhoan").hidden = false;
 	$("emailNd").textContent = user.email;
 	if (user.photoURL) $("anh").src = user.photoURL; else $("anh").hidden = true;

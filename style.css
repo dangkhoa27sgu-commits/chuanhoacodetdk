@@ -1724,6 +1724,18 @@ textarea.mdO { height: auto; padding: 10px 12px; resize: vertical; font-family: 
 #toTKLop .dm{font-weight:800;color:var(--luc,#2fcf8f)}
 #toTKLop .vp{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,107,107,.14);color:var(--do,#ff6b6b)}
 #toTKLop .sach{font-size:11.5px;color:var(--phu,#9aa7c2)}
+/* K-Exam: danh sách học sinh + nhãn */
+#toTKLop .hop > .vdGhi{padding:12px 20px 0}
+#toTKLop .toTim{width:220px;max-width:60vw}
+#toTKLop .toTenDN{display:block;font-size:11.5px;color:var(--phu,#9aa7c2);font-family:ui-monospace,monospace}
+#toTKLop .toMk{font-family:ui-monospace,monospace;font-size:13px;background:rgba(245,179,1,.12);color:var(--vang,#f5b301);padding:2px 8px;border-radius:6px}
+#toTKLop .toMoi{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(47,207,143,.16);color:var(--luc,#2fcf8f);vertical-align:middle}
+#toTKLop .toHSNut{white-space:nowrap;text-align:right}
+#toTKLop .toHSNut .vdNutNho{margin-left:6px}
+.toSoMoi{display:inline-block;min-width:18px;padding:1px 6px;margin-left:4px;border-radius:99px;background:var(--do,#ff6b6b);color:#fff;font-size:11px;line-height:16px;text-align:center}
+.toSoMoi[hidden]{display:none}
+.toKETag{color:var(--luc,#2fcf8f);font-weight:700}
+.toKEChon .vdCong{margin-top:6px}
 /* xem lại: hiện đáp án + lời giải (engine) */
 .thiAn{position:absolute!important;left:-99999px!important;top:0!important;width:860px!important}
 .thiCau.thiXL .thiDe .pa{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
