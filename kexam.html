@@ -7,7 +7,7 @@
 <title>K-Exam — Thi Online</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Exo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kexam.css?v=20261203b">
+<link rel="stylesheet" href="kexam.css?v=20261203c">
 </head>
 <body>
 <header class="dau">
@@ -65,10 +65,21 @@
 			</div>
 			<button class="nutPhu" id="nutTaiLai" type="button" title="Tải lại danh sách">↻ Tải lại</button>
 		</div>
-		<div class="luoi" id="dsDe"></div>
+		<div class="khung2">
+			<aside class="cay" id="cayTM" hidden></aside>
+			<section class="noi">
+				<div class="noiDau">
+					<nav class="duong" id="duong" aria-label="Vị trí thư mục"></nav>
+					<label class="tim"><input id="oTim" type="search" placeholder="Tìm đề theo tên…" autocomplete="off" spellcheck="false"></label>
+				</div>
+				<div id="khuThu" hidden><h4 class="nhom">Thư mục</h4><div class="luoiThu" id="dsThu"></div></div>
+				<h4 class="nhom" id="nhomDe" hidden>Đề thi</h4>
+				<div class="luoi" id="dsDe"></div>
+			</section>
+		</div>
 	</section>
 </main>
 <footer>K-Exam · hệ thống thi online của <b>KMath</b></footer>
-<script type="module" src="kexam.js?v=20261203b"></script>
+<script type="module" src="kexam.js?v=20261203c"></script>
 </body>
 </html>

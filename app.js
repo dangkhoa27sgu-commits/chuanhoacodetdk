@@ -8580,7 +8580,9 @@ function khoiDongThiOnline() {
 	// mở / đóng form
 	$t("toTao").addEventListener("click", () => { const f = $t("toForm"); f.hidden = !f.hidden; if (!f.hidden) $t("toTen").focus(); });
 	$t("toHuy").addEventListener("click", () => { $t("toForm").hidden = true; thoatSua(); });
-	$t("toLop").addEventListener("input", () => { const m = $t("toLop").value.trim().match(/^(10|11|12)(?!\d)/); if (m && !$t("toKhoi").value) $t("toKhoi").value = m[1]; });
+	$t("toLop").addEventListener("input", () => { const m = $t("toLop").value.trim().match(/^(10|11|12)(?!\d)/); if (m && !$t("toKhoi").value) { $t("toKhoi").value = m[1]; capThuMucForm(); } });
+	$t("toKhoi").addEventListener("change", () => capThuMucForm());
+	$t("toQLKE").addEventListener("click", () => moQL());
 	$t("toLinkKE").addEventListener("click", () => {
 		const u = window.KFB && window.KFB.uid && window.KFB.uid(); if (!u) { nhac("⚠ Chưa đăng nhập", "loi"); return; }
 		const l = linkKE(u), nut = $t("toLinkKE"), cu = "🔗 Link K-Exam";
@@ -8850,7 +8852,7 @@ function khoiDongThiOnline() {
 		$t("toMaDe").value = p.khoaMa ? (p.maDe || "") : "";
 		if (p.thuongHieu) datTH(p.thuongHieu);
 		datThang(p.thangDiem);
-		$t("toKhoi").value = p.khoi || ""; $t("toKExam").checked = p.kexam !== false;
+		$t("toKhoi").value = p.khoi || ""; $t("toKExam").checked = p.kexam !== false; capThuMucForm(p.thuMuc || ""); $t("toTenKE").value = p.tenKE || "";
 		$t("toPhat").textContent = "✦ Lưu thay đổi";
 		bang("Đang sửa phòng · mã " + p.ma + " — sửa xong bấm “Lưu thay đổi”. Link và mã QR cũ giữ nguyên.", "");
 		$t("toForm").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -9067,7 +9069,7 @@ function khoiDongThiOnline() {
 		const chung = () => ({
 			thuongHieu: layTH(),
 			thangDiem: layThang(),
-			mon: $t("toMon").value.trim(), lop: $t("toLop").value.trim(), khoi: $t("toKhoi").value, kexam: $t("toKExam").checked,
+			mon: $t("toMon").value.trim(), lop: $t("toLop").value.trim(), khoi: $t("toKhoi").value, kexam: $t("toKExam").checked, thuMuc: $t("toKhoi").value ? $t("toThuMuc").value : "", tenKE: $t("toTenKE").value.replace(/\s+/g, " ").trim().slice(0, 120),
 			thoiLuong: +$t("toPhut").value || 45, soLan: +$t("toLan").value || 1,
 			moLuc: $t("toMo").value || "", dongLuc: $t("toDong").value || "",
 			cheDo: { hienDiem: $t("toDiem").checked, xemDapAn: $t("toDA").checked, xemLoiGiai: $t("toLG").checked },
@@ -9096,12 +9098,12 @@ function khoiDongThiOnline() {
 					const bt = await lamBT(f.noi), ma = maNgauNhien();
 					await K.addDoc(K.collection(K.db, "phongThi"), kiemNang(Object.assign(chung(), layMaDe(), {
 						teacherId: u.uid, teacherName: u.displayName || u.email || "", ma,
-						tenDe: f.ten, deRaw: f.noi, bienThe: bt.bienThe, hinhAnh: f.anh || {}, soCau: f.soCau,
+						tenDe: f.ten, tenKE: "", deRaw: f.noi, bienThe: bt.bienThe, hinhAnh: f.anh || {}, soCau: f.soCau,
 						trangThai: "mo", soHS: 0, createdAt: K.serverTimestamp()
 					})));
 					dsMa.push(ma);
 				}
-				FILES = []; veDsFile(); ["toTen", "toLop", "toSoan"].forEach(id => $t(id).value = ""); $t("toDem").textContent = "0 câu";
+				FILES = []; veDsFile(); ["toTen", "toLop", "toSoan", "toTenKE"].forEach(id => $t(id).value = ""); $t("toDem").textContent = "0 câu";
 				nhac("✓ Đã phát hành " + dsMa.length + " phòng thi · mã: " + dsMa.join(", "), "ok");
 				setTimeout(() => { $t("toForm").hidden = true; }, 3500);
 			} else {
@@ -9114,7 +9116,7 @@ function khoiDongThiOnline() {
 					tenDe, deRaw, bienThe: bt.bienThe, hinhAnh: HINH, soCau: demCau(deRaw),
 					trangThai: "mo", soHS: 0, createdAt: K.serverTimestamp()
 				})));
-				["toTen", "toLop", "toSoan", "toMaDe"].forEach(id => $t(id).value = ""); $t("toDem").textContent = "0 câu"; BIENTHE = []; HINH = {}; capDoi();
+				["toTen", "toLop", "toSoan", "toMaDe", "toTenKE"].forEach(id => $t(id).value = ""); $t("toDem").textContent = "0 câu"; BIENTHE = []; HINH = {}; capDoi();
 				nhac("✓ Đã phát hành · mã đề " + md.maDe + (md.khoaMa ? " (HS phải nhập)" : "") + " · link: " + linkCua(ma) + ghiChuBT(bt), "ok");
 				setTimeout(() => { $t("toForm").hidden = true; }, 2500);
 			}
@@ -9269,7 +9271,7 @@ function khoiDongThiOnline() {
 			const cg = []; if (p.chongGian) { if (p.chongGian.tronCau) cg.push("trộn câu"); if (p.chongGian.tronDapAn) cg.push("trộn đáp án"); if (p.chongGian.doiSo) cg.push("đổi số"); if (p.chongGian.khoaTab) cg.push("khoá tab"); }
 			return '<div class="toPhong"><span class="tt">' + p.soCau + '<br>câu</span>'
 				+ '<div><div class="ten">' + esc2(p.tenDe) + '</div><div class="meta"><span>Mã đề <b>' + esc2(p.maDe || p.ma) + '</b>' + (p.khoaMa ? ' 🔒' : '') + '</span><span>' + (p.thoiLuong || 45) + ' phút</span>'
-				+ (p.lop ? '<span>Lớp ' + esc2(p.lop) + '</span>' : '') + (p.kexam && p.khoi ? '<span class="toKETag">K-Exam · Khối ' + esc2(p.khoi) + '</span>' : '') + '<span>' + (p.soHS || 0) + ' lượt làm</span>' + (cg.length ? '<span>· ' + cg.join(", ") + '</span>' : '') + '</div></div>'
+				+ (p.lop ? '<span>Lớp ' + esc2(p.lop) + '</span>' : '') + (p.kexam && p.khoi ? '<span class="toKETag">K-Exam · Khối ' + esc2(p.khoi) + (thuCua(p) ? " › " + esc2(duongThu(String(p.khoi), thuCua(p)).map(n => n.ten).join(" › ")) : "") + (p.tenKE ? " · “" + esc2(p.tenKE) + "”" : "") + '</span>' : '') + '<span>' + (p.soHS || 0) + ' lượt làm</span>' + (cg.length ? '<span>· ' + cg.join(", ") + '</span>' : '') + '</div></div>'
 				+ '<div style="display:flex;align-items:center;gap:10px">' + tt + '<div class="toPhongNut"><button class="vdNutNho" data-tk="' + p.id + '">📊 Thống kê</button><button class="vdNutNho" data-sua="' + p.id + '">Sửa</button><button class="vdNutNho" data-chep="' + esc2(p.ma) + '">Chép link</button><button class="vdNutNho toXoa" data-xoa="' + p.id + '">Xoá</button></div></div></div>';
 		}).join("");
 		$t("toDs").querySelectorAll("[data-tk]").forEach(b => b.addEventListener("click", () => { const p = DS.find(x => x.id === b.dataset.tk); if (p) moThongKe(p); }));
@@ -9283,7 +9285,7 @@ function khoiDongThiOnline() {
 	let MUC = null, HSDS = [], MOI_XEM = new Set(), henDB = 0, loiDB = false, HSTim = "";
 	const khoaOn = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
 	const mucCua = p => ({ teacherId: p.teacherId, teacherName: p.teacherName || "", ten1: (p.thuongHieu && p.thuongHieu.ten1) || "", ten2: (p.thuongHieu && p.thuongHieu.ten2) || "",
-		ma: p.ma, tenDe: p.tenDe || "", khoi: String(p.khoi), mon: p.mon || "", soCau: +p.soCau || 0, thoiLuong: +p.thoiLuong || 45,
+		ma: p.ma, tenDe: p.tenKE || p.tenDe || "", thuMuc: p.thuMuc || "", khoi: String(p.khoi), mon: p.mon || "", soCau: +p.soCau || 0, thoiLuong: +p.thoiLuong || 45,
 		moLuc: p.moLuc || "", dongLuc: p.dongLuc || "", trangThai: p.trangThai || "mo", khoaMa: !!p.khoaMa, taoLuc: (p.createdAt && p.createdAt.seconds) || 0 });
 	function henDongBo() { clearTimeout(henDB); henDB = setTimeout(dongBoKE, 700); }
 	async function dongBoKE() {
@@ -9299,6 +9301,7 @@ function khoiDongThiOnline() {
 	function veSoMoi() { const n = HSDS.filter(h => !h.daXem).length, b = $t("toDsHSMoi"); if (b) { b.hidden = !n; b.textContent = n; } }
 	function langHS(uid) {
 		const K = window.KFB;
+		K.onSnapshot(K.doc(K.db, "kexamCay", uid), s => { docCay(s); capThuMucForm(); ve(); veQL(); }, e => console.warn("kexamCay:", e.code || e));
 		K.onSnapshot(K.query(K.collection(K.db, "kexamMuc"), K.where("teacherId", "==", uid)),
 			s => { MUC = new Map(s.docs.map(d => [d.id, d.data()])); henDongBo(); }, e => console.warn("kexamMuc:", e.code || e));
 		K.onSnapshot(K.query(K.collection(K.db, "kexamHS"), K.where("teacherId", "==", uid)),
@@ -9345,12 +9348,184 @@ function khoiDongThiOnline() {
 		}
 	}
 
+	// ---------- K-Exam: cây thư mục theo khối + tên hiển thị đề ----------
+	const KHOI3 = ["10", "11", "12"];
+	let CAY = { "10": [], "11": [], "12": [] };
+	const QL = { khoi: "12", thu: "*", tim: "", gap: new Set(), suaThu: "", suaDe: "", keo: "" };
+	const idThu = () => "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+	function duyetCay(ds, f, cha, sau) { (ds || []).forEach(n => { f(n, cha || null, sau || 0); duyetCay(n.con, f, n, (sau || 0) + 1); }); }
+	function timThu(k, id) { let r = null; if (id) duyetCay(CAY[k], (n, cha) => { if (n.id === id) r = { n, cha }; }); return r; }
+	function duongThu(k, id) { const p = []; let x = timThu(k, id); while (x) { p.unshift(x.n); x = x.cha ? timThu(k, x.cha.id) : null; } return p; }
+	function idsDuoi(n) { const s = [n.id]; duyetCay(n.con, m => s.push(m.id)); return s; }
+	function thuCua(p) { return p.thuMuc && timThu(String(p.khoi), p.thuMuc) ? p.thuMuc : ""; }
+	function tenHien(p) { return p.tenKE || p.tenDe || "(chưa đặt tên)"; }
+	function nhacQL(m) { if (typeof toast === "function") { try { toast(m); } catch (e) { } } }
+	function docCay(s) { let c = {}; try { c = s && s.exists() ? JSON.parse(s.data().cay || "{}") : {}; } catch (e) { c = {}; } CAY = { "10": c["10"] || [], "11": c["11"] || [], "12": c["12"] || [] }; }
+	async function luuCay() {
+		const K = window.KFB;
+		try { await K.setDoc(K.doc(K.db, "kexamCay", K.uid()), { cay: JSON.stringify(CAY), capNhat: K.serverTimestamp() }); }
+		catch (e) { console.warn("lưu cây:", e); nhac("✕ Chưa lưu được cây thư mục (" + (e.code || e.message || e) + ") — cần cập nhật Firestore Rules (kexamCay)", "loi"); }
+	}
+	async function capPhong(id, o) { const K = window.KFB; try { await K.updateDoc(K.doc(K.db, "phongThi", id), o); } catch (e) { nhac("✕ Không lưu được: " + (e.code || e.message || e), "loi"); } }
+	function capThuMucForm(giu) {
+		const sel = $t("toThuMuc"); if (!sel) return;
+		const k = $t("toKhoi").value, cu = giu != null ? giu : sel.value;
+		let h = '<option value="">' + (k ? "🏠 Ngoài thư mục (gốc Khối " + k + ")" : "— Chọn khối trước —") + "</option>";
+		if (k) duyetCay(CAY[k], (n, c, sau) => { h += '<option value="' + esc2(n.id) + '">' + " ".repeat(sau) + "📁 " + esc2(n.ten) + "</option>"; });
+		sel.innerHTML = h; sel.disabled = !k; sel.value = cu; if (sel.value !== cu) sel.value = "";
+	}
+	function veQL(ep) {
+		const lop = document.getElementById("toKEQL"); if (!lop || !lop.classList.contains("mo")) return;
+		const dang = lop.querySelector("input.qlO"); if (!ep && dang && document.activeElement === dang) return;
+		const ae = document.activeElement, timDang = ae && ae.classList && ae.classList.contains("qlTim") ? ae.selectionStart : -1;
+		const chuaKhoi = DS.filter(p => !KHOI3.includes(String(p.khoi || "")));
+		if (QL.khoi === "?" && !chuaKhoi.length) QL.khoi = "12";
+		const k = QL.khoi;
+		const tab = KHOI3.map(x => '<button type="button" data-qlk="' + x + '" class="' + (k === x ? "on" : "") + '">Khối ' + x + " <i>" + DS.filter(p => String(p.khoi) === x).length + "</i></button>").join("")
+			+ (chuaKhoi.length ? '<button type="button" data-qlk="?" class="canh' + (k === "?" ? " on" : "") + '">Chưa xếp khối <i>' + chuaKhoi.length + "</i></button>" : "");
+		let trai, phai;
+		if (k === "?") {
+			trai = '<div class="qlTrong">Các phòng bên phải chưa chọn Khối nên học sinh chưa thấy trên K-Exam.<br>Bấm <b>Khối 10/11/12</b> ở từng phòng để xếp vào khối.</div>';
+			phai = '<div class="qlPhaiDau"><b class="qlDuong">Chưa xếp khối</b></div>' + chuaKhoi.map(p => '<div class="qlDe"><div class="qlDeTen"><b>' + esc2(tenHien(p)) + '</b><div class="qlDeMeta"><span>' + (p.soCau || 0) + " câu · " + (p.thoiLuong || 45) + " phút</span><span>Mã " + esc2(p.ma) + '</span></div></div><div class="qlDeNut">'
+				+ KHOI3.map(x => '<button type="button" class="vdNutNho" data-ql="xepKhoi" data-de="' + p.id + '" data-k="' + x + '">Khối ' + x + "</button>").join("") + "</div></div>").join("");
+		} else {
+			const ds = DS.filter(p => String(p.khoi) === k);
+			if (QL.thu !== "*" && QL.thu !== "" && !timThu(k, QL.thu)) QL.thu = "*";
+			const demO = id => ds.filter(p => thuCua(p) === id).length;
+			const demDuoi = n => idsDuoi(n).reduce((t, id) => t + demO(id), 0);
+			const nut = (n, sau) => {
+				const con = n.con || [], gap = QL.gap.has(n.id), on = QL.thu === n.id;
+				return '<li><div class="qlNut' + (on ? " on" : "") + '" data-thu="' + n.id + '" data-tha="' + n.id + '" style="--sau:' + sau + '">'
+					+ (con.length ? '<button type="button" class="qlGap" data-ql="gap" data-id="' + n.id + '" title="' + (gap ? "Mở" : "Thu gọn") + '">' + (gap ? "▸" : "▾") + "</button>" : '<span class="qlGap"></span>')
+					+ '<span class="qlIc">' + (on ? "📂" : "📁") + "</span>"
+					+ (QL.suaThu === n.id ? '<input class="mdO qlO" data-o="thu" data-id="' + n.id + '" maxlength="60" value="' + esc2(n.ten) + '">' : '<span class="qlTen" title="' + esc2(n.ten) + '">' + esc2(n.ten) + "</span>")
+					+ "<i>" + demDuoi(n) + '</i><span class="qlHanh">'
+					+ (sau < 2 ? '<button type="button" data-ql="themCon" data-id="' + n.id + '" title="Thêm thư mục con">＋</button>' : "")
+					+ '<button type="button" data-ql="doiTenThu" data-id="' + n.id + '" title="Đổi tên thư mục">✎</button><button type="button" data-ql="len" data-id="' + n.id + '" title="Đưa lên">↑</button><button type="button" data-ql="xuong" data-id="' + n.id + '" title="Đưa xuống">↓</button><button type="button" data-ql="xoaThu" data-id="' + n.id + '" title="Xoá thư mục">🗑</button></span></div>'
+					+ (con.length && !gap ? "<ul>" + con.map(c => nut(c, sau + 1)).join("") + "</ul>" : "") + "</li>";
+			};
+			trai = '<div class="qlCayDau"><b>Thư mục Khối ' + k + '</b><button type="button" class="vdNutNho" data-ql="themGoc">＋ Thư mục</button></div><ul class="qlCay">'
+				+ '<li><div class="qlNut' + (QL.thu === "*" ? " on" : "") + '" data-thu="*"><span class="qlGap"></span><span class="qlIc">📚</span><span class="qlTen">Tất cả đề</span><i>' + ds.length + "</i></div></li>"
+				+ '<li><div class="qlNut' + (QL.thu === "" ? " on" : "") + '" data-thu="" data-tha=""><span class="qlGap"></span><span class="qlIc">🏠</span><span class="qlTen">Ngoài thư mục</span><i>' + demO("") + "</i></div></li>"
+				+ (CAY[k] || []).map(n => nut(n, 0)).join("") + "</ul>"
+				+ ((CAY[k] || []).length ? '<p class="qlMeo">Kéo biểu tượng ⠿ của đề thả vào thư mục để phân loại.</p>' : '<div class="qlTrong">Chưa có thư mục nào.<br>Bấm <b>＋ Thư mục</b> để tạo, ví dụ “Đề thi giữa kì I”, “Đề thi cuối kì I”.</div>');
+			const q = QL.tim.trim().toLowerCase();
+			const xem = ds.filter(p => (QL.thu === "*" || thuCua(p) === QL.thu) && (!q || (tenHien(p) + " " + (p.tenDe || "") + " " + p.ma).toLowerCase().includes(q)))
+				.sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
+			const tieuDe = QL.thu === "*" ? "Tất cả đề" : QL.thu === "" ? "Ngoài thư mục" : duongThu(k, QL.thu).map(n => esc2(n.ten)).join(" › ");
+			const chon = p => { let h = '<option value="">🏠 Ngoài thư mục</option>'; duyetCay(CAY[k], (n, c, sau) => { h += '<option value="' + n.id + '"' + (thuCua(p) === n.id ? " selected" : "") + ">" + " ".repeat(sau) + "📁 " + esc2(n.ten) + "</option>"; }); return h; };
+			phai = '<div class="qlPhaiDau"><b class="qlDuong">Khối ' + k + ' <span>›</span> ' + tieuDe + " <em>" + xem.length + ' đề</em></b><input class="mdO qlTim" data-o="tim" placeholder="Tìm đề…" value="' + esc2(QL.tim) + '"></div>'
+				+ (xem.length ? xem.map(p => {
+					const an = !p.kexam, tm = thuCua(p), dd = tm ? duongThu(k, tm).map(n => n.ten).join(" › ") : "";
+					return '<div class="qlDe' + (an ? " an" : "") + '" draggable="true" data-de="' + p.id + '"><span class="qlKeo" title="Kéo thả vào thư mục bên trái">⠿</span><div class="qlDeTen">'
+						+ (QL.suaDe === p.id ? '<input class="mdO qlO" data-o="de" data-id="' + p.id + '" maxlength="120" value="' + esc2(tenHien(p)) + '" placeholder="Tên học sinh nhìn thấy">' : "<b>" + esc2(tenHien(p)) + "</b>")
+						+ '<div class="qlDeMeta">' + (p.tenKE && p.tenKE !== p.tenDe ? '<span class="qlGoc">Tên gốc: ' + esc2(p.tenDe) + "</span>" : "") + "<span>" + (p.soCau || 0) + " câu · " + (p.thoiLuong || 45) + " phút</span><span>Mã " + esc2(p.ma) + "</span>" + (QL.thu === "*" ? "<span>" + (dd ? "📁 " + esc2(dd) : "🏠 Ngoài thư mục") + "</span>" : "") + "</div></div>"
+						+ '<div class="qlDeNut"><select class="mdO" data-o="chuyen" data-id="' + p.id + '" title="Chuyển vào thư mục">' + chon(p) + "</select>"
+						+ '<button type="button" class="vdNutNho" data-ql="doiTenDe" data-de="' + p.id + '" title="Đổi tên học sinh nhìn thấy trên K-Exam">✎ Đổi tên</button>'
+						+ '<button type="button" class="vdNutNho qlMat' + (an ? "" : " on") + '" data-ql="anHien" data-de="' + p.id + '" title="' + (an ? "Đang ẩn — bấm để hiện trên K-Exam" : "Đang hiện trên K-Exam — bấm để ẩn") + '">' + (an ? "🚫 Đang ẩn" : "👁 Đang hiện") + "</button></div></div>";
+				}).join("") : '<div class="qlTrong">' + (q ? "Không có đề khớp tìm kiếm." : QL.thu === "*" ? "Chưa có đề nào ở Khối " + k + ". Khi tạo phòng thi, chọn Khối " + k + " để đề xuất hiện ở đây." : "Thư mục này chưa có đề. Chọn <b>Tất cả đề</b> rồi kéo đề thả vào thư mục, hoặc đổi ô thư mục ở từng đề.") + "</div>");
+		}
+		lop.innerHTML = '<div class="hop"><div class="dau"><b>🗂 Quản lý K-Exam</b><div class="qlKhoi">' + tab + '</div><div class="nut"><button type="button" class="vdNutNho" data-ql="dong">✕ Đóng</button></div></div>'
+			+ '<div class="qlThan"><aside class="qlTrai">' + trai + '</aside><section class="qlPhai">' + phai + "</section></div>"
+			+ '<div class="qlGhi">✎ <b>Đổi tên</b> chỉ đổi tên học sinh thấy trên K-Exam, tên gốc trong KMath giữ nguyên. Đề <b>đang ẩn</b> hoặc <b>chưa xếp khối</b> không hiện với học sinh.</div></div>';
+		const o = lop.querySelector("input.qlO");
+		if (o) { o.focus(); o.select(); }
+		else if (timDang >= 0) { const t = lop.querySelector(".qlTim"); if (t) { t.focus(); t.setSelectionRange(timDang, timDang); } }
+	}
+	function qlLuuO(o) {
+		const v = o.value.replace(/\s+/g, " ").trim(), id = o.dataset.id;
+		if (o.dataset.o === "thu") {
+			if (QL.suaThu !== id) return; QL.suaThu = "";
+			const x = timThu(QL.khoi, id); if (x && v && v !== x.n.ten) { x.n.ten = v.slice(0, 60); luuCay(); }
+		} else {
+			if (QL.suaDe !== id) return; QL.suaDe = "";
+			const p = DS.find(z => z.id === id);
+			if (p) { const moi = !v || v === p.tenDe ? "" : v.slice(0, 120); if (moi !== (p.tenKE || "")) { p.tenKE = moi; capPhong(id, { tenKE: moi }); nhacQL(moi ? "Đã đổi tên hiển thị: " + moi : "Đã dùng lại tên gốc"); } }
+		}
+		veQL(true);
+	}
+	async function xoaThu(id) {
+		const k = QL.khoi, x = timThu(k, id); if (!x) return;
+		const ids = idsDuoi(x.n), dsDe = DS.filter(p => String(p.khoi) === k && ids.includes(thuCua(p))), dich = x.cha ? x.cha.id : "";
+		if (!confirm("Xoá thư mục “" + x.n.ten + "”" + (ids.length > 1 ? " cùng " + (ids.length - 1) + " thư mục con" : "") + "?"
+			+ (dsDe.length ? "\n" + dsDe.length + " đề bên trong sẽ chuyển ra " + (x.cha ? "“" + x.cha.ten + "”" : "ngoài thư mục") + " (không xoá đề)." : ""))) return;
+		const ds = x.cha ? x.cha.con : CAY[k]; ds.splice(ds.indexOf(x.n), 1);
+		if (ids.includes(QL.thu)) QL.thu = dich || "*";
+		dsDe.forEach(p => { p.thuMuc = dich; });
+		veQL(true); await luuCay();
+		const K = window.KFB;
+		for (let i = 0; i < dsDe.length; i += 400) {
+			const lo = K.writeBatch(K.db); dsDe.slice(i, i + 400).forEach(p => lo.update(K.doc(K.db, "phongThi", p.id), { thuMuc: dich }));
+			try { await lo.commit(); } catch (e) { nhac("✕ Chưa chuyển được đề: " + (e.code || e.message || e), "loi"); }
+		}
+	}
+	function qlBam(e) {
+		const lop = document.getElementById("toKEQL");
+		if (e.target === lop) { lop.classList.remove("mo"); return; }
+		const kb = e.target.closest("[data-qlk]");
+		if (kb) { QL.khoi = kb.dataset.qlk; QL.thu = "*"; QL.tim = ""; QL.suaThu = QL.suaDe = ""; veQL(true); return; }
+		const b = e.target.closest("[data-ql]");
+		if (!b) { const n = e.target.closest(".qlNut[data-thu]"); if (n && !e.target.closest("input")) { QL.thu = n.dataset.thu; veQL(true); } return; }
+		const k = QL.khoi, id = b.dataset.id, viec = b.dataset.ql;
+		if (viec === "dong") { lop.classList.remove("mo"); return; }
+		if (viec === "gap") { if (QL.gap.has(id)) QL.gap.delete(id); else QL.gap.add(id); veQL(true); return; }
+		if (viec === "themGoc" || viec === "themCon") {
+			const moi = { id: idThu(), ten: "Thư mục mới", con: [] };
+			if (viec === "themGoc") CAY[k].push(moi); else { const x = timThu(k, id); if (!x) return; (x.n.con = x.n.con || []).push(moi); QL.gap.delete(id); }
+			QL.suaThu = moi.id; QL.thu = moi.id; luuCay(); veQL(true); return;
+		}
+		if (viec === "doiTenThu") { QL.suaThu = id; veQL(true); return; }
+		if (viec === "len" || viec === "xuong") {
+			const x = timThu(k, id); if (!x) return;
+			const ds = x.cha ? x.cha.con : CAY[k], i = ds.indexOf(x.n), j = i + (viec === "len" ? -1 : 1);
+			if (j < 0 || j >= ds.length) return; ds.splice(i, 1); ds.splice(j, 0, x.n); luuCay(); veQL(true); return;
+		}
+		if (viec === "xoaThu") { xoaThu(id); return; }
+		const p = DS.find(z => z.id === b.dataset.de); if (!p) return;
+		if (viec === "doiTenDe") { QL.suaDe = p.id; veQL(true); return; }
+		if (viec === "anHien") { p.kexam = !p.kexam; capPhong(p.id, { kexam: p.kexam }); nhacQL(p.kexam ? "Đã hiện đề trên K-Exam" : "Đã ẩn đề khỏi K-Exam"); veQL(true); return; }
+		if (viec === "xepKhoi") { p.khoi = b.dataset.k; p.kexam = true; p.thuMuc = ""; capPhong(p.id, { khoi: b.dataset.k, kexam: true, thuMuc: "" }); nhacQL("Đã xếp vào Khối " + b.dataset.k); veQL(true); }
+	}
+	function moQL() {
+		let lop = document.getElementById("toKEQL");
+		if (!lop) {
+			lop = document.createElement("div"); lop.id = "toKEQL"; document.body.appendChild(lop);
+			lop.addEventListener("click", qlBam);
+			lop.addEventListener("keydown", e => {
+				const o = e.target.closest && e.target.closest("input.qlO");
+				if (o && e.key === "Enter") { e.preventDefault(); qlLuuO(o); return; }
+				if (o && e.key === "Escape") { e.preventDefault(); QL.suaThu = QL.suaDe = ""; veQL(true); return; }
+				if (e.key === "Escape") lop.classList.remove("mo");
+			});
+			lop.addEventListener("focusout", e => { const o = e.target.closest && e.target.closest("input.qlO"); if (o && o.isConnected) qlLuuO(o); });
+			lop.addEventListener("input", e => { if (e.target.dataset && e.target.dataset.o === "tim") { QL.tim = e.target.value; veQL(true); } });
+			lop.addEventListener("change", e => {
+				const sl = e.target; if (!sl.dataset || sl.dataset.o !== "chuyen") return;
+				const p = DS.find(z => z.id === sl.dataset.id); if (!p) return;
+				p.thuMuc = sl.value; capPhong(p.id, { thuMuc: sl.value }); nhacQL("Đã chuyển “" + tenHien(p) + "”"); veQL(true);
+			});
+			lop.addEventListener("dragstart", e => { const d = e.target.closest && e.target.closest(".qlDe[data-de]"); if (!d) return; QL.keo = d.dataset.de; e.dataTransfer.setData("text/plain", d.dataset.de); e.dataTransfer.effectAllowed = "move"; d.classList.add("dangKeo"); lop.classList.add("dangKeo"); });
+			lop.addEventListener("dragend", () => { QL.keo = ""; lop.classList.remove("dangKeo"); lop.querySelectorAll(".dangKeo,.thaVao").forEach(x => x.classList.remove("dangKeo", "thaVao")); });
+			lop.addEventListener("dragover", e => { const t = e.target.closest && e.target.closest("[data-tha]"); if (!t || !QL.keo) return; e.preventDefault(); e.dataTransfer.dropEffect = "move"; lop.querySelectorAll(".thaVao").forEach(x => { if (x !== t) x.classList.remove("thaVao"); }); t.classList.add("thaVao"); });
+			lop.addEventListener("dragleave", e => { const t = e.target.closest && e.target.closest("[data-tha]"); if (t && !t.contains(e.relatedTarget)) t.classList.remove("thaVao"); });
+			lop.addEventListener("drop", e => {
+				const t = e.target.closest && e.target.closest("[data-tha]"); if (!t || !QL.keo) return; e.preventDefault();
+				const p = DS.find(z => z.id === QL.keo), dich = t.dataset.tha; QL.keo = ""; lop.classList.remove("dangKeo");
+				if (!p || thuCua(p) === dich) { veQL(true); return; }
+				p.thuMuc = dich; capPhong(p.id, { thuMuc: dich });
+				const x = timThu(QL.khoi, dich); nhacQL("Đã chuyển “" + tenHien(p) + "” vào " + (x ? "“" + x.n.ten + "”" : "Ngoài thư mục")); veQL(true);
+			});
+		}
+		if (QL.khoi !== "?" && !DS.some(p => String(p.khoi) === QL.khoi)) { const k = KHOI3.slice().reverse().find(x => DS.some(p => String(p.khoi) === x)); if (k) QL.khoi = k; }
+		lop.className = "mo"; veQL(true);
+	}
+
 	function lang() {
 		const K = window.KFB; const u = K && K.db && K.taiKhoan && K.taiKhoan();
 		if (!u) { setTimeout(lang, 400); return; }
 		langHS(u.uid);
 		const q = K.query(K.collection(K.db, "phongThi"), K.where("teacherId", "==", u.uid));
-		K.onSnapshot(q, snap => { DS = snap.docs.map(d => Object.assign({ id: d.id }, d.data())); DS.sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0)); ve(); henDongBo(); },
+		K.onSnapshot(q, snap => { DS = snap.docs.map(d => Object.assign({ id: d.id }, d.data())); DS.sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0)); ve(); henDongBo(); veQL(); },
 			err => { $t("toDs").innerHTML = '<p class="mdTrong">⚠️ Không đọc được danh sách (' + (err.code || err) + '). Có thể cần cập nhật <b>Quy tắc bảo mật Firestore</b> cho phép GV đọc/ghi collection <code>phongThi</code>.</p>'; });
 	}
 	lang();

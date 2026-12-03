@@ -129,33 +129,91 @@ function trangThai(m) {
 const THU_TU = { mo: 0, sap: 1, dong: 2 }, NHAN = { mo: "Đang mở", sap: "Sắp mở", dong: "Đã đóng" };
 const daLam = ma => { try { return (JSON.parse(docNho("kmath_thi_" + ma) || "{}").lan || 0) > 0; } catch (e) { return false; } };
 
+// cây thư mục của GV (kexamCay/{gv}): { "10": [{id, ten, con: [...]}], ... }
+let CAY = {}, THU = "", TIM = "";
+const boDau = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+function duyet(ds, f, cha) { (ds || []).forEach(n => { f(n, cha || null); duyet(n.con, f, n); }); }
+function timThu(id) { let r = null; if (id) duyet(CAY[KHOI], (n, cha) => { if (n.id === id) r = { n, cha }; }); return r; }
+function duongThu(id) { const p = []; let x = timThu(id); while (x) { p.unshift(x.n); x = x.cha ? timThu(x.cha.id) : null; } return p; }
+function idsDuoi(n) { const a = [n.id]; duyet(n.con, m => a.push(m.id)); return a; }
+const sapDe = (a, b) => (THU_TU[a._tt] - THU_TU[b._tt]) || ((b.taoLuc || 0) - (a.taoLuc || 0));
+
+function theDe(m, hienViTri) {
+	const gio = [m.moLuc ? "Mở: " + lucRa(m.moLuc) : "", m.dongLuc ? "Đóng: " + lucRa(m.dongLuc) : ""].filter(Boolean).join(" · ");
+	const nut = m._tt === "mo" ? '<a class="nutVao" href="index.html?thi=' + encodeURIComponent(m.ma) + '">Vào làm bài →</a>'
+		: '<span class="nutVao tat">' + (m._tt === "sap" ? "Mở lúc " + esc(lucRa(m.moLuc)) : "Đã đóng") + "</span>";
+	const vt = hienViTri ? (m._thu ? duongThu(m._thu).map(n => n.ten).join(" › ") : "") : "";
+	return '<article class="de ' + m._tt + '"><div class="deDau"><span class="nhan ' + m._tt + '">' + NHAN[m._tt] + '</span><span class="mon">' + esc(m.mon || "Toán") + "</span></div>"
+		+ (vt ? '<div class="viTri">📁 ' + esc(vt) + "</div>" : "")
+		+ "<h3>" + esc(m.tenDe || "Đề kiểm tra") + "</h3>"
+		+ '<div class="ttin"><span>📝 ' + (m.soCau || 0) + " câu</span><span>⏱ " + (m.thoiLuong || 45) + " phút</span>" + (m.khoaMa ? "<span>🔒 Cần mã đề</span>" : "") + "</div>"
+		+ (gio ? '<div class="gio">' + esc(gio) + "</div>" : "")
+		+ (daLam(m.ma) ? '<div class="daLam">✓ Bạn đã làm đề này trên máy này</div>' : "")
+		+ nut + "</article>";
+}
+
 function veDe() {
 	const dem = { 10: 0, 11: 0, 12: 0 };
 	MUC.forEach(m => { if (dem[m.khoi] != null) dem[m.khoi]++; });
-	if (!dem[KHOI]) KHOI = ["10", "11", "12"].find(k => dem[k]) || KHOI || "10";
+	if (!dem[KHOI]) { KHOI = ["10", "11", "12"].find(k => dem[k]) || KHOI || "10"; THU = docNho("kexam_thu_" + KHOI) || ""; }
 	document.querySelectorAll("#tabKhoi button").forEach(b => { b.setAttribute("aria-selected", b.dataset.k === KHOI); b.querySelector("i").textContent = dem[b.dataset.k]; });
-	const ds = MUC.filter(m => m.khoi === KHOI).map(m => Object.assign({ _tt: trangThai(m) }, m))
-		.sort((a, b) => (THU_TU[a._tt] - THU_TU[b._tt]) || ((b.taoLuc || 0) - (a.taoLuc || 0)));
-	$("dsDe").innerHTML = ds.length ? ds.map(m => {
-		const gio = [m.moLuc ? "Mở: " + lucRa(m.moLuc) : "", m.dongLuc ? "Đóng: " + lucRa(m.dongLuc) : ""].filter(Boolean).join(" · ");
-		const nut = m._tt === "mo" ? '<a class="nutVao" href="index.html?thi=' + encodeURIComponent(m.ma) + '">Vào làm bài →</a>'
-			: '<span class="nutVao tat">' + (m._tt === "sap" ? "Mở lúc " + esc(lucRa(m.moLuc)) : "Đã đóng") + "</span>";
-		return '<article class="de ' + m._tt + '"><div class="deDau"><span class="nhan ' + m._tt + '">' + NHAN[m._tt] + '</span><span class="mon">' + esc(m.mon || "Toán") + "</span></div>"
-			+ "<h3>" + esc(m.tenDe || "Đề kiểm tra") + "</h3>"
-			+ '<div class="ttin"><span>📝 ' + (m.soCau || 0) + " câu</span><span>⏱ " + (m.thoiLuong || 45) + " phút</span>" + (m.khoaMa ? "<span>🔒 Cần mã đề</span>" : "") + "</div>"
-			+ (gio ? '<div class="gio">' + esc(gio) + "</div>" : "")
-			+ (daLam(m.ma) ? '<div class="daLam">✓ Bạn đã làm đề này trên máy này</div>' : "")
-			+ nut + "</article>";
-	}).join("") : '<div class="trong">Chưa có đề nào cho Khối ' + esc(KHOI) + ".</div>";
+	const ds = MUC.filter(m => m.khoi === KHOI).map(m => Object.assign({ _tt: trangThai(m), _thu: m.thuMuc && timThu(m.thuMuc) ? m.thuMuc : "" }, m));
+	if (THU && !timThu(THU)) THU = "";
+	const deDuoi = n => { const a = idsDuoi(n); return ds.filter(m => a.includes(m._thu)); };
+
+	// cây bên trái (chỉ hiện thư mục có đề)
+	const nut = (n, sau) => {
+		const d = deDuoi(n); if (!d.length) return "";
+		const con = (n.con || []).map(c => nut(c, sau + 1)).join(""), mo = THU === n.id || duongThu(THU).some(x => x.id === n.id);
+		return '<li><button type="button" class="nutCay' + (THU === n.id ? " on" : "") + (mo ? " mo" : "") + '" data-thu="' + esc(n.id) + '" style="--sau:' + sau + '"><span class="icThu"></span><span class="tenCay">' + esc(n.ten) + "</span><i>" + d.length + "</i></button>"
+			+ (con ? "<ul>" + con + "</ul>" : "") + "</li>";
+	};
+	const cay = (CAY[KHOI] || []).map(n => nut(n, 0)).join("");
+	$("cayTM").innerHTML = '<div class="cayDau">Thư mục</div><ul><li><button type="button" class="nutCay goc' + (THU === "" ? " on" : "") + '" data-thu=""><span class="icNha"></span><span class="tenCay">Khối ' + esc(KHOI) + "</span><i>" + ds.length + "</i></button></li>" + cay + "</ul>";
+	$("cayTM").hidden = !cay;
+	document.querySelector(".khung2").classList.toggle("coCay", !!cay);
+
+	// đường dẫn
+	const p = duongThu(THU);
+	$("duong").innerHTML = (p.length ? '<button type="button" data-thu="">Khối ' + esc(KHOI) + "</button>" : "<b>Khối " + esc(KHOI) + "</b>")
+		+ p.map((n, i) => '<span class="cham">›</span>' + (i === p.length - 1 ? "<b>" + esc(n.ten) + "</b>" : '<button type="button" data-thu="' + esc(n.id) + '">' + esc(n.ten) + "</button>")).join("");
+
+	const q = boDau(TIM.trim());
+	let thuCon = [], de;
+	if (q) de = ds.filter(m => boDau(m.tenDe).includes(q)).sort(sapDe);
+	else {
+		const goc = THU ? (timThu(THU).n.con || []) : (CAY[KHOI] || []);
+		thuCon = goc.map(n => ({ n, d: deDuoi(n) })).filter(x => x.d.length);
+		de = ds.filter(m => m._thu === THU).sort(sapDe);
+	}
+	$("dsThu").innerHTML = thuCon.map((x, i) => {
+		const mo = x.d.filter(m => m._tt === "mo").length, soCon = (x.n.con || []).filter(c => deDuoi(c).length).length;
+		return '<button type="button" class="oThu" data-thu="' + esc(x.n.id) + '" style="--mau:' + (i % 6) + '"><span class="oThuIc"></span><span class="oThuChu"><b>' + esc(x.n.ten) + "</b><small>"
+			+ x.d.length + " đề" + (soCon ? " · " + soCon + " thư mục" : "") + "</small></span>" + (mo ? '<span class="oThuMo">' + mo + " đang mở</span>" : "") + "</button>";
+	}).join("");
+	$("khuThu").hidden = !thuCon.length;
+	$("nhomDe").hidden = !(thuCon.length && de.length);
+	$("nhomDe").textContent = q ? "Kết quả tìm kiếm" : "Đề thi";
+	$("dsDe").innerHTML = de.length ? de.map(m => theDe(m, !!q)).join("")
+		: thuCon.length ? "" : '<div class="trong">' + (q ? "Không tìm thấy đề nào khớp “" + esc(TIM.trim()) + "”." : THU ? "Thư mục này chưa có đề." : "Chưa có đề nào cho Khối " + esc(KHOI) + ".") + "</div>";
+	if (q) { $("nhomDe").hidden = false; $("nhomDe").textContent = "Kết quả tìm kiếm · " + de.length + " đề"; }
 }
-document.querySelectorAll("#tabKhoi button").forEach(b => b.addEventListener("click", () => { KHOI = b.dataset.k; ghiNho("kexam_khoi", KHOI); veDe(); }));
+function denThu(id) {
+	THU = id || ""; TIM = ""; $("oTim").value = ""; ghiNho("kexam_thu_" + KHOI, THU); veDe();
+	const top = document.querySelector(".khung2").getBoundingClientRect().top + scrollY - 80; if (scrollY > top) scrollTo({ top, behavior: "smooth" });
+}
+$("manDe").addEventListener("click", e => { const b = e.target.closest("[data-thu]"); if (b) denThu(b.dataset.thu); });
+$("oTim").addEventListener("input", () => { TIM = $("oTim").value; veDe(); });
+document.querySelectorAll("#tabKhoi button").forEach(b => b.addEventListener("click", () => { KHOI = b.dataset.k; ghiNho("kexam_khoi", KHOI); THU = docNho("kexam_thu_" + KHOI) || ""; TIM = ""; $("oTim").value = ""; veDe(); }));
 async function taiDe() {
 	$("dsDe").innerHTML = '<div class="trong">Đang tải danh sách đề…</div>';
 	try {
-		const s = await getDocs(query(collection(db, "kexamMuc"), where("teacherId", "==", GV)));
+		const [s, c] = await Promise.all([getDocs(query(collection(db, "kexamMuc"), where("teacherId", "==", GV))), getDoc(doc(db, "kexamCay", GV)).catch(() => null)]);
+		try { CAY = c && c.exists() ? JSON.parse(c.data().cay || "{}") : {}; } catch (e) { CAY = {}; }
 		MUC = s.docs.map(d => d.data()).filter(m => ["10", "11", "12"].includes(String(m.khoi))).map(m => Object.assign(m, { khoi: String(m.khoi) }));
 		const gv = MUC.filter(m => m.ten1 || m.teacherName).sort((a, b) => (b.taoLuc || 0) - (a.taoLuc || 0))[0];
 		if (gv) $("tenGV").textContent = [gv.ten1 || gv.teacherName, gv.ten2].filter(Boolean).join(" · ");
+		if (KHOI) THU = docNho("kexam_thu_" + KHOI) || "";
 		veDe();
 	} catch (e) {
 		console.warn("K-Exam tải đề:", e);

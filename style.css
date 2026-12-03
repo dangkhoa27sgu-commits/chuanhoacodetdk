@@ -1736,6 +1736,69 @@ textarea.mdO { height: auto; padding: 10px 12px; resize: vertical; font-family: 
 .toSoMoi[hidden]{display:none}
 .toKETag{color:var(--luc,#2fcf8f);font-weight:700}
 .toKEChon .vdCong{margin-top:6px}
+.toLuoi .toKETen{grid-column:span 2}
+@media(max-width:700px){.toLuoi .toKETen{grid-column:auto}}
+/* K-Exam: cửa sổ Quản lý (cây thư mục + đề) */
+#toKEQL{position:fixed;inset:0;z-index:99998;background:rgba(6,12,22,.82);display:none;align-items:flex-start;justify-content:center;padding:28px 16px;overflow-y:auto}
+#toKEQL.mo{display:flex}
+#toKEQL .hop{width:100%;max-width:1200px;background:#0b1220;border:1px solid var(--vien,#2c3850);border-radius:18px;overflow:hidden;box-shadow:0 26px 70px rgba(0,0,0,.6)}
+#toKEQL .dau{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--vien,#2c3850);background:#0e1626}
+#toKEQL .dau b{font-size:16px}
+#toKEQL .dau .nut{margin-left:auto}
+#toKEQL .qlKhoi{display:flex;gap:4px;flex-wrap:wrap;padding:3px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+#toKEQL .qlKhoi button{border:0;background:transparent;color:#9aa7c2;font:700 13.5px/1 inherit;padding:8px 13px;border-radius:9px;cursor:pointer;transition:background-color .2s,color .2s}
+#toKEQL .qlKhoi button:hover{color:#ecfeff;background:rgba(94,235,255,.08)}
+#toKEQL .qlKhoi button i{font-style:normal;font-size:11px;margin-left:5px;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,.08)}
+#toKEQL .qlKhoi button.on{background:linear-gradient(135deg,#0ea5e9,#22d3ee);color:#04121f}
+#toKEQL .qlKhoi button.on i{background:rgba(4,18,31,.2)}
+#toKEQL .qlKhoi button.canh{color:#f5b301}
+#toKEQL .qlKhoi button.canh.on{background:#f5b301;color:#1a1200}
+#toKEQL .qlThan{display:grid;grid-template-columns:310px 1fr;min-height:440px}
+#toKEQL .qlTrai{border-right:1px solid var(--vien,#2c3850);padding:14px 12px;background:rgba(255,255,255,.015)}
+#toKEQL .qlCayDau{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 4px 10px}
+#toKEQL .qlCayDau b{font-size:13px;letter-spacing:.3px;color:#94a3b8;text-transform:uppercase}
+#toKEQL .qlCay,#toKEQL .qlCay ul{list-style:none;margin:0;padding:0}
+#toKEQL .qlNut{display:flex;align-items:center;gap:6px;min-height:36px;padding:4px 6px 4px calc(6px + var(--sau,0) * 18px);border-radius:10px;cursor:pointer;color:#cbd5e1;border:1px dashed transparent;transition:background-color .15s,border-color .15s}
+#toKEQL .qlNut:hover{background:rgba(94,235,255,.06)}
+#toKEQL .qlNut.on{background:rgba(94,235,255,.12);color:#ecfeff;box-shadow:inset 3px 0 0 #5eebff}
+#toKEQL.dangKeo .qlNut[data-tha]{border-color:rgba(94,235,255,.25)}
+#toKEQL .qlNut.thaVao{border-color:#5eebff!important;border-style:solid;background:rgba(94,235,255,.18);transform:translateX(2px)}
+#toKEQL .qlGap{width:18px;flex:none;border:0;background:none;color:#7c8aa5;cursor:pointer;padding:0;font-size:12px;text-align:center}
+#toKEQL .qlIc{flex:none;font-size:15px}
+#toKEQL .qlTen{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+#toKEQL .qlNut>i{font-style:normal;font-size:11px;color:#94a3b8;background:rgba(255,255,255,.06);padding:1px 7px;border-radius:99px;flex:none}
+#toKEQL .qlHanh{display:none;gap:2px;flex:none}
+#toKEQL .qlNut:hover .qlHanh,#toKEQL .qlNut.on .qlHanh{display:inline-flex}
+#toKEQL .qlNut:hover>i,#toKEQL .qlNut.on>i{display:none}
+#toKEQL .qlHanh button{border:0;background:rgba(255,255,255,.06);color:#cbd5e1;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:12px;line-height:24px;padding:0}
+#toKEQL .qlHanh button:hover{background:rgba(94,235,255,.22);color:#fff}
+#toKEQL .qlHanh button[data-ql="xoaThu"]:hover{background:rgba(255,107,107,.25)}
+#toKEQL .qlO{flex:1;min-width:0;padding:5px 9px!important;font-size:13.5px!important;height:auto}
+#toKEQL .qlMeo{margin:12px 6px 0;font-size:12px;color:#64748b}
+#toKEQL .qlPhai{padding:14px 18px 18px;min-width:0}
+#toKEQL .qlPhaiDau{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+#toKEQL .qlDuong{font-size:15px;color:#ecfeff}
+#toKEQL .qlDuong span{color:#64748b;margin:0 2px}
+#toKEQL .qlDuong em{font-style:normal;font-size:12px;font-weight:600;color:#94a3b8;margin-left:6px}
+#toKEQL .qlTim{width:230px;max-width:100%}
+#toKEQL .qlDe{display:flex;align-items:center;gap:12px;padding:11px 14px;margin-bottom:8px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025);transition:border-color .2s,background-color .2s,opacity .2s}
+#toKEQL .qlDe:hover{border-color:rgba(94,235,255,.3);background:rgba(94,235,255,.035)}
+#toKEQL .qlDe.an{opacity:.5}
+#toKEQL .qlDe.dangKeo{opacity:.35;border-style:dashed}
+#toKEQL .qlKeo{cursor:grab;color:#64748b;font-size:18px;user-select:none;flex:none}
+#toKEQL .qlKeo:active{cursor:grabbing}
+#toKEQL .qlDeTen{flex:1;min-width:0}
+#toKEQL .qlDeTen b{display:block;font-size:14.5px;line-height:1.35;color:#f1f5f9;overflow-wrap:anywhere}
+#toKEQL .qlDeTen .qlO{width:100%}
+#toKEQL .qlDeMeta{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12px;color:#94a3b8;margin-top:4px}
+#toKEQL .qlGoc{color:#f5b301}
+#toKEQL .qlDeNut{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;flex:none}
+#toKEQL .qlDeNut select{width:200px;padding:6px 8px!important;font-size:13px!important}
+#toKEQL .qlMat.on{color:#2fcf8f!important;border-color:rgba(47,207,143,.45)!important}
+#toKEQL .qlTrong{padding:18px;text-align:center;color:#94a3b8;font-size:13px;line-height:1.6;border:1px dashed rgba(255,255,255,.12);border-radius:12px;margin-top:10px}
+#toKEQL .qlGhi{padding:10px 20px;font-size:12px;color:#94a3b8;border-top:1px solid var(--vien,#2c3850);background:#0e1626}
+@media(max-width:1100px){#toKEQL .qlDe{flex-wrap:wrap}#toKEQL .qlDeTen{flex-basis:calc(100% - 40px)}#toKEQL .qlDeNut{width:100%;justify-content:flex-start;padding-left:30px}}
+@media(max-width:860px){#toKEQL .qlThan{grid-template-columns:1fr}#toKEQL .qlTrai{border-right:0;border-bottom:1px solid var(--vien,#2c3850)}#toKEQL .qlDe{flex-wrap:wrap}#toKEQL .qlDeNut{width:100%;justify-content:flex-start}#toKEQL .qlDeNut select{flex:1;min-width:0}#toKEQL .qlHanh{display:inline-flex}#toKEQL .qlNut>i{display:inline}}
 /* xem lại: hiện đáp án + lời giải (engine) */
 .thiAn{position:absolute!important;left:-99999px!important;top:0!important;width:860px!important}
 .thiCau.thiXL .thiDe .pa{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
