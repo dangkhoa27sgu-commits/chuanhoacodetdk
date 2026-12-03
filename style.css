@@ -2289,6 +2289,12 @@ textarea.mdO { height: auto; padding: 10px 12px; resize: vertical; font-family: 
 .kc .kcThuongHieuNho{display:flex;align-items:center;gap:8px;padding-right:8px;flex-shrink:0;cursor:pointer;background:none;border:0;color:inherit;font:inherit}
 .kc .kcThuongHieuNho img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 0 4px rgba(255,0,40,.95)) drop-shadow(0 0 12px rgba(220,0,30,.7))}
 .kc .kcThuongHieuNho span{font:800 24px/1 "Exo 2",sans-serif;letter-spacing:.02em}
+.kc .kcThuongHieuNho img{width:46px;height:46px}
+.kc .kcThuongHieuNho .kcThChu{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:-4px}
+.kc .kcThuongHieuNho .kcThPhu{font:700 9px/1 "Exo 2",sans-serif;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;color:#E9FDFF;text-shadow:0 0 6px rgba(94,235,255,.8),0 0 14px rgba(56,189,248,.45);transition:text-shadow .3s}
+.kc .kcThuongHieuNho:hover .kcThPhu{text-shadow:0 0 8px rgba(94,235,255,1),0 0 20px rgba(56,189,248,.8)}
+@media (max-width:1100px){.kc .kcThuongHieuNho .kcThPhu{font-size:7.5px;letter-spacing:.1em}}
+@media (max-width:640px){.kc .kcThuongHieuNho .kcThPhu{display:none}.kc .kcThuongHieuNho .kcThChu{margin-top:0}}
 .kc .kcTabs{display:flex;flex:1;gap:4px;overflow-x:auto;margin-left:4px}
 .kc .kcTab{position:relative;white-space:nowrap;border-radius:12px;padding:10px 16px;font:500 16px/1.2 "Be Vietnam Pro",sans-serif;color:#E2E8F0;background:transparent;border:0;cursor:pointer;transition:color .3s,text-shadow .3s,background-color .3s}
 .kc .kcTab:hover{color:#fff;background:rgba(255,255,255,.06);text-shadow:0 0 10px rgba(186,230,253,.9),0 0 22px rgba(94,235,255,.5)}
@@ -2412,11 +2418,12 @@ header.dau>.khung{max-width:1560px;display:flex!important;flex-wrap:nowrap;align
   backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:0 24px 60px -28px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.12)}
 header.dau .vach{display:none}
 .kmLogoDau{display:flex;align-items:center;gap:8px;flex-shrink:0;padding-right:6px;cursor:default}
-.kmLogoDau img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 0 4px rgba(255,0,40,.95)) drop-shadow(0 0 12px rgba(220,0,30,.7));transition:filter .3s}
-.kmLogoDau .kmLogoChu{display:flex;flex-direction:column;line-height:1}
+.kmLogoDau img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 0 4px rgba(255,0,40,.95)) drop-shadow(0 0 12px rgba(220,0,30,.7));transition:filter .3s}
+.kmLogoDau .kmLogoChu{display:flex;flex-direction:column;align-items:flex-start;line-height:1;margin-top:-4px}
 .kmLogoDau .ten{margin:0;font:800 24px/1 "Exo 2",sans-serif!important;color:var(--km-do)!important;text-shadow:0 0 4px rgba(255,0,40,.9),0 0 14px rgba(230,0,30,.85),0 0 32px rgba(200,0,25,.6);transition:text-shadow .3s}
 .kmLogoDau .ten b{color:inherit!important;font-weight:inherit}
-.kmLogoDau .mota{margin:4px 0 0!important;font:700 9.5px/1 "Exo 2",sans-serif!important;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:#E9FDFF!important;text-shadow:0 0 6px rgba(94,235,255,.8),0 0 14px rgba(56,189,248,.45)}
+.kmLogoDau .mota{margin:5px 0 0!important;font:700 9.5px/1 "Exo 2",sans-serif!important;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:#E9FDFF!important;text-shadow:0 0 6px rgba(94,235,255,.8),0 0 14px rgba(56,189,248,.45);transition:text-shadow .3s}
+.kmLogoDau:hover .mota{text-shadow:0 0 8px rgba(94,235,255,1),0 0 20px rgba(56,189,248,.8)}
 .kmLogoDau:hover img{filter:drop-shadow(0 0 6px rgba(255,0,40,1)) drop-shadow(0 0 20px rgba(235,0,30,1)) drop-shadow(0 0 40px rgba(210,0,25,.8))}
 .kmLogoDau:hover .ten{text-shadow:0 0 6px rgba(255,0,40,1),0 0 20px rgba(235,0,30,1),0 0 48px rgba(210,0,25,.9)}
 header.dau .tabKhung{flex:1;min-width:0;display:flex;justify-content:center}
@@ -2472,7 +2479,8 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:rgba
 /* Màn hình hẹp */
 #manCongCu{padding-top:16px}
 @media (max-width:1900px){.taiKhoan #emailNd{display:none}}
-@media (max-width:1560px){.kmLogoDau .mota{display:none}.tabChinh>button{padding:10px 10px!important;font-size:14px!important}.tabChinh>button small{display:none}}
+@media (max-width:1560px) and (min-width:1101px){.kmLogoDau .mota{font-size:8px!important;letter-spacing:.1em}}
+@media (max-width:1560px){.tabChinh>button{padding:10px 10px!important;font-size:14px!important}.tabChinh>button small{display:none}}
 @media (max-width:1100px){header.dau>.khung{flex-wrap:wrap}header.dau .tabKhung{order:3;flex-basis:100%;justify-content:flex-start}.taiKhoan{margin-left:auto!important}.taiKhoan #emailNd{display:none}}
 @media (prefers-reduced-motion:reduce){.nut,.tabChinh>button{transition:none!important}}
 
