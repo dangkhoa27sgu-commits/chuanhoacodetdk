@@ -228,6 +228,7 @@ async function vao(u) {
 	const ke = laKE(u), ten = ke ? (u.displayName || tenDNCua(u)) : (u.displayName || u.email || "Tài khoản");
 	$("tkChip").hidden = false; $("tkTen").textContent = ten; $("tkDN").textContent = ke ? tenDNCua(u) : (u.email || "");
 	$("tkAv").textContent = (ten.trim().split(/\s+/).pop() || "?")[0].toUpperCase();
+	$("chaoTen").textContent = ke || u.displayName ? (ten.trim().split(/\s+/).pop() || "bạn") : "bạn";
 	man("manDe");
 	if (ke && !DANG_DN) damBaoHoSo(u);
 	await taiDe();

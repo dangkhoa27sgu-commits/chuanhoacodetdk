@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#03060f">
 <title>K-Exam — Thi Online</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Exo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kexam.css?v=20261203c">
+<link rel="stylesheet" href="kexam.css?v=20261203d">
 </head>
 <body>
 <header class="dau">
@@ -57,6 +57,10 @@
 
 	<!-- danh sách đề -->
 	<section class="man" id="manDe" hidden>
+		<div class="chao">
+			<h1>Chào <em id="chaoTen">bạn</em> đến với K-Exam, luyện đề ngay thôi!</h1>
+			<p class="khau">“Không có bài toán nào không giải được. Chúng ta phải biết và sẽ biết.”</p>
+		</div>
 		<div class="thanh">
 			<div class="khoi" role="tablist" id="tabKhoi">
 				<button type="button" role="tab" data-k="10">Khối 10 <i></i></button>
@@ -80,6 +84,7 @@
 	</section>
 </main>
 <footer>K-Exam · hệ thống thi online của <b>KMath</b></footer>
-<script type="module" src="kexam.js?v=20261203c"></script>
+<script src="kexam-nen.js?v=20261203d" defer></script>
+<script type="module" src="kexam.js?v=20261203d"></script>
 </body>
 </html>
