@@ -155,7 +155,7 @@ async function taiDe() {
 		const s = await getDocs(query(collection(db, "kexamMuc"), where("teacherId", "==", GV)));
 		MUC = s.docs.map(d => d.data()).filter(m => ["10", "11", "12"].includes(String(m.khoi))).map(m => Object.assign(m, { khoi: String(m.khoi) }));
 		const gv = MUC.filter(m => m.ten1 || m.teacherName).sort((a, b) => (b.taoLuc || 0) - (a.taoLuc || 0))[0];
-		if (gv) $("tenGV").textContent = [gv.ten1 || gv.teacherName, gv.ten2].filter(Boolean).join(" · ") || "Thi Online";
+		if (gv) $("tenGV").textContent = [gv.ten1 || gv.teacherName, gv.ten2].filter(Boolean).join(" · ");
 		veDe();
 	} catch (e) {
 		console.warn("K-Exam tải đề:", e);

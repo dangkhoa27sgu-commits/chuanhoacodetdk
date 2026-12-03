@@ -16,12 +16,20 @@ body { background: var(--nen); color: var(--chu); font: 15px/1.5 "Be Vietnam Pro
 button, input { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 
-.dau { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; background: var(--the); border-bottom: 1px solid var(--vien); }
-.thuongHieu { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.thuongHieu .logo { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #fff; background: linear-gradient(135deg, var(--chinh), var(--luc)); }
-.thuongHieu b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.2px; }
-.thuongHieu span { display: block; font-size: 13px; color: var(--phu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.thuongHieu div { min-width: 0; }
+/* đầu trang luôn nền tối để logo neon nổi như KMath */
+.dau { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: #0b1220; color: #e8eefb; border-bottom: 1px solid #1d2840; }
+.thuongHieu { display: flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; color: inherit; }
+.thuongHieu .logo { width: 46px; height: 46px; flex: none; object-fit: contain; filter: drop-shadow(0 0 4px rgba(255, 0, 40, .95)) drop-shadow(0 0 12px rgba(220, 0, 30, .7)); transition: filter .3s; }
+.thChu { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; margin-top: -4px; }
+.thChu b { font: 800 24px/1 "Exo 2", sans-serif; letter-spacing: .02em; color: #E8001C; text-shadow: 0 0 4px rgba(255, 0, 40, .9), 0 0 14px rgba(230, 0, 30, .85), 0 0 32px rgba(200, 0, 25, .6); transition: text-shadow .3s, color .3s; }
+.thChu small { font: 700 9px/1 "Exo 2", sans-serif; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; color: #E9FDFF; text-shadow: 0 0 6px rgba(94, 235, 255, .8), 0 0 14px rgba(56, 189, 248, .45); transition: text-shadow .3s; }
+.thuongHieu:hover .logo { filter: drop-shadow(0 0 6px rgba(255, 0, 40, 1)) drop-shadow(0 0 20px rgba(235, 0, 30, 1)) drop-shadow(0 0 40px rgba(210, 0, 25, .8)); }
+.thuongHieu:hover .thChu b { color: #F5001E; text-shadow: 0 0 6px rgba(255, 0, 40, 1), 0 0 20px rgba(235, 0, 30, 1), 0 0 48px rgba(210, 0, 25, .9); }
+.thuongHieu:hover .thChu small { text-shadow: 0 0 8px rgba(94, 235, 255, 1), 0 0 20px rgba(56, 189, 248, .8); }
+#tenGV { font-size: 12px; color: #97a4bf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#tenGV:empty { display: none; }
+.dau .tkTen span { color: #97a4bf; }
+.dau .nutPhu { background: #111a2c; border-color: #26324a; color: #e8eefb; }
 .tk { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .tk .av { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--luc-nen); color: var(--luc); }
 .tkTen { min-width: 0; text-align: right; }
@@ -90,6 +98,11 @@ footer { text-align: center; font-size: 12.5px; color: var(--phu); padding: 16px
 
 @media (max-width: 600px) {
 	.dau { padding: 10px 16px; }
+	.thuongHieu .logo { width: 40px; height: 40px; }
+	.thChu b { font-size: 21px; }
+	.thChu small { font-size: 7.5px; letter-spacing: .1em; }
+	.tk .av { display: none; }
+	.dau .nutPhu { padding: 6px 9px; font-size: 12px; }
 	main { padding: 18px 16px 32px; }
 	.tkTen { display: none; }
 	.khoi { width: 100%; }
