@@ -8188,25 +8188,54 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			s2 = s2.replace(/\\begin\{(tabular|array)\}[\s\S]*?\\end\{\1\}/g, m => { bangs.push(m); return "\u0000" + (bangs.length - 1) + "\u0000"; });
 			s2 = s2.replace(/(?<!\\)%[^\n]*/g, "")
 				.replace(/\\(begin|end)\{(center|flushleft|flushright|minipage|itemize|enumerate)\}(\{[^}]*\}|\[[^\]]*\])?/g, " ")
-				.replace(/\\(immini|impicinpar|centering|noindent|par|medskip|smallskip|bigskip|hfill|vfill|item)\b/g, " ")
+				.replace(/\\(immini|impicinpar|centering|noindent|par|medskip|smallskip|bigskip|hfill|vfill|item|break|newline|linebreak)\b/g, " ")
 				.replace(/\\(vspace|hspace)\*?\s*\{[^}]*\}/g, " ")
 				.replace(/\\(textbf|textit|emph|text|mathrm|mbox|underline)\s*\{([^{}]*)\}/g, "$2")
+				.replace(/\\rq\s*\\rq\s*\{\}/g, "\\rq\\rq ")
 				.replace(/\\\\/g, " ")
 				.replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, " ").trim();
 			return s2.replace(/\u0000(\d+)\u0000/g, (m, i) => bangs[+i]);
 		}
 		function donDap(o) {
-			return String(o || "").replace(/\\True\b/g, "").replace(/(?<!\\)%[^\n]*/g, "")
+			return String(o || "").replace(/\\True\b/g, "").replace(/(?<!\\)%[^\n]*/g, "").replace(/\\(break|newline|linebreak)\b/g, " ").replace(/\\rq\s*\\rq\s*\{\}/g, "\\rq\\rq ")
 				.replace(/\\(textbf|textit|emph|text|mathrm|mbox)\s*\{([^{}]*)\}/g, "$2")
 				.replace(/\\\\/g, " ").replace(/[ \t]+/g, " ").trim();
 		}
-		function parseEx(than) {
+		const RE_TIKZ = /\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/g;
+		// \immini{đề}{hình} / \impicinpar{…}{…} → nối hai nhóm (hình đã được tách riêng)
+		function moImmini(s) {
+			for (let n = 0; n < 20; n++) {
+				const m = /\\(immini|impicinpar)\s*(\[[^\]]*\])?\s*\{/.exec(s); if (!m) break;
+				const g1 = layNhom(s, m.index + m[0].length - 1); let k = g1.het; while (k < s.length && /\s/.test(s[k])) k++;
+				let g2 = { noi: "", het: k }; if (s[k] === "{") g2 = layNhom(s, k);
+				s = s.slice(0, m.index) + g1.noi + " " + g2.noi + s.slice(g2.het);
+			}
+			return s;
+		}
+		/* coHinh = true: nhận cả câu có hình TikZ (hình được vẽ thành ảnh ở bước sau, mã TikZ nằm trong q.hinhTikz) */
+		function parseEx(than, coHinh) {
 			const lo = QB.loai(than);
-			if (lo !== "tn" && lo !== "tln") return null;
-			if (/\\begin\{tikzpicture\}|includegraphics|\\tikz\b/.test(than)) return null; // có hình: game không vẽ được
+			if (lo !== "tn" && lo !== "tln" && lo !== "ds") return null;
+			if (/includegraphics|\\tikz\b/.test(than)) return null; // ảnh ngoài / \tikz nội dòng: game không có
+			const tikz = QB.boLG(than).match(RE_TIKZ) || [];
+			if (tikz.length && !coHinh) return null;
 			let lg = ""; const im = than.search(/\\loigiai\s*\{/);
-			if (im >= 0) { const b = than.indexOf("{", im); lg = donDe(layNhom(than, b).noi); } // giữ trọn lời giải, không cắt ngắn
-			const body = QB.boLG(than);
+			if (im >= 0) { const b = than.indexOf("{", im); lg = donDe(moImmini(layNhom(than, b).noi.replace(RE_TIKZ, " "))); } // giữ trọn lời giải, hình trong lời giải bỏ qua
+			const body = moImmini(QB.boLG(than).replace(RE_TIKZ, " "));
+			const q = parseThan(lo, body, lg); if (!q) return null;
+			if ([].concat(q.pa || [], q.y || []).some(o => !String(o).trim())) return null; // phương án là hình → không chơi được
+			if (tikz.length) q.hinhTikz = tikz;
+			return q;
+		}
+		function parseThan(lo, body, lg) {
+			if (lo === "ds") {
+				const cm = body.search(/\\choiceTF\b/); if (cm < 0) return null;
+				const mt = body.slice(cm).match(/^\\choiceTF(\s*\[[^\]]*\])?/); let q = cm + mt[0].length; const y = [];
+				while (y.length < 4) { while (q < body.length && /\s/.test(body[q])) q++; if (body[q] !== "{") break; const g = layNhom(body, q); y.push(g.noi); q = g.het; }
+				if (y.length !== 4) return null;
+				const de = donDe(body.slice(0, cm)); if (!de) return null;
+				return { de, loai: "ds", y: y.map(donDap), dungDS: y.map(o => /\\True\b/.test(o)), lg };
+			}
 			if (lo === "tn") {
 				const cm = body.search(/\\choice(TF)?\b/); if (cm < 0) return null;
 				const mt = body.slice(cm).match(/^\\choice(TF)?(\s*\[[^\]]*\])?/); let q = cm + mt[0].length;
@@ -8226,9 +8255,11 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 		function parseLatex(src) {
 			let ds = []; try { ds = QB.tachEx(src || ""); } catch (e) { ds = []; }
 			if (!ds.length && /\\choice|\\shortans/.test(src || "")) ds = [{ than: src }]; // dán 1 câu không có \begin{ex}
-			const ra = []; ds.forEach(x => { const c = parseEx(x.than != null ? x.than : x.raw || ""); if (c) ra.push(c); });
+			const ra = []; ds.forEach(x => { const c = parseEx(x.than != null ? x.than : x.raw || ""); if (c) ra.push(ganID(c, x.id)); });
 			return ra;
 		}
+		// ID dạng [2D1H2-1]: ký tự thứ 4 là mức độ N/H/V/C → muc 1..4 (game chọn quái theo mức + loại câu)
+		function ganID(c, id) { id = String(id || "").trim(); if (!id) return c; c.id = id; const m = /^\d[A-Z]\d([NHVC])/i.exec(id); if (m) c.muc = { N: 1, H: 2, V: 3, C: 4 }[m[1].toUpperCase()]; return c; }
 		function demLatex(src) { let n = 0; try { n = QB.tachEx(src || "").length; } catch (e) { } if (!n && /\\choice|\\shortans/.test(src || "")) n = 1; return n; }
 
 		/* ---------- dữ liệu ải ---------- */
@@ -8240,19 +8271,63 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 		/* ---------- nạp cả đề từ file .tex ---------- */
 		function docFile(inp) { return new Promise(res => { const f = inp && inp.files && inp.files[0]; if (!f) { res(""); return; } const r = new FileReader(); r.onload = () => res(r.result || ""); r.onerror = () => res(""); r.readAsText(f, "utf-8"); }); }
 		function mucTheoViTri(i, n) { return Math.min(4, 1 + Math.floor(i / Math.max(1, Math.ceil(n / 4)))); }
+		/* vẽ một hình TikZ thành ảnh nhỏ (WebP nền trắng) để game hiện được — dùng bộ vẽ TikZ của KMath */
+		async function anhTikz(code) {
+			const T = window.__TDK || window.TDK; if (!T || typeof T.veTikz !== "function") throw new Error("bộ vẽ hình chưa sẵn sàng (cần đăng nhập)");
+			const r = await Promise.race([T.veTikz(code, { doPhanGiai: 2 }), new Promise((_, no) => setTimeout(() => no(new Error("vẽ quá lâu")), 40000))]);
+			if (!r || r.loi || !(r.png || r.svg)) throw new Error((r && r.loi) || "không vẽ được");
+			const url = URL.createObjectURL(r.png ? new Blob([r.png], { type: "image/png" }) : new Blob([r.svg], { type: "image/svg+xml" }));
+			try {
+				const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("ảnh hình hỏng")); i.src = url; });
+				const wHien = r.wPt ? Math.round(r.wPt * 1.333) : 0; // độ rộng hiển thị (px CSS) theo kích thước thật của hình
+				let w0 = im.naturalWidth || (wHien * 2) || 600, h0 = im.naturalHeight || Math.round(w0 * 0.75);
+				const k = Math.min(1, 640 / w0), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
+				const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+				let u = c.toDataURL("image/webp", 0.85); if (!/^data:image\/webp/.test(u)) u = c.toDataURL("image/jpeg", 0.88);
+				return { u, w: Math.min(560, wHien || Math.round(c.width / 2)) };
+			} finally { URL.revokeObjectURL(url); }
+		}
+		/* Luyện tập: mỗi \begin{ex}…\end{ex} = 1 câu = 1 ải (TN, Đúng/Sai, Trả lời ngắn; câu có hình TikZ được vẽ thành ảnh) */
 		async function tachDe() {
-			const sC = await docFile($c("cpFileChinh")), sD = await docFile($c("cpFileDP"));
-			if (!sC.trim()) { toastCP("⚠ Chưa chọn file đề chính."); return; }
-			const A = parseLatex(sC), B = parseLatex(sD);
-			if (!A.length) { $c("cpNapTT").textContent = "✗ Không thấy câu hợp lệ (cần \\begin{ex}…\\end{ex} trắc nghiệm/trả lời ngắn)"; $c("cpNapTT").className = "cpAiTrangThai loi"; return; }
+			const tt = $c("cpNapTT"), nut = $c("cpTachDe"), bao = (t, kieu) => { tt.textContent = t; tt.className = "cpAiTrangThai" + (kieu ? " " + kieu : ""); };
+			const sC = await docFile($c("cpFileChinh"));
+			if (!sC.trim()) { toastCP("⚠ Chưa chọn file đề .tex."); return; }
+			let exs = []; try { exs = QB.tachEx(sC); } catch (e) { exs = []; }
+			if (!exs.length) { bao("✗ Không thấy câu nào dạng \\begin{ex}…\\end{ex} trong file.", "loi"); return; }
+			const A = [], bo = [];
+			exs.forEach((x, i) => { const q = parseEx(x.than != null ? x.than : x.raw || "", true); if (q) { q.so = i + 1; A.push(ganID(q, x.id)); } else bo.push({ so: i + 1, ly: lyBo(x.than || "") }); });
+			if (!A.length) { bao("✗ " + exs.length + " câu nhưng không câu nào chơi được (" + bo.map(b => "Câu " + b.so + ": " + b.ly).slice(0, 3).join("; ") + ")", "loi"); return; }
 			if (AI.some(a => cauCua(a).length) && !confirm("Thay toàn bộ các ải hiện có bằng " + A.length + " câu từ file?")) return;
-			const n = A.length;
-			AI = A.map((q, i) => ({ ten: "Câu " + (i + 1), muc: mucTheoViTri(i, n), boss: (i === n - 1) || ((i + 1) % 10 === 0), bossIco: ((i) % 6) + 1, latex: "", cauNH: [q].concat(B[i] ? [B[i]] : []) }));
-			for (let j = n; j < B.length; j++) AI[j % n].cauNH.push(B[j]); // dự phòng dư → rải vòng
+			const coHinh = A.filter(q => q.hinhTikz), tong = coHinh.reduce((s, q) => s + q.hinhTikz.length, 0);
+			nut.disabled = true;
+			try {
+				let xong = 0;
+				for (const q of coHinh) {
+					q.hinh = [];
+					for (const h of q.hinhTikz) {
+						bao("⏳ Đang vẽ hình " + (++xong) + "/" + tong + " (câu " + q.so + ")…");
+						try { q.hinh.push(await anhTikz(h)); } catch (e) { q.loiHinh = e.message; break; }
+					}
+				}
+			} finally { nut.disabled = false; }
+			const tot = A.filter(q => { if (q.loiHinh) { bo.push({ so: q.so, ly: "không vẽ được hình (" + q.loiHinh + ")" }); return false; } return true; });
+			tot.forEach(q => { delete q.hinhTikz; delete q.loiHinh; });
+			if (!tot.length) { bao("✗ Không vẽ được hình nào — " + (bo[0] ? bo[0].ly : ""), "loi"); return; }
+			const n = tot.length, TEN = { tn: "TN", ds: "ĐS", tln: "TLN" };
+			AI = tot.map((q, i) => { const muc = q.muc || mucTheoViTri(i, n), so = q.so; delete q.so;
+				return { ten: "Câu " + so + " · " + TEN[q.loai], muc, boss: muc >= 3 || i === n - 1, bossIco: (i % 6) + 1, giay: 0, latex: "", cauNH: [q] }; });
 			veAi();
-			$c("cpNapTT").textContent = "✓ Tách " + n + " câu → " + n + " ải" + (B.length ? (" · dự phòng " + B.length + " câu") : "");
-			$c("cpNapTT").className = "cpAiTrangThai ok";
-			toastCP("Đã tách " + n + " câu thành " + n + " ải" + (B.length ? ", kèm đề dự phòng." : "."));
+			const dem = l => tot.filter(q => q.loai === l).length;
+			bao("✓ " + exs.length + " câu → " + n + " ải (" + dem("tn") + " TN · " + dem("ds") + " ĐS · " + dem("tln") + " TLN" + (coHinh.length ? ", " + tot.filter(q => q.hinh).length + " câu có hình" : "") + ")"
+				+ (bo.length ? " · bỏ " + bo.length + ": " + bo.sort((x, y) => x.so - y.so).map(b => "câu " + b.so + " – " + b.ly).join("; ") : ""), bo.length ? "" : "ok");
+			toastCP("Đã tách " + n + " câu thành " + n + " ải" + (bo.length ? " (bỏ " + bo.length + " câu không chơi được)." : "."));
+		}
+		function lyBo(than) {
+			const lo = QB.loai(than);
+			if (lo === "tl") return "câu tự luận (không có \\choice / \\choiceTF / \\shortans)";
+			if (/includegraphics/.test(than)) return "có ảnh chèn ngoài (\\includegraphics)";
+			if (/\\tikz\b/.test(than)) return "có hình \\tikz nội dòng";
+			return "phương án là hình hoặc thiếu nội dung";
 		}
 		function tenTep(inp, nhan) { const f = inp.files && inp.files[0]; $c(nhan).textContent = f ? f.name : "Chưa chọn"; }
 
@@ -8485,7 +8560,6 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			$c("cpPhut").addEventListener("input", luu);
 			$c("cpThemAi").addEventListener("click", () => { AI.push(aiMoi()); veAi(); });
 			$c("cpFileChinh").addEventListener("change", () => tenTep($c("cpFileChinh"), "cpTenChinh"));
-			$c("cpFileDP").addEventListener("change", () => tenTep($c("cpFileDP"), "cpTenDP"));
 			$c("cpTachDe").addEventListener("click", tachDe);
 			$c("cpDsAi").addEventListener("input", e => {
 				const card = e.target.closest(".cpAi"); if (!card) return; const i = +card.dataset.i, k = e.target.dataset.k; if (k == null) return;

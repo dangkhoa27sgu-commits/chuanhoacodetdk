@@ -272,6 +272,8 @@ button.chip:hover{border-color:var(--cyan)}
 .loeTrang{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;background:#fff;animation:loeA .45s ease-out forwards}
 @keyframes loeA{from{opacity:.85}to{opacity:0}}
 .cauLua{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:4;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--m) 45%,transparent 72%);box-shadow:0 0 24px var(--m)}
+.hinhCau{margin:10px auto 2px;padding:8px;max-width:100%;width:fit-content;border-radius:12px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.hinhCau img{display:block;max-width:100%;height:auto;margin:0 auto}
 .sanDanh.quaiMoi .keDich{animation:quaiVaoA .7s cubic-bezier(.3,1.5,.5,1) both}
 .dsDong.ok{border-color:var(--luc);background:rgba(53,240,166,.10)}
 .dsDong.sai{border-color:var(--do);background:rgba(255,77,109,.10)}
@@ -1368,7 +1370,7 @@ function hoiCau(){
   const c=D.cau; veVatPham();
   const muc=c.muc||D.man.muc||1, xp=xpCau(c);
   $('dChip').innerHTML='<span class="chipM kn">Câu '+(D.k+1)+'/'+D.ds.length+' · '+TEN_NGAN[loaiCau(c)]+'</span><span class="chipM m'+muc+'">'+(TEN_MUC[muc]||'')+'</span><span class="chipM kn">+'+xp+' KN'+(D.dich.boss?' · ×2':'')+'</span>';
-  veLatex($('deBai'), c.de);
+  veLatex($('deBai'), c.de); veHinh($('deBai'), c.hinh);
   const pa=$('pa'); pa.innerHTML='';
   if(c.loai==='tln'){
     pa.classList.remove('luoi2');
@@ -1552,7 +1554,7 @@ function dungPham(k){
 
 /* ===== THẮNG ẢI ===== */
 function ghiNhatKi(ok){ const c=D.cau; if(!c||D.daGhi) return; D.daGhi=true;
-  D.nhatKi.push({de:c.de,pa:c.pa,dung:c.dung,loai:loaiCau(c),dapAn:c.dapAn,y:c.y,dungDS:c.dungDS,dsChon:D.dsChon?D.dsChon.slice():null,lg:c.lg,ok,chonSai:(D.chonSai||[]).slice(),nhapSai:(D.nhapSai||[]).slice()}); }
+  D.nhatKi.push({de:c.de,hinh:c.hinh,pa:c.pa,dung:c.dung,loai:loaiCau(c),dapAn:c.dapAn,y:c.y,dungDS:c.dungDS,dsChon:D.dsChon?D.dsChon.slice():null,lg:c.lg,ok,chonSai:(D.chonSai||[]).slice(),nhapSai:(D.nhapSai||[]).slice()}); }
 /* sao của ải theo tổng số lần sai (TN: lần chọn sai · ĐS: ý sai · TLN: câu sai) */
 const saoCua=d=>d.soSai===0?3:d.soSai<=3?2:1;
 function thangAi(){
@@ -1657,7 +1659,7 @@ function veMotLG(t,k,i){
   const h=el('div','lgCau'+(k.ok?'':' sai'));
   h.textContent='CÂU '+(i+1)+' · '+(TEN_PHAN[k.loai]||'').toUpperCase()+' · '+(k.ok?(sai?'✓ ĐÚNG SAU '+(sai+1)+' LẦN':'✓ ĐÚNG'):(k.loai==='ds'&&k.dsChon?'✗ ĐÚNG '+k.dsChon.filter((v,j)=>v===!!(k.dungDS||[])[j]).length+'/4 Ý':'✗ CHƯA ĐÚNG'));
   t.appendChild(h);
-  const de=el('div','lgKhoi'); de.innerHTML='<div class="nhanK">ĐỀ BÀI</div><div></div>'; t.appendChild(de); veLatex(de.lastChild,k.de);
+  const de=el('div','lgKhoi'); de.innerHTML='<div class="nhanK">ĐỀ BÀI</div><div></div>'; t.appendChild(de); veLatex(de.lastChild,k.de); veHinh(de.lastChild,k.hinh);
   const ss=el('div','soSanh'); t.appendChild(ss);
   const them=(cls,nhan,noi)=>{ const o=el('div',cls); o.innerHTML='<small>'+nhan+'</small><div></div>'; ss.appendChild(o); veLatex(o.lastChild,noi); return o; };
   if(k.loai==='ds'){
@@ -1836,6 +1838,11 @@ function veLatex(elm, src){ if(!elm) return; src=''+(src||''); try{src=src.norma
   let h; try{ h=vanBanHTML(src); }catch(e){ console.warn('veLatex',e); h=escHTML(src); }
   elm.innerHTML=h; rend(elm);
 }
+/* hình minh hoạ của câu (ảnh vẽ sẵn từ TikZ khi thầy cô nạp đề) — chỉ nhận ảnh data:image */
+function veHinh(elm, ds){ if(!elm||!Array.isArray(ds)) return;
+  ds.forEach(h=>{ const u=typeof h==='string'?h:(h&&h.u); if(!/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(u||'')) return;
+    const b=el('div','hinhCau'), im=document.createElement('img'); im.src=u; im.alt='Hình minh hoạ'; im.loading='lazy';
+    if(h&&+h.w>0) im.style.width=Math.min(+h.w,560)+'px'; b.appendChild(im); elm.appendChild(b); }); }
 function rend(node){ if(window.renderMathInElement){ try{renderMathInElement(node,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false}],throwOnError:false,macros:KMACRO});}catch(e){} } }
 
 /* ===== CĂN CỨ / CHIẾN TRƯỜNG (chế độ Cày) ===== */

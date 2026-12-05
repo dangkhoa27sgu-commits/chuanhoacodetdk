@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
@@ -1147,10 +1147,9 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 				</div>
 
 				<div class="cpNapDe">
-					<div class="cpNapDau"><b>⚡ Nạp cả đề từ file <code>.tex</code></b><span class="cpGhi">tự nhận diện gói <code>ex</code> và tách mỗi câu thành 1 ải</span></div>
+					<div class="cpNapDau"><b>⚡ Nạp cả đề từ file <code>.tex</code></b><span class="cpGhi">mỗi <code>\begin{ex}…\end{ex}</code> là 1 câu = 1 ải · nhận Trắc nghiệm, Đúng/Sai, Trả lời ngắn · hình TikZ tự vẽ thành ảnh</span></div>
 					<div class="cpNapHang">
-						<label class="cpTep"><span>📄 Đề chính</span><input type="file" id="cpFileChinh" accept=".tex,.txt"><em id="cpTenChinh">Chưa chọn</em></label>
-						<label class="cpTep"><span>🛡️ Đề dự phòng <i>(tuỳ chọn)</i></span><input type="file" id="cpFileDP" accept=".tex,.txt"><em id="cpTenDP">Chưa chọn</em></label>
+						<label class="cpTep"><span>📄 File đề</span><input type="file" id="cpFileChinh" accept=".tex,.txt"><em id="cpTenChinh">Chưa chọn</em></label>
 					</div>
 					<div class="cpNapHang">
 						<button class="vt3NutChinh nho" type="button" id="cpTachDe">✂ Tách thành các ải</button>
@@ -2086,7 +2085,7 @@ Lớp: ...</textarea></div>
 <script src="tronde-goi.js?v=20261124u"></script>
 <script src="prompt-ai.js?v=20261202c"></script>
 <script src="tai-lieu.js?v=20261202d"></script>
-<script src="app.js?v=20261203d"></script>
+<script src="app.js?v=20261205b"></script>
 
 </body>
 </html>
