@@ -10302,20 +10302,27 @@ async function thiChay(ma) {
 		function g_layNhom(s, b) { let d = 0; for (let k = b; k < s.length; k++) { const ch = s[k]; if (ch === "\\") { k++; continue; } if (ch === "{") d++; else if (ch === "}" && --d === 0) return { noi: s.slice(b + 1, k), het: k + 1 }; } return { noi: s.slice(b + 1), het: s.length }; }
 		function g_donDe(s) { let s2 = String(s || ""); const bg = []; s2 = s2.replace(/\\begin\{(tabular|array)\}[\s\S]*?\\end\{\1\}/g, m => { bg.push(m); return "\u0000" + (bg.length - 1) + "\u0000"; }); s2 = s2.replace(/(?<!\\)%[^\n]*/g, "").replace(/\\(begin|end)\{(center|flushleft|flushright|minipage|itemize|enumerate)\}(\{[^}]*\}|\[[^\]]*\])?/g, " ").replace(/\\(immini|impicinpar|centering|noindent|par|medskip|smallskip|bigskip|hfill|vfill|item)\b/g, " ").replace(/\\(vspace|hspace)\*?\s*\{[^}]*\}/g, " ").replace(/\\(textbf|textit|emph|text|mathrm|mbox|underline)\s*\{([^{}]*)\}/g, "$2").replace(/\\\\/g, " ").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, " ").trim(); return s2.replace(/\u0000(\d+)\u0000/g, (m, i) => bg[+i]); }
 		function g_donDap(o) { return String(o || "").replace(/\\True\b/g, "").replace(/(?<!\\)%[^\n]*/g, "").replace(/\\(textbf|textit|emph|text|mathrm|mbox)\s*\{([^{}]*)\}/g, "$2").replace(/\\\\/g, " ").replace(/[ \t]+/g, " ").trim(); }
-		function g_parseEx(than) { const lo = QB.loai(than); if (lo !== "tn" && lo !== "tln") return null; if (/\\begin\{tikzpicture\}|includegraphics|\\tikz\b/.test(than)) return null;
+		function g_parseEx(than) { const lo = QB.loai(than); if (lo !== "tn" && lo !== "tln" && lo !== "ds") return null; if (/\\begin\{tikzpicture\}|includegraphics|\\tikz\b/.test(than)) return null;
 			let lg = ""; const im = than.search(/\\loigiai\s*\{/); if (im >= 0) { const b = than.indexOf("{", im); lg = g_donDe(g_layNhom(than, b).noi); }
 			const body = QB.boLG(than);
+			if (lo === "ds") { const cm = body.search(/\\choiceTF\b/); if (cm < 0) return null; const mt = body.slice(cm).match(/^\\choiceTF(\s*\[[^\]]*\])?/); let q = cm + mt[0].length; const y = [];
+				while (y.length < 4) { while (q < body.length && /\s/.test(body[q])) q++; if (body[q] !== "{") break; const g = g_layNhom(body, q); y.push(g.noi); q = g.het; }
+				if (y.length !== 4) return null; const de = g_donDe(body.slice(0, cm)); if (!de) return null;
+				return { de, loai: "ds", y: y.map(g_donDap), dungDS: y.map(o => /\\True\b/.test(o)), lg }; }
 			if (lo === "tn") { const cm = body.search(/\\choice(TF)?\b/); if (cm < 0) return null; const mt = body.slice(cm).match(/^\\choice(TF)?(\s*\[[^\]]*\])?/); let q = cm + mt[0].length; const opts = [];
 				while (opts.length < 6) { while (q < body.length && /\s/.test(body[q])) q++; if (body[q] !== "{") break; const g = g_layNhom(body, q); opts.push(g.noi); q = g.het; }
 				if (opts.length < 2) return null; let dung = opts.findIndex(o => /\\True\b/.test(o)); if (dung < 0) dung = 0; const de = g_donDe(body.slice(0, cm)); if (!de) return null; return { de, loai: "tn", pa: opts.map(g_donDap), dung, lg }; }
 			const sm = body.search(/\\shortans\b/); const de = g_donDe(sm < 0 ? body : body.slice(0, sm)); if (!de) return null; let dap = "";
 			if (sm >= 0) { const mt = body.slice(sm).match(/^\\shortans(\s*\[[^\]]*\])?/); let q = sm + mt[0].length; while (q < body.length && /\s/.test(body[q])) q++; if (body[q] === "{") dap = g_layNhom(body, q).noi; }
 			return { de, loai: "tln", dapAn: g_donDap(dap).replace(/^\$|\$$/g, ""), lg }; }
-		function g_parse(raw) { try { const x = QB.tachEx(raw)[0]; if (!x) { return /\\choice|\\shortans/.test(raw) ? g_parseEx(raw) : null; } return g_parseEx(x.than != null ? x.than : raw); } catch (e) { return null; } }
+		function g_parse(raw) { try { const x = QB.tachEx(raw)[0]; if (!x) { return /\\choice|\\shortans/.test(raw) ? g_parseEx(raw) : null; } const q = g_parseEx(x.than != null ? x.than : raw); if (q && x.id) q.id = x.id; return q; } catch (e) { return null; } }
+		// câu có công thức hỏng (dấu $ lẻ, hoặc bị cắt cụt còn "\" ở cuối — thường do mất phần sau dấu %) thì không đưa vào game
+		function g_loiCT(q) { return [q.de].concat(q.pa || [], q.y || []).some(s => { s = String(s || ""); return /(^|[^\\])\\\s*$/.test(s) || (s.replace(/\\\$/g, "").match(/\$/g) || []).length % 2 === 1; }); }
 		function dungBoGame() { const C = cay(), mucSo = { N: 1, H: 2, V: 3, C: 4 }, lopKey = { "0": "10", "1": "11", "2": "12" };
-			const cayG = {}; let tong = 0, boQua = 0, chuaPL = 0;
+			const cayG = {}; let tong = 0, boQua = 0, chuaPL = 0, loiCT = 0; const dsLoi = [];
 			ALL.forEach(c => { if (!c.lop || !(c.lop in lopKey)) { chuaPL++; return; } const q = g_parse(c.raw); if (!q) { boQua++; return; } q.muc = mucSo[c.muc] || 1;
-				const L = lopKey[c.lop], mc = QB.maChuong(c), mb = c.bai ? QB.maBai(c) : mc + "-0";
+				if (g_loiCT(q)) { loiCT++; dsLoi.push(q.id || "?"); return; }
+				const L = lopKey[c.lop], mc = QB.maChuong(c), mb = c.bai ? QB.maBai(c) : mc + "-0"; if (!q.id) q.id = mc;
 				((cayG[L] = cayG[L] || {})[mc] = cayG[L][mc] || {})[mb] = cayG[L][mc][mb] || []; cayG[L][mc][mb].push(q); tong++; });
 			const kho = {}; let ico = 0;
 			["10", "11", "12"].forEach(L => { if (!cayG[L]) return; const lopObj = {};
@@ -10324,13 +10331,14 @@ async function thiChay(ma) {
 					if (ais.length) { const b = ais[ais.length - 1]; b.boss = true; b.ten = b.ten + " (Trùm)"; b.muc = Math.min(4, b.muc + 1); b.giay = 30 + 30 * b.muc; b.bossIco = (ico++ % 6) + 1; }
 					if (ais.length) lopObj[tenC] = ais; });
 				if (Object.keys(lopObj).length) kho[L] = lopObj; });
-			return { kho, tong, boQua, chuaPL }; }
+			if (dsLoi.length) console.warn("Câu bị lỗi công thức (không đưa vào game), ID:", dsLoi.join(", "));
+			return { kho, tong, boQua, chuaPL, loiCT }; }
 		function dongBoGame() { if (!ALL.length) { toast("Ngân hàng đang trống — hãy nạp đề trước."); return; }
 			const r = dungBoGame(); const nLop = Object.keys(r.kho).length;
 			if (!r.tong) { toast("Chưa có câu nào phù hợp (cần câu trắc nghiệm/trả lời ngắn, không có hình, đã gán ID lớp/chương)."); return; }
 			let soAi = 0, soCh = 0; Object.values(r.kho).forEach(l => Object.values(l).forEach(ch => { soCh++; soAi += ch.length; }));
 			taiVe(new Blob([JSON.stringify(r.kho, null, 1)], { type: "application/json" }), "kho_game.json");
-			toast("Đã tạo kho_game.json: " + r.tong.toLocaleString("vi-VN") + " câu · " + nLop + " khối · " + soCh + " chương · " + soAi + " ải" + (r.boQua ? " · bỏ " + r.boQua + " câu có hình/không hợp" : "") + (r.chuaPL ? " · " + r.chuaPL + " câu chưa gán ID (không đưa vào)" : "") + ". Tải file này lên thư mục gốc GitHub để cập nhật game.", true); }
+			toast("Đã tạo kho_game.json: " + r.tong.toLocaleString("vi-VN") + " câu · " + nLop + " khối · " + soCh + " chương · " + soAi + " ải" + (r.boQua ? " · bỏ " + r.boQua + " câu có hình/không hợp" : "") + (r.chuaPL ? " · " + r.chuaPL + " câu chưa gán ID (không đưa vào)" : "") + (r.loiCT ? " · " + r.loiCT + " câu lỗi công thức (danh sách ID trong Console F12)" : "") + ". Tải file này lên thư mục gốc GitHub để cập nhật game.", true); }
 		function khoiDong() {
 			if (!daMo) { daMo = true;
 				$g("nhTep").addEventListener("change", async () => { const fs = [...$g("nhTep").files]; $g("nhTep").value = ""; if (fs.length) await nap(fs); });
