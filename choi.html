@@ -209,14 +209,28 @@ button.chip:hover{border-color:var(--cyan)}
 .sanDanh::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(2,4,14,.55));pointer-events:none;z-index:1}
 .keDich,.keTa{position:absolute;bottom:6%;z-index:2;height:74%}
 .keTa{left:5%;width:33%;max-width:130px;filter:drop-shadow(0 0 10px rgba(56,225,255,.55)) drop-shadow(0 8px 8px rgba(0,0,0,.5))}
-.keDich{right:5%;width:38%;max-width:150px;filter:drop-shadow(0 0 12px rgba(255,77,109,.5)) drop-shadow(0 8px 8px rgba(0,0,0,.5))}
+.keDich{right:4%;width:40%;max-width:165px;filter:drop-shadow(0 0 12px rgba(255,77,109,.5)) drop-shadow(0 8px 8px rgba(0,0,0,.5))}
 .keTa::after,.keDich::after{content:"";position:absolute;left:8%;right:8%;bottom:-6%;height:14%;border-radius:50%;z-index:-1;background:radial-gradient(ellipse,rgba(56,225,255,.55),transparent 70%)}
 .keDich::after{background:radial-gradient(ellipse,rgba(255,77,109,.5),transparent 70%)}
 .keDich img,.keTa img{width:100%;height:100%;object-fit:contain;object-position:bottom}
-/* Hướng mặt: nhân vật nhìn phải, quái nhìn trái (lật theo bảng LAT_ANH), nghiêng 3D về phía đối thủ */
+/* Hướng mặt: nhân vật nhìn phải, quái nhìn trái (bộ ảnh mới đã vẽ đúng hướng), nghiêng 3D về phía đối thủ */
 .keTa img{transform:perspective(500px) rotateY(16deg)}
 .keDich img{transform:perspective(500px) rotateY(-16deg)}
-img:not(#keTaImg):not(#keDichImg)[src*="nam_2."],img:not(#keTaImg):not(#keDichImg)[src*="nam_3."],img:not(#keTaImg):not(#keDichImg)[src*="nu_4."],img:not(#keTaImg):not(#keDichImg)[src*="boss_3."],img:not(#keTaImg):not(#keDichImg)[src*="boss_5."],img:not(#keTaImg):not(#keDichImg)[src*="boss_6."]{scale:-1 1}
+/* Chuyển động chờ (dùng thuộc tính translate/scale/rotate riêng nên không đè transform nghiêng 3D và đòn đánh của khung) */
+.keTa img,.keDich img{transform-origin:50% 100%;will-change:translate,scale,rotate}
+.keDich.laTrum{right:2%;width:52%;max-width:235px;height:80%}
+.dTho{animation:thoA 2.6s ease-in-out infinite}
+@keyframes thoA{0%,100%{scale:1 1;translate:0 0}50%{scale:1.012 1.03;translate:0 -1.5%}}
+.dSlime{animation:slimeA 1.5s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes slimeA{0%,100%{scale:1.06 .93;translate:0 0}35%{scale:.95 1.06;translate:0 -7%}55%{scale:.97 1.04;translate:0 -8%}80%{scale:1.04 .96;translate:0 0}}
+.dTrum{animation:trumA 3.4s ease-in-out infinite}
+@keyframes trumA{0%,100%{scale:1 1;rotate:0deg}30%{scale:1.01 1.025;rotate:-1.4deg}65%{scale:1.005 .995;rotate:.9deg}}
+.dRong{animation:rongA 3s ease-in-out infinite}
+@keyframes rongA{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -6%;rotate:-2.2deg}}
+.keDich.vo img,.keTa.lao img,.keDich.phanDon img{animation-play-state:paused}
+/* Máy bật "giảm chuyển động": không nảy/lắc/bay, chỉ thở rất nhẹ và chậm để nhân vật vẫn có sức sống */
+@media(prefers-reduced-motion:reduce){.dTho,.dSlime,.dTrum,.dRong{animation:thoNheA 4.5s ease-in-out infinite}}
+@keyframes thoNheA{0%,100%{scale:1 1}50%{scale:1.006 1.016}}
 .tbGame{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:9999;max-width:min(420px,90vw);padding:12px 18px;border-radius:14px;background:rgba(10,18,44,.94);border:1px solid rgba(56,225,255,.45);box-shadow:0 0 24px rgba(56,225,255,.25);color:#e8f1ff;font-weight:700;font-size:14px;text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
 .tbGame.hien{opacity:1;transform:translate(-50%,0)}
 .mau{position:absolute;width:40%;max-width:160px;z-index:3;top:8%}
@@ -906,21 +920,23 @@ function luu(){try{localStorage.setItem(khoaLuu(),JSON.stringify(G))}catch(e){} 
 /* ===== HỆ THỐNG CẤP / TIẾN HÓA ===== */
 const MOC=[0,5,15,25,35,50];
 const TEN_CAP={0:['Tân binh','Tân binh'],5:['Phi công','Phi công'],15:['Hoa tiêu','Hoa tiêu'],25:['Chỉ huy','Chỉ huy'],35:['Đô đốc','Đô đốc'],50:['Huyền thoại','Huyền thoại']};
+/* Bộ ảnh 05/12/2026: tên tệp đánh số đúng thứ tự cấp (nam_1→nam_6, nu_1→nu_6), đã tách nền trong suốt */
 const ANH_CAP={
-  0:{0:'nam_1',5:'nam_2',15:'nam_4',25:'nam_5',35:'nam_3',50:'nam_6'},
-  1:{0:'nu_1', 5:'nu_2', 15:'nu_4', 25:'nu_5', 35:'nu_3', 50:'nu_6'}
+  0:{0:'nam_1',5:'nam_2',15:'nam_3',25:'nam_4',35:'nam_5',50:'nam_6'},
+  1:{0:'nu_1', 5:'nu_2', 15:'nu_3', 25:'nu_4', 35:'nu_5', 50:'nu_6'}
 };
+const VA='?v=20261205a'; // đổi khi thay ảnh để trình duyệt tải bản mới
 function mocCua(cap){let t=0;for(const m of MOC){if(cap>=m)t=m;}return t;}
-function anhNV(gioi,cap){return IMG+ANH_CAP[gioi][mocCua(cap)]+'.webp';}
-/* Ảnh vẽ sẵn quay ngược hướng cần lật: nhân vật phải nhìn sang phải, quái nhìn sang trái */
-const LAT_ANH={nam_2:1,nam_3:1,nu_4:1,boss_3:1,boss_5:1,boss_6:1};
-const canLat=src=>!!LAT_ANH[((''+src).match(/(nam_\d|nu_\d|boss_\d|quai)\./)||[])[1]];
+function anhNV(gioi,cap){return IMG+ANH_CAP[gioi][mocCua(cap)]+'.webp'+VA;}
+/* Ảnh vẽ ngược hướng cần lật (nhân vật nhìn phải, quái nhìn trái). Bộ ảnh mới đã đúng hướng → bảng rỗng */
+const LAT_ANH={};
+const canLat=src=>!!LAT_ANH[((''+src).match(/(nam_\d|nu_\d|boss_\d|quai_\d)\./)||[])[1]];
 function datHuong(img,ta){ img.style.transform='perspective(500px) rotateY('+(ta?16:-16)+'deg)'+(canLat(img.getAttribute('src'))?' scaleX(-1)':''); }
 /* Tải trước ảnh nhân vật và quái (WebP nhẹ) để vào trận là có hình ngay */
 let _daTaiTruoc=false;
 function taiTruocAnh(){ if(_daTaiTruoc) return; _daTaiTruoc=true;
-  const ds=[...Object.values(ANH_CAP[0]),...Object.values(ANH_CAP[1]),'quai','boss_1','boss_2','boss_3','boss_4','boss_5','boss_6'];
-  ds.forEach(n=>{ const i=new Image(); i.decoding='async'; i.src=IMG+n+'.webp'; }); }
+  const ds=[...Object.values(ANH_CAP[0]),...Object.values(ANH_CAP[1]),'quai_1','quai_2','quai_3','boss_1','boss_2','boss_3','boss_4','boss_5','boss_6'];
+  ds.forEach(n=>{ const i=new Image(); i.decoding='async'; i.src=IMG+n+'.webp'+VA; }); }
 if(window.requestIdleCallback) requestIdleCallback(taiTruocAnh,{timeout:4000}); else setTimeout(taiTruocAnh,1500);
 /* Thông báo nhỏ trong game (thay cho alert) */
 function tbGame(msg){ let e=document.querySelector('.tbGame'); if(!e){ e=el('div','tbGame'); e.setAttribute('role','status'); document.body.appendChild(e); }
@@ -931,8 +947,10 @@ function xpCan(L){return L<5?100:L<15?220:L<25?400:L<35?650:950;} // EXP để l
 const XP_MUC={1:10,2:20,3:35,4:60};
 
 /* ===== ẢNH BOSS ===== */
-const QUAI_HUE=[0,90,170,260,-40,45]; // đổi màu quái thường cho đa dạng
-function anhDich(dd){ return dd.boss ? IMG+'boss_'+((dd.bossIco||1))+'.webp' : IMG+'quai.webp'; }
+/* 3 quái thường (quai_1..3) luân phiên theo ải, 6 trùm theo bossIco */
+function anhDich(dd){ return (dd.boss ? IMG+'boss_'+((dd.bossIco||1)) : IMG+'quai_'+(((dd.loai||0)%3)+1))+'.webp'+VA; }
+/* Kiểu chuyển động chờ: nhân vật thở; slime nảy dẻo; trùm đá/giáp lắc nặng; rồng (trùm 5, 6) bay lượn */
+function kieuDong(dd){ if(!dd.boss) return 'dSlime'; return (dd.bossIco==5||dd.bossIco==6)?'dRong':'dTrum'; }
 
 /* ===== DỮ LIỆU THỬ THÁCH ===== */
 function cauMau(){
@@ -1141,13 +1159,13 @@ function vaoMan(idx){
   const man=TT.man[idx]; const pool=(man.pool||[]).slice();
   if(!pool.length){ tbGame('Ải này chưa có câu hỏi. Thầy cô đang bổ sung, em chọn ải khác nhé!'); return; }
   const cau=pool[Math.floor(Math.random()*pool.length)];
-  const dich={ten:(man.dich&&man.dich.ten)||(man.boss?'Trùm Dị thể':'Dị thể'),boss:!!man.boss,bossIco:man.bossIco,hue:man.boss?0:QUAI_HUE[idx%QUAI_HUE.length],chet:false};
+  const dich={ten:(man.dich&&man.dich.ten)||(man.boss?'Trùm Dị thể':'Dị thể'),boss:!!man.boss,bossIco:man.bossIco,loai:idx,chet:false};
   D={idx,man,cau,dich,bat:Date.now(),soSai:0,daChon:new Set(),chonSai:[],nhapSai:[],ketThuc:false,nhatKi:[]};
   xoaFX();
   $('keDichImg').src=anhDich(dich); datHuong($('keDichImg'),false);
-  const kd=$('keDich'); kd.style.cssText=''; if(dich.hue) kd.style.filter='drop-shadow(0 8px 8px rgba(0,0,0,.5)) hue-rotate('+dich.hue+'deg)';
-  const kt=$('keTa'); kt.style.cssText=''; const ktImg=$('keTaImg'); ktImg.src=anhNV(G.gioi,G.cap); datHuong(ktImg,true);
-  $('miniTa').src=ktImg.src; $('miniDich').src=$('keDichImg').src; $('miniDich').style.filter=dich.hue?'hue-rotate('+dich.hue+'deg)':'';
+  const kd=$('keDich'); kd.style.cssText=''; kd.classList.toggle('laTrum',dich.boss); $('keDichImg').className=kieuDong(dich);
+  const kt=$('keTa'); kt.style.cssText=''; const ktImg=$('keTaImg'); ktImg.src=anhNV(G.gioi,G.cap); datHuong(ktImg,true); ktImg.className='dTho';
+  $('miniTa').src=ktImg.src; $('miniDich').src=$('keDichImg').src;
   $('dichTen').textContent=dich.ten; $('miniDichTen').textContent=dich.ten;
   const muc=cau.muc||man.muc||1;
   $('dMuc').textContent='Ải '+(idx+1)+'/'+TT.man.length+' · '+(TEN_MUC[muc]||'')+(man.boss?' · Trùm':'');
