@@ -8265,8 +8265,8 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 		/* ---------- dữ liệu ải ---------- */
 		function aiMoi() { return { ten: "", muc: 1, boss: false, bossIco: 1, giay: 0, latex: "", cauNH: [] }; }
 		function cauCua(a) { return parseLatex(a.latex).concat(a.cauNH || []); }
-		function luu() { MD.ghiLS(KHO, { ten: $c("cpTen").value, ma: $c("cpMa").value, phut: $c("cpPhut").value, ai: AI }); }
-		function nap() { const d = MD.docLS(KHO, null); if (d && d.ai && d.ai.length) { AI = d.ai; $c("cpTen").value = d.ten || ""; $c("cpMa").value = d.ma || ""; $c("cpPhut").value = d.phut || 0; } else { AI = [aiMoi(), aiMoi(), aiMoi()]; AI[2].boss = true; } }
+		function luu() { MD.ghiLS(KHO, { ten: $c("cpTen").value, ma: $c("cpMa").value, phut: $c("cpPhut").value, xemDA: $c("cpXemDA").value, ai: AI }); }
+		function nap() { const d = MD.docLS(KHO, null); if (d && d.ai && d.ai.length) { AI = d.ai; $c("cpTen").value = d.ten || ""; $c("cpMa").value = d.ma || ""; $c("cpPhut").value = d.phut || 0; $c("cpXemDA").value = d.xemDA || "ai"; } else { AI = [aiMoi(), aiMoi(), aiMoi()]; AI[2].boss = true; } }
 
 		/* ---------- nạp cả đề từ file .tex ---------- */
 		function docFile(inp) { return new Promise(res => { const f = inp && inp.files && inp.files[0]; if (!f) { res(""); return; } const r = new FileReader(); r.onload = () => res(r.result || ""); r.onerror = () => res(""); r.readAsText(f, "utf-8"); }); }
@@ -8387,7 +8387,7 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 		/* ---------- tạo phòng (link ngắn ?phong=MÃ, lưu ở Firestore phongGame) ---------- */
 		function buildTT() {
 			const man = AI.map((a, i) => ({ ten: a.ten || ("Ải " + (i + 1)), muc: +a.muc || 1, boss: !!a.boss, bossIco: +a.bossIco || 1, giay: Math.max(0, +a.giay || 0), pool: cauCua(a) }));
-			return { ten: $c("cpTen").value.trim() || "Chinh phục Toán", ma: $c("cpMa").value.trim().toUpperCase(), phut: +$c("cpPhut").value || 0, man };
+			return { ten: $c("cpTen").value.trim() || "Chinh phục Toán", ma: $c("cpMa").value.trim().toUpperCase(), phut: +$c("cpPhut").value || 0, xemDA: $c("cpXemDA").value || "ai", man };
 		}
 		function kiemTra(tt) { if (!tt.man.length) return "Chưa có ải nào."; for (let i = 0; i < tt.man.length; i++) if (!tt.man[i].pool.length) return "Ải " + (i + 1) + " chưa có câu hỏi hợp lệ."; return ""; }
 		const linkPhong = ma => linkCoDinh() + "?phong=" + ma;
@@ -8406,7 +8406,7 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			if (loi) { toastCP("⚠ " + loi); return; }
 			const uid = gvUid(); if (!uid) { toastCP("⚠ Hãy đăng nhập trước khi tạo phòng."); return; }
 			if (tt.ma && !/^[A-Z0-9]{6}$/.test(tt.ma)) { toastCP("⚠ Mã phòng phải đúng 6 ký tự chữ không dấu / số, hoặc để trống."); return; }
-			const de = JSON.stringify({ ten: tt.ten, phut: tt.phut, man: tt.man }), co = new TextEncoder().encode(de).length;
+			const de = JSON.stringify({ ten: tt.ten, phut: tt.phut, xemDA: tt.xemDA, man: tt.man }), co = new TextEncoder().encode(de).length;
 			if (co >= MAX_PHONG - 2000) { toastCP("⚠ Bộ đề " + Math.ceil(co / 1000) + " KB, vượt giới hạn 900 KB — hãy bớt ải / bớt câu rồi tạo lại."); return; }
 			const K = window.KFB, nut = $c("cpTao"); nut.disabled = true; nut.textContent = "Đang tạo phòng…";
 			try {
@@ -8557,7 +8557,7 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			if (daMo) return; daMo = true;
 			$c("cpTen").addEventListener("input", luu);
 			$c("cpMa").addEventListener("input", luu);
-			$c("cpPhut").addEventListener("input", luu);
+			$c("cpPhut").addEventListener("input", luu); $c("cpXemDA").addEventListener("change", luu);
 			$c("cpThemAi").addEventListener("click", () => { AI.push(aiMoi()); veAi(); });
 			$c("cpFileChinh").addEventListener("change", () => tenTep($c("cpFileChinh"), "cpTenChinh"));
 			$c("cpTachDe").addEventListener("click", tachDe);

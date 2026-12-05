@@ -1144,6 +1144,12 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 						<label class="cpO"><span>Mã phòng (6 ký tự, để trống = tự sinh)</span><input type="text" id="cpMa" placeholder="VD: 12A1HK" maxlength="6" autocapitalize="characters"></label>
 						<label class="cpO"><span>Giờ chung cả đề (phút, 0 = dùng giờ từng ải)</span><input type="number" id="cpPhut" min="0" max="180" placeholder="0" value="0"></label>
 					</div>
+					<label class="cpO"><span>Cho học sinh xem đáp án &amp; lời giải</span><select id="cpXemDA">
+						<option value="cau">Ngay sau từng câu</option>
+						<option value="phan">Sau mỗi phần (Trắc nghiệm · Đúng/Sai · Trả lời ngắn)</option>
+						<option value="ai" selected>Khi xong mỗi ải</option>
+						<option value="het">Chỉ khi làm xong toàn bộ đề</option>
+					</select></label>
 				</div>
 
 				<div class="cpNapDe">
@@ -2085,7 +2091,7 @@ Lớp: ...</textarea></div>
 <script src="tronde-goi.js?v=20261124u"></script>
 <script src="prompt-ai.js?v=20261202c"></script>
 <script src="tai-lieu.js?v=20261202d"></script>
-<script src="app.js?v=20261205b"></script>
+<script src="app.js?v=20261206a"></script>
 
 </body>
 </html>
