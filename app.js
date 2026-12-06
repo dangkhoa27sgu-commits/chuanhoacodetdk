@@ -1916,7 +1916,8 @@
 			return '<li data-k="' + esc(k) + '"' + (dung ? "" : ' class="khongDung"') + '><div class="anhNho"><img alt="' + esc(k) + '" src="' + HL.url[k] + '"></div><div class="ttHinh"><b>' + esc(ten) + "</b><span>" + (v.p ? "Trang " + v.p : "Chưa rõ trang") + " · " + (HL.cau[ten] ? esc(HL.cau[ten]) : dung ? "ngoài câu" : "không dùng trong code") + " · " + ((v.wPt || 0) / 28.3465).toFixed(1) + " × " + ((v.hPt || 0) / 28.3465).toFixed(1) + " cm" + (v.daCatLai ? " · <i>đã cắt lại</i>" : "") + '</span></div><button class="nut" type="button" data-l="cat">Cắt lại</button></li>';
 		}).join("");
 	}
-	$("ptHinhDs").addEventListener("click", async e => {
+	// dùng ?. : nếu index.html cũ chưa có #ptHinhDs thì bỏ qua, không làm sập cả app (Ngân hàng, Tạo đề… phía sau)
+	$("ptHinhDs")?.addEventListener("click", async e => {
 		const b = e.target.closest('button[data-l="cat"]'); if (!b || !kqTex) return;
 		const k = b.closest("li").dataset.k;
 		try {

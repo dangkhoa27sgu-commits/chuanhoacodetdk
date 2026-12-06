@@ -8,7 +8,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 <title>KMath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="style.css?v=20261206b">
+<link rel="stylesheet" href="style.css?v=20261206c">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap">
@@ -290,6 +290,10 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 			</div>
 			<p class="ptDCGhi" id="ptDCGhi"></p>
 		</div>
+		<details class="ptHinh" id="ptHinh" hidden>
+			<summary><b>Hình đã cắt từ file gốc (<span id="ptHinhDem">0</span>)</b> — bấm để xem từng hình, hình nào cắt sai thì bấm <i>Cắt lại</i> rồi kéo khung trên trang gốc</summary>
+			<ul class="dsHinhCat ptHinhDs" id="ptHinhDs"></ul>
+		</details>
 		<div class="ptHai" id="ptHai" hidden>
 			<div class="ptTabHai" role="tablist" aria-label="Chọn khung hiển thị">
 				<button class="nut chinh" id="ptTabMa" type="button" role="tab" aria-selected="true">Mã LaTeX</button>
@@ -2101,10 +2105,10 @@ Lớp: ...</textarea></div>
 <script src="tronde.js?v=20261124u"></script>
 <script src="tronde-mau.js?v=20261124u"></script>
 <script src="tronde-goi.js?v=20261124u"></script>
-<script src="prompt-ai.js?v=20261202c"></script>
+<script src="prompt-ai.js?v=20261206c"></script>
 <script src="tai-lieu.js?v=20261202d"></script>
-<script src="doi-chieu.js?v=20261206b"></script>
-<script src="app.js?v=20261206b"></script>
+<script src="doi-chieu.js?v=20261206c"></script>
+<script src="app.js?v=20261206e"></script>
 
 </body>
 </html>
