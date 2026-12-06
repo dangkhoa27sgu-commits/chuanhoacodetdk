@@ -8,7 +8,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 <title>KMath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="style.css?v=20261203e">
+<link rel="stylesheet" href="style.css?v=20261206b">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap">
@@ -276,8 +276,20 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 			<label id="ptDotNhan" hidden title="PDF dài hơn 30 trang được chia đợt 10 trang. Các đợt đã làm của cùng một file được nối lại (lời giải ở đợt sau vẫn ghép vào câu ở đợt trước).">Chia đợt <select id="ptDot"></select></label>
 			<button class="nut nutCauHinh" id="ptCauHinh" type="button">Cấu hình AI</button>
 			<button class="nut chinh" id="nutPdfTex" type="button">Chuyển sang LaTeX</button>
+			<button class="nut" id="ptXoaNho" type="button" title="Xoá kết quả AI đã nhớ theo trang, các nhịp AI web đã dán, các đợt đã chuyển và kết quả hiện tại — lần bấm Chuyển sau sẽ chuyển lại toàn bộ file PDF">Xóa bộ nhớ tạm</button>
 		</div>
 		<div class="cdTrangThai" id="ttPdfTex" role="status"></div>
+		<div class="ptDoiChieu" id="ptDoiChieu" hidden>
+			<div class="ptDCDau"><b>Đối chiếu với file gốc</b> <span id="ptDCTom"></span></div>
+			<ul class="ptDCDs" id="ptDCDs"></ul>
+			<div class="cdHang ptDCLai">
+				<label>Chuyển lại từ trang <input type="number" id="ptLaiTu" min="1" step="1" inputmode="numeric"></label>
+				<label>đến trang <input type="number" id="ptLaiDen" min="1" step="1" inputmode="numeric"></label>
+				<button class="nut chinh" id="ptChuyenLai" type="button" title="Đọc lại bằng AI chỉ các trang này (không dùng kết quả đã nhớ), giữ nguyên các trang khác rồi ghép lại thành bản hoàn chỉnh">Chuyển lại khoảng trang</button>
+				<button class="nut" id="ptDCLai" type="button">Đối chiếu lại</button>
+			</div>
+			<p class="ptDCGhi" id="ptDCGhi"></p>
+		</div>
 		<div class="ptHai" id="ptHai" hidden>
 			<div class="ptTabHai" role="tablist" aria-label="Chọn khung hiển thị">
 				<button class="nut chinh" id="ptTabMa" type="button" role="tab" aria-selected="true">Mã LaTeX</button>
@@ -2091,7 +2103,8 @@ Lớp: ...</textarea></div>
 <script src="tronde-goi.js?v=20261124u"></script>
 <script src="prompt-ai.js?v=20261202c"></script>
 <script src="tai-lieu.js?v=20261202d"></script>
-<script src="app.js?v=20261206a"></script>
+<script src="doi-chieu.js?v=20261206b"></script>
+<script src="app.js?v=20261206b"></script>
 
 </body>
 </html>
