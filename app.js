@@ -275,7 +275,7 @@
 	// moiTrang: lần chuyển này engine đọc MỌI trang bằng AI (aiMoiTrang) — nếu không, đổi sang "Cả file PDF" giữa chừng phải chạy lại từ trang đầu
 	function datNguonWeb(bytes, ten, soTrang, dsTrang, moiTrang, laAnh) {
 		const khoa = String(ten || "") + "|" + (bytes ? bytes.length : 0) + (laTL() ? "|" + loaiTL() : "");   // 20.7: đổi loại tài liệu → bài chép cũ không dùng lại
-		Object.assign(NGUON_WEB, { bytes, ten: ten || "de", soTrang: +soTrang || 0, dsTrang: dsTrang && dsTrang.length ? dsTrang.slice() : null, khoa, moiTrang: !!moiTrang, laAnh: !!laAnh });
+		Object.assign(NGUON_WEB, { bytes, ten: ten || "de", soTrang: +soTrang || 0, dsTrang: dsTrang && dsTrang.length ? dsTrang.slice() : null, khoa, moiTrang: !!moiTrang, laAnh: !!laAnh, dsLo: undefined });
 		if (LO.khoa !== khoa) { LO.khoa = khoa; LO.kq = new Map(); LO.a = LO.b = 0; LO.tu = LO.den = LO.tuTr = LO.denTr = 0; LO.canhBaoThieu = false; LO.nhip = 0; LO.dan = []; if ($("awLoKQ")) $("awLoKQ").value = ""; }
 	}
 	const RE_DONG_TRANG = /^[\s%>#*_\-=\\~`]*TRANG[ \t]*(\d+)[\s:.\-=*_#\\%~`]*$/i;
@@ -360,15 +360,70 @@
 				else s = s.slice(0, i) + (het < 0 ? "" : s.slice(het));
 			}
 			const o = ra.get(k1) || { vb: "", hinh: [] }; o.vb = s.trim(); ra.set(k1, o);
+			});
+			// 20.9: dấu [[HINH k.m]] trong bài chép + phần tử HINH_JSON cùng "ma" → mốc toạ độ [[HINH 1 …]] (bộ luật đặt hình đúng chỗ mốc); box_2d → khung
+			ra.forEach((o, k1) => { const g = ganMocHinh(o.vb, o.hinh, k1, () => 1); o.vb = g.vb; o.hinh = g.hinh; });
+			return ra;
+	}
+	/* 20.9: mốc hình. vb: bài chép của MỘT trang k1; hinh: phần tử HINH_JSON của trang đó; anhCua(h, k) → số ảnh trong lượt gửi bộ luật.
+	   - box_2d [ymin, xmin, ymax, xmax] (Gemini) → khung [x0, y0, x1, y1]; mọi khung nới 12‰ mỗi phía (AI hay khoanh sát / hụt nhãn).
+	   - dòng / chỗ "[[HINH k.m]]" có phần tử cùng "ma" (cùng trang) → "[[HINH a x0 y0 x1 y1]]" — bộ luật cắt và đặt hình ĐÚNG chỗ mốc;
+	     dấu không có phần tử → bỏ; phần tử không có dấu → giữ trong HINH_JSON (bộ luật gán theo "cau" / "phan" như cũ). */
+	function chuanKhung(h) {
+		if (Array.isArray(h.box_2d) && h.box_2d.length >= 4) { const b = h.box_2d.map(Number); h.khung = [b[1], b[0], b[3], b[2]]; delete h.box_2d; }
+		if (!Array.isArray(h.khung) || h.khung.length < 4 || !h.khung.slice(0, 4).every(x => isFinite(+x))) return false;
+		let [x0, y0, x1, y1] = h.khung.slice(0, 4).map(Number);
+		if (Math.max(x0, y0, x1, y1) <= 1.001) { x0 *= 1000; y0 *= 1000; x1 *= 1000; y1 *= 1000; }   // AI ghi 0–1
+		const a = Math.min(x0, x1), b = Math.min(y0, y1), c = Math.max(x0, x1), d = Math.max(y0, y1), N = 12;
+		h.khung = [Math.max(0, a - N), Math.max(0, b - N), Math.min(1000, c + N), Math.min(1000, d + N)].map(Math.round);
+		return true;
+	}
+	function ganMocHinh(vb, hinh, k1, anhCua) {
+		const ds = (hinh || []).filter(h => h && typeof h === "object"), dung = new Set();
+		ds.forEach(h => { if (!h._chuan) { h._chuan = 1; chuanKhung(h); } });
+		const out = String(vb || "").replace(/\[\[\s*H[IÌ]NH\s*(\d+)\s*[.,]\s*(\d+)\s*\]\]/gi, (m, k, mm) => {
+			const ma = k + "." + mm, h = ds.find(x => !dung.has(x) && String(x.ma || "").replace(/\s/g, "") === ma && Array.isArray(x.khung) && (+x.trang || +k) === +k1);
+			if (!h) return "";
+			dung.add(h); return "[[HINH " + anhCua(h, +k) + " " + h.khung.join(" ") + "]]";
+		}).replace(/^[ \t]*\n(?=[ \t]*\n)/gm, "");
+		return { vb: out, hinh: ds.filter(h => !dung.has(h)).map(h => { const o = Object.assign({}, h); delete o._chuan; return o; }) };
+	}
+	// chế độ ảnh (1–3 ảnh, không chia nhịp): gom mọi HINH_JSON, đổi dấu theo từng ảnh (ảnh i = trang i), trả lại một dòng HINH_JSON cuối
+	function ganMocAnh(t) {
+		let s = String(t || ""), hinh = [];
+		for (let lap = 0; lap < 12; lap++) {
+			const i = s.search(/\**\s*HINH[_ ]?JSON\s*\**\s*:?/i); if (i < 0) break;
+			const j = s.indexOf("[", i); let e = -1;
+			if (j >= 0 && j - i < 40) { let d = 0; for (let x = j; x < s.length; x++) { if (s[x] === "[") d++; else if (s[x] === "]" && !--d) { e = x; break; } } }
+			if (e < 0) break;
+			try { const arr = JSON.parse(s.slice(j, e + 1).replace(/,\s*([\]}])/g, "$1")); if (Array.isArray(arr)) hinh.push(...arr.filter(h => h && typeof h === "object")); } catch (er) { return t; }
+			s = s.slice(0, i) + s.slice(e + 1);
+		}
+		if (!hinh.length && !/\[\[\s*H[IÌ]NH\s*\d+\s*[.,]\s*\d+\s*\]\]/i.test(s)) return t;
+		const anh = h => Math.max(1, +h.anh || +h.trang || 1);
+		hinh.forEach(h => { if (!(+h.trang)) h.trang = anh(h); });
+		let con = hinh;
+		const trang = [...new Set([1].concat(hinh.map(h => +h.trang)))];
+		const g = ganMocHinhNhieu(s, con, anh); s = g.vb; con = g.hinh;
+		return s.trim() + "\nHINH_JSON: " + JSON.stringify(con);
+	}
+	function ganMocHinhNhieu(vb, hinh, anh) {   // dấu [[HINH k.m]] ở bất kỳ ảnh nào: so "ma" và trang = k
+		const ds = hinh.filter(h => h && typeof h === "object"), dung = new Set();
+		ds.forEach(h => chuanKhung(h));
+		const out = String(vb).replace(/\[\[\s*H[IÌ]NH\s*(\d+)\s*[.,]\s*(\d+)\s*\]\]/gi, (m, k, mm) => {
+			const h = ds.find(x => !dung.has(x) && String(x.ma || "").replace(/\s/g, "") === k + "." + mm && Array.isArray(x.khung));
+			if (!h) return "";
+			dung.add(h); return "[[HINH " + (+k || anh(h)) + " " + h.khung.join(" ") + "]]";
 		});
-		return ra;
+		return { vb: out, hinh: ds.filter(h => !dung.has(h)) };
 	}
 	const soTrangCuoi = () => NGUON_WEB.dsTrang ? Math.max(...NGUON_WEB.dsTrang) : NGUON_WEB.soTrang || 9999;
 	const nhipLo = () => Math.max(1, Math.min(20, Math.round(+AI[khoaNhip()]) || (laTL() ? 4 : 8)));
 	// 20.4: phạm vi chuyển [LO.a .. LO.b] — "Liên tiếp từ trang 1": trang đầu (hoặc trang đầu các trang đã chọn) → trang cuối; "Tùy chọn khoảng trang": 1 ≤ từ ≤ đến ≤ tổng trang.
 	//   Các nhịp chia liên tiếp từ LO.a, mỗi nhịp tối đa nhipLo() trang, nhịp cuối dừng đúng ở LO.b.
 	function datPhamVi() {
-		const tong = NGUON_WEB.soTrang || soTrangCuoi(), ds = NGUON_WEB.dsTrang, dau = ds ? Math.min(...ds) : 1, cuoi = ds ? Math.max(...ds) : tong;
+		// 20.9: dsLo = phạm vi nhịp của CẢ lần chuyển (PDF dài chia đợt 10 trang: cả file, không phải đợt đang chạy) — trước đây mỗi đợt mới đặt lại phạm vi → hộp lại hiện "Nhịp 1" + prompt tải PDF
+		const tong = NGUON_WEB.soTrang || soTrangCuoi(), ds = NGUON_WEB.dsLo !== undefined ? NGUON_WEB.dsLo : NGUON_WEB.dsTrang, dau = ds ? Math.min(...ds) : 1, cuoi = ds ? Math.max(...ds) : tong;
 		LO.tuychon = AI.phamVi === "tuychon";
 		if (LO.tuychon) {
 			const tu = Math.max(1, Math.min(tong, Math.round(+LO.tuTr) || dau)), den = Math.max(tu, Math.min(tong, Math.round(+LO.denTr) || cuoi));
@@ -406,7 +461,7 @@
 		$("awPVTiep").checked = !LO.tuychon; $("awPVTuy").checked = LO.tuychon; $("awLoKhoang").hidden = !LO.tuychon;
 		tuO.min = 1; tuO.max = tong; tuO.value = LO.a; denO.min = LO.a; denO.max = tong; denO.value = LO.b;
 		$("awLoGhi").textContent = (LO.tuychon ? "Chuyển trang " : "Chuyển liên tiếp trang ") + LO.a + "–" + LO.b + " (" + (k > 1 ? k + " nhịp × tối đa " + n + " trang/nhịp" : "1 nhịp") + "). Dùng chính file PDF gốc, không cần tải thêm file nào.";
-		const vb = j ? KM.nhacNhipTiep({ tu: LO.tu, den: LO.den, dau: LO.a, loaiTaiLieu: loaiTL() }) : KM.nhacLo(nhac, { soTrang: NGUON_WEB.soTrang || LO.b, tu: LO.tu, den: LO.den, nhip: n, dau: LO.a, cuoi: LO.b, loaiTaiLieu: loaiTL() });
+		const vb = j ? KM.nhacNhipTiep({ tu: LO.tu, den: LO.den, dau: LO.a, loaiTaiLieu: loaiTL(), nhipSo: j + 1 }) : KM.nhacLo(nhac, { soTrang: NGUON_WEB.soTrang || LO.b, tu: LO.tu, den: LO.den, nhip: n, dau: LO.a, cuoi: LO.b, loaiTaiLieu: loaiTL() });
 		LO.nhacHienTai = vb; $("awLoNhac").value = vb;
 		$("awLoChep").textContent = "Chép Prompt Nhịp " + (j + 1) + ": trang " + khTr(LO.tu, LO.den);
 		$("awLoNhipSo").textContent = "Đang ở Nhịp " + (j + 1) + "/" + tongNhip();
@@ -416,7 +471,7 @@
 	const tuNhipKe = g => { const k = g.thieu.find(p => p > LO.den); return k && LO.den < LO.b ? k : 0; };
 	function demLo() {
 		const g = gopLo(), N = LO.b - LO.a + 1, j = LO.nhip, ke = tuNhipKe(g);
-		const nh = [...g.ra.values()].reduce((s, v) => s + v.hinh.length, 0);
+		const nh = [...g.ra.values()].reduce((s, v) => s + v.hinh.length + (String(v.vb || "").match(/\[\[HINH \d+ [\d. ]+\]\]/g) || []).length, 0);   // 20.9: + hình đã đổi sang mốc toạ độ
 		$("awXong").textContent = !ke ? "Hoàn tất" : "Tiếp tục nhịp " + (j + 2) + " (trang " + khTr(ke, Math.min(LO.b, ke + nhipLo() - 1)) + ")";
 		$("awLoDem").textContent = g.co.length ? "Đã nhận " + g.co.length + "/" + N + " trang" + (nh ? ", " + nh + " hình cần cắt" : "") + (g.thieu.length ? " — còn trang " + gonDs(g.thieu) + "." : " — đủ cả file.") + (g.lap.length ? " Đã bỏ " + g.lap.map(x => "trang " + x.k + " (chép lại trang " + x.j + ")").join(", ") + " — AI chép lại trang trước." : "") : "";
 		return g;
@@ -563,7 +618,8 @@
 							xong(LO.kq.get(pLo) || ""); return;
 						} catch (er) { console.error("[KMath] AI web nhịp:", er); return loiTT("Lỗi khi xử lí kết quả nhịp: " + (er && er.message || er)); }
 					}
-					const t = lamSachKQWeb($("awKQ").value), tt = $("awTT");
+					let t = lamSachKQWeb($("awKQ").value); const tt = $("awTT");
+					if (t && loaiDau === "dethi") { try { t = ganMocAnh(t); } catch (e) { console.warn("[KMath] mốc hình:", e); } }   // 20.9
 					if (!t) { tt.textContent = "Ô câu trả lời đang trống."; tt.className = "ttKhoa loi"; return; }
 					if (/HINH_JSON/.test(nhac) && !(loaiDau !== "dethi" && !/\[\[\s*H(?:I|Ì)NH/i.test(t)) && !/HINH_JSON\s*:/.test(t) && !canhBaoHinh) { canhBaoHinh = true; tt.textContent = "Câu trả lời thiếu dòng HINH_JSON ở cuối — hình vẽ của lượt này sẽ không được cắt. Bấm “Dùng câu trả lời” lần nữa để vẫn dùng, hoặc dán lại đủ câu trả lời."; tt.className = "ttKhoa loi"; return; }
 					xong(t);
@@ -1185,7 +1241,7 @@
 				console.info("[KMath] " + window.KM_TAILIEU.TEN[d.loai] + ":", { soTrang: d.soTrang, soAnh: Object.keys(d.anh).length, canhBao: d.canhBao });
 				const thieu = d.canhBao.filter(c => /không đọc được|Dừng giữa chừng/.test(c));
 				bao("ttPdfTex", (lai ? "Đã chuyển lại trang " + khTr(lai.tu, lai.den) + " — " : "") + "KMath đã chuyển xong (" + window.KM_TAILIEU.TEN[d.loai] + ", " + d.soTrang + " trang)" + d.ghiDot + (thieu.length ? " — " + thieu.join(" ") : "") + ".", thieu.length ? "loi" : "ok");
-				doiChieu(lai).catch(e => console.error("[KMath] đối chiếu:", e));
+				doiChieu(lai).catch(e => console.error("[KMath] đối chiếu:", e)); veHinhTex();
 				$("ptTaiZip").classList.remove("sang"); $("ptNhanSach").hidden = true; $("ptDsLoi").hidden = true;
 				if ($("ptKiemChung").checked && await kiemCau(true)) { try { await kiemChung($("ptTrangThaiPdf")); } catch (e2) { $("ptTrangThaiPdf").textContent = "Kiểm chứng pdflatex dừng: " + e2.message; $("ptTrangThaiPdf").className = "cdTrangThai loi"; } }
 				return;
@@ -1201,7 +1257,7 @@
 				scan.ai = Object.assign({}, scan.ai, { khongNhoTrang: lai.ds });
 				if (!(parseFloat(bo().phienBan) >= 20.8)) console.warn("[KMath] bộ luật " + (bo().phienBan || "?") + " chưa hỗ trợ khongNhoTrang (cần 20.8) — trang có thể lấy lại kết quả AI cũ; nếu vậy hãy bấm Xóa bộ nhớ tạm.");
 			}
-			let r, ghiDot = "";
+			let r, ghiDot = "", dsLo;
 			const bytes = new Uint8Array(await f.arrayBuffer()), lamSachNen = $("lamSachTex").checked ? LAM_SACH : 0;
 			datVeBang($("ptVeBang") && $("ptVeBang").checked);
 			const chay = async (trang, dau) => {
@@ -1209,6 +1265,7 @@
 				try {
 					for (let lan = 0; ; lan++) {
 						datNguonWeb(bytes, tenGoc(f), soTrangTex, trang, !!scan.aiMoiTrang, !!f._laAnh);   // AI web "cả file PDF": người dùng tải chính tệp này
+						if (dsLo !== undefined) NGUON_WEB.dsLo = dsLo;   // 20.9: phạm vi nhịp = cả lần chuyển, không phải đợt
 						try { const x = await bo().pdfSangLatex(bytes.slice(), Object.assign({}, scan, { baoTienDo: m => bao("ttPdfTex", dau + m), lamSachNen }, trang ? { trangChon: trang } : {})); if (onDoiLoai.da) throw Object.assign(new Error("đổi loại tài liệu"), { doiLoai: true }); return Object.assign({ anh: {}, canhBao: [] }, x || {}); }
 						// 20.3: người dùng đổi sang "Cả file PDF (chia nhịp)" giữa chừng → đọc lại từ trang đầu, mọi trang bằng AI
 						catch (e) { if (e && e.doiLoai) throw e; if (e && e.khoiDongLai && lan < 2) { scan.aiMoiTrang = true; bao("ttPdfTex", dau + "Chuyển sang “Cả file PDF” — đọc lại từ trang đầu…"); continue; } throw e; }
@@ -1224,6 +1281,7 @@
 				if (!dotTex || dotTex.tep !== f) dotTex = { tep: f, kq: {} };
 				const v = $("ptDot").value || "tat", ds = lai ? Array.from({ length: nDot }, (_, i) => i + 1).filter(k => (k - 1) * DOT_CO + 1 <= lai.den && Math.min(soTrangTex, k * DOT_CO) >= lai.tu) : v === "tat" ? Array.from({ length: nDot }, (_, i) => i + 1) : [+v];
 				const loiDot = [];
+				dsLo = v === "tat" || lai ? null : Array.from({ length: Math.min(soTrangTex, +v * DOT_CO) - (+v - 1) * DOT_CO }, (_, i) => (+v - 1) * DOT_CO + 1 + i);
 				for (const k of ds) {
 					const a = (k - 1) * DOT_CO + 1, b = Math.min(soTrangTex, k * DOT_CO);
 					try { dotTex.kq[k] = { r: await chay(Array.from({ length: b - a + 1 }, (_, i) => a + i), "Đợt " + k + "/" + nDot + " (trang " + a + "–" + b + "): "), a, b }; }
@@ -1258,7 +1316,7 @@
 			console.info("[KMath] PDF → LaTeX:", { soTrang: r.soTrang, soAnh: Object.keys(r.anh).length, soSua, loiBuoc, canhBao: r.canhBao });
 			const chuaHet = /chọn đợt còn lại/.test(ghiDot);
 			bao("ttPdfTex", (lai ? "Đã chuyển lại trang " + khTr(lai.tu, lai.den) + " và ghép vào bản chuyển" : "KMath đã chuyển xong") + (chuaHet ? ghiDot : "") + (loiBuoc.length ? " — " + loiBuoc.length + " bước hậu xử lí bị bỏ qua (xem console)" : "") + ".", loiBuoc.length ? "loi" : "ok");
-			doiChieu(lai).catch(e => console.error("[KMath] đối chiếu:", e));
+			doiChieu(lai).catch(e => console.error("[KMath] đối chiếu:", e)); veHinhTex();
 			$("ptTaiZip").classList.remove("sang"); $("ptNhanSach").hidden = true; $("ptDsLoi").hidden = true;
 				if ($("ptKiemChung").checked && await kiemCau(true)) { try { await kiemChung($("ptTrangThaiPdf")); } catch (e2) { $("ptTrangThaiPdf").textContent = "Kiểm chứng pdflatex dừng: " + e2.message; $("ptTrangThaiPdf").className = "cdTrangThai loi"; } }
 		} catch (er) {
@@ -1294,7 +1352,7 @@
 				Object.assign(LO, { khoa: "", a: 0, b: 0, kq: new Map(), canhBaoThieu: false, nhip: 0, dan: [], nhacHienTai: "", tu: 0, den: 0, tuychon: false, tuTr: 0, denTr: 0 });
 				NGUON_WEB.khoa = ""; luotAIWeb = 0; if ($("awLoKQ")) $("awLoKQ").value = "";
 				dotTex = null; khoTL = null; kqTex = null; ansCuoi = null; laiTrang = null; DC.kq = null;
-				$("raPdfTex").value = ""; $("ptHai").hidden = true; $("ptDoiChieu").hidden = true;
+				$("raPdfTex").value = ""; $("ptHai").hidden = true; $("ptDoiChieu").hidden = true; veHinhTex();
 				bao("ttPdfTex", "Đã xóa bộ nhớ tạm" + (n > 0 ? " (" + n + " kết quả AI đã nhớ)" : n < 0 ? " (không mở được kho kết quả AI của trình duyệt — các kết quả khác đã xoá)" : "") + ". Bấm “Chuyển sang LaTeX” để chuyển lại toàn bộ file PDF.", n < 0 ? "loi" : "ok");
 			} finally { this.disabled = false; }
 		});
@@ -1725,10 +1783,22 @@
 		if (!ds.length) { ul.innerHTML = '<li class="trong">Không có hình nào được cắt.</li>'; return; }
 		ul.innerHTML = ds.map(k => { const v = anh[k]; return '<li data-k="' + esc(k) + '"><div class="anhNho"><img alt="' + esc(k) + '" src="' + (W.anhUrl[k] || "") + '"></div><div class="ttHinh"><b>' + esc(k) + "</b><span>" + (v.p ? "Trang " + v.p + " · " : "") + (v.wPt / 28.3465).toFixed(1) + " × " + (v.hPt / 28.3465).toFixed(1) + " cm" + (v.daCatLai ? " · <i>đã cắt lại</i>" : "") + '</span></div><button class="nut" type="button" data-l="cat">Cắt lại</button></li>'; }).join("");
 	}
-	$("dsHinhCat").addEventListener("click", e => { const b = e.target.closest('button[data-l="cat"]'); if (b) moCat(b.closest("li").dataset.k); });
-	const CAT = { k: null, p: 1, sc: 1, khung: null, pg: null };
+	$("dsHinhCat").addEventListener("click", e => { const b = e.target.closest('button[data-l="cat"]'); if (b) moCat(b.closest("li").dataset.k, ngW()); });
+	/* 20.9: hộp "Cắt lại" dùng chung cho Xưởng PDF → Word và PDF → LaTeX. ng = { pdf (pdf.js), soTrang, trangMacDinh, anh (bảng hình), lamSach, moTa(k), apDung(k, moi, vung) }.
+	   Kéo trên trang: ngoài khung → vẽ khung mới; trong khung → di chuyển; sát cạnh / góc khung → kéo giãn. Toạ độ khung theo pt của trang (viewport scale 1). */
+	const CAT = { k: null, p: 1, sc: 1, khung: null, ng: null };
+	const ngW = () => ({ pdf: W.pdf, soTrang: W.trang.length, trangMacDinh: (W.trang.find(t => t.chon) || { p: 1 }).p, anh: W.kq.anh, lamSach: $("lamSachW").checked,
+		apDung(k, moi, v) {
+			W.kq.anh[k] = moi; if (W.anhUrl[k]) URL.revokeObjectURL(W.anhUrl[k]); W.anhUrl[k] = URL.createObjectURL(new Blob([moi.png], { type: "image/png" }));
+			$("maTexW").value = doiRongHinh($("maTexW").value, k, v); W.kq.code = $("maTexW").value; veHinhCat(); veXem();
+		} });
+	// cập nhật bề rộng \includegraphics theo khung mới (tối đa 17 cm như bộ luật); tên có / không có "hinh/"
+	function doiRongHinh(code, k, v) {
+		const rong = Math.min(17, Math.max(1, +((v[2] - v[0]) / 28.3465).toFixed(1))), ten = k.replace(/^.*[\\/]/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+		return String(code || "").replace(new RegExp("(\\\\includegraphics\\s*\\[[^\\]]*?width\\s*=\\s*)[\\d.]+(\\s*cm\\s*\\]\\s*\\{\\s*(?:hinh/)?" + ten + "\\s*\\})", "g"), "$1" + rong + "$2");
+	}
 	async function veTrangCat() {
-		const pg = await W.pdf.getPage(CAT.p), vp0 = pg.getViewport({ scale: 1 });
+		const pg = await CAT.ng.pdf.getPage(CAT.p), vp0 = pg.getViewport({ scale: 1 });
 		const rong = Math.min(window.innerWidth - 60, 900);
 		CAT.sc = rong / vp0.width; CAT.W = vp0.width; CAT.H = vp0.height;
 		const vp = pg.getViewport({ scale: CAT.sc }), c = $("canvasCat");
@@ -1736,58 +1806,130 @@
 		const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
 		await pg.render({ canvasContext: x, viewport: vp, canvas: c }).promise;
 		veKhung();
+		const v = CAT.khung; if (v) { const vc = $("vungCat"); vc.scrollTop = Math.max(0, v[1] * CAT.sc - 80); }
 	}
 	function veKhung() {
 		const k = $("khungCat"), v = CAT.khung;
 		$("dungCat").disabled = !v || v[2] - v[0] < 4 || v[3] - v[1] < 4;
 		if (!v) { k.hidden = true; $("coCat").textContent = "Chưa có khung — kéo trên trang để vẽ"; return; }
 		k.hidden = false; Object.assign(k.style, { left: v[0] * CAT.sc + "px", top: v[1] * CAT.sc + "px", width: (v[2] - v[0]) * CAT.sc + "px", height: (v[3] - v[1]) * CAT.sc + "px" });
-		$("coCat").textContent = ((v[2] - v[0]) / 28.3465).toFixed(1) + " × " + ((v[3] - v[1]) / 28.3465).toFixed(1) + " cm";
+		$("coCat").textContent = ((v[2] - v[0]) / 28.3465).toFixed(1) + " × " + ((v[3] - v[1]) / 28.3465).toFixed(1) + " cm — kéo trong khung để di chuyển, kéo cạnh / góc để chỉnh, kéo ra ngoài để vẽ lại";
 	}
-	async function moCat(k) {
-		if (!W.pdf || !W.kq || !W.kq.anh[k]) return;
-		const v = W.kq.anh[k];
-		CAT.k = k; CAT.p = v.p || (W.trang.find(t => t.chon) || { p: 1 }).p; CAT.khung = v.vung && v.p === CAT.p ? v.vung.slice() : null;
-		$("tenHinhCat").textContent = k;
-		$("trangCat").innerHTML = W.trang.map(t => '<option value="' + t.p + '"' + (t.p === CAT.p ? " selected" : "") + ">" + t.p + "</option>").join("");
-		const hop2 = $("hopCat"); if (typeof hop2.showModal === "function") hop2.showModal(); else hop2.setAttribute("open", "");
+	async function moCat(k, ng) {
+		if (!ng || !ng.pdf || !ng.anh || !ng.anh[k]) return;
+		const v = ng.anh[k];
+		CAT.ng = ng; CAT.k = k; CAT.p = Math.min(ng.soTrang || 1, Math.max(1, v.p || ng.trangMacDinh || 1));
+		CAT.khung = v.vung && (v.p || CAT.p) === CAT.p ? v.vung.slice() : null;
+		$("tenHinhCat").textContent = k + (ng.moTa && ng.moTa(k) ? " · " + ng.moTa(k) : "");
+		$("trangCat").innerHTML = Array.from({ length: ng.soTrang || 1 }, (_, i) => i + 1).map(p => '<option value="' + p + '"' + (p === CAT.p ? " selected" : "") + ">" + p + "</option>").join("");
+		const hop2 = $("hopCat"); if (typeof hop2.showModal === "function") { if (!hop2.open) hop2.showModal(); } else hop2.setAttribute("open", "");
 		await veTrangCat();
 	}
-	$("trangCat").addEventListener("change", async () => { CAT.p = +$("trangCat").value; const v = W.kq.anh[CAT.k]; CAT.khung = v && v.vung && v.p === CAT.p ? v.vung.slice() : null; await veTrangCat(); });
+	$("trangCat").addEventListener("change", async () => { CAT.p = +$("trangCat").value; const v = CAT.ng.anh[CAT.k]; CAT.khung = v && v.vung && v.p === CAT.p ? v.vung.slice() : null; await veTrangCat(); });
 	(() => {
-		const vc = $("vungCat"); let goc = null;
+		const vc = $("vungCat"); let keo = null;
 		const diem = e => { const r = $("canvasCat").getBoundingClientRect(); return [Math.max(0, Math.min(CAT.W, (e.clientX - r.left) / CAT.sc)), Math.max(0, Math.min(CAT.H, (e.clientY - r.top) / CAT.sc))]; };
-		vc.addEventListener("pointerdown", e => { if (e.button > 0) return; e.preventDefault(); vc.setPointerCapture(e.pointerId); goc = diem(e); CAT.khung = [goc[0], goc[1], goc[0], goc[1]]; veKhung(); });
-		vc.addEventListener("pointermove", e => { if (!goc) return; const d = diem(e); CAT.khung = [Math.min(goc[0], d[0]), Math.min(goc[1], d[1]), Math.max(goc[0], d[0]), Math.max(goc[1], d[1])]; veKhung(); });
-		const xong = () => { goc = null; };
+		// vùng chạm: 10 px màn hình quanh cạnh khung
+		const cham = d => {
+			const v = CAT.khung; if (!v) return null; const t = 10 / CAT.sc;
+			const trong = d[0] > v[0] - t && d[0] < v[2] + t && d[1] > v[1] - t && d[1] < v[3] + t; if (!trong) return null;
+			const c = { l: Math.abs(d[0] - v[0]) < t, r: Math.abs(d[0] - v[2]) < t, t: Math.abs(d[1] - v[1]) < t, b: Math.abs(d[1] - v[3]) < t };
+			return c.l || c.r || c.t || c.b ? Object.assign({ kieu: "gian" }, c) : { kieu: "dich" };
+		};
+		const tro = c => !c ? "crosshair" : c.kieu === "dich" ? "move" : (c.l && c.t) || (c.r && c.b) ? "nwse-resize" : (c.r && c.t) || (c.l && c.b) ? "nesw-resize" : c.l || c.r ? "ew-resize" : "ns-resize";
+		vc.addEventListener("pointerdown", e => {
+			if (e.button > 0) return; e.preventDefault(); vc.setPointerCapture(e.pointerId);
+			const d = diem(e), c = cham(d);
+			keo = c ? Object.assign({ goc: d, cu: CAT.khung.slice() }, c) : { kieu: "moi", goc: d };
+			if (!c) { CAT.khung = [d[0], d[1], d[0], d[1]]; veKhung(); }
+		});
+		vc.addEventListener("pointermove", e => {
+			const d = diem(e);
+			if (!keo) { vc.style.cursor = tro(cham(d)); return; }
+			if (keo.kieu === "moi") { const g = keo.goc; CAT.khung = [Math.min(g[0], d[0]), Math.min(g[1], d[1]), Math.max(g[0], d[0]), Math.max(g[1], d[1])]; }
+			else if (keo.kieu === "dich") {
+				const u = keo.cu, w = u[2] - u[0], h = u[3] - u[1];
+				const x0 = Math.max(0, Math.min(CAT.W - w, u[0] + d[0] - keo.goc[0])), y0 = Math.max(0, Math.min(CAT.H - h, u[1] + d[1] - keo.goc[1]));
+				CAT.khung = [x0, y0, x0 + w, y0 + h];
+			} else {
+				const u = keo.cu.slice(); if (keo.l) u[0] = d[0]; if (keo.r) u[2] = d[0]; if (keo.t) u[1] = d[1]; if (keo.b) u[3] = d[1];
+				CAT.khung = [Math.min(u[0], u[2]), Math.min(u[1], u[3]), Math.max(u[0], u[2]), Math.max(u[1], u[3])];
+			}
+			veKhung();
+		});
+		const xong = () => { keo = null; };
 		vc.addEventListener("pointerup", xong); vc.addEventListener("pointercancel", xong);
 	})();
-	const dongCat = () => $("hopCat").close();
+	const dongCat = () => { const h = $("hopCat"); if (h.open && typeof h.close === "function") h.close(); else h.removeAttribute("open"); };
 	$("dongCat").addEventListener("click", dongCat); $("huyCat").addEventListener("click", dongCat);
 	$("dungCat").addEventListener("click", async () => {
-		const k = CAT.k, v = CAT.khung; if (!k || !v) return;
+		const k = CAT.k, v = CAT.khung, ng = CAT.ng; if (!k || !v || !ng) return;
 		$("dungCat").disabled = true;
 		try {
-			const pg = await W.pdf.getPage(CAT.p), s = 3, vp = pg.getViewport({ scale: s });
+			const pg = await ng.pdf.getPage(CAT.p), s = 3, vp = pg.getViewport({ scale: s });
 			const w = Math.max(1, Math.round((v[2] - v[0]) * s)), h = Math.max(1, Math.round((v[3] - v[1]) * s));
 			const toan = Object.assign(document.createElement("canvas"), { width: Math.ceil(vp.width), height: Math.ceil(vp.height) }), tx = toan.getContext("2d");
 			tx.fillStyle = "#fff"; tx.fillRect(0, 0, toan.width, toan.height);
 			await pg.render({ canvasContext: tx, viewport: vp, canvas: toan }).promise;
 			const c = Object.assign(document.createElement("canvas"), { width: w, height: h }), x = c.getContext("2d");
 			x.drawImage(toan, Math.round(v[0] * s), Math.round(v[1] * s), w, h, 0, 0, w, h);
-			if ($("lamSachW").checked) { const d = x.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) if (.299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2] > LAM_SACH) p[i] = p[i + 1] = p[i + 2] = 255; x.putImageData(d, 0, 0); }
+			toan.width = toan.height = 1;
+			if (ng.lamSach) { const d = x.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) if (.299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2] > LAM_SACH) p[i] = p[i + 1] = p[i + 2] = 255; x.putImageData(d, 0, 0); }
 			const png = new Uint8Array(await (await new Promise(r => c.toBlob(r, "image/png"))).arrayBuffer());
-			const cu = W.kq.anh[k];
-			W.kq.anh[k] = Object.assign({}, cu, { png, wPt: v[2] - v[0], hPt: v[3] - v[1], p: CAT.p, vung: v.slice(), daCatLai: true });
-			if (W.anhUrl[k]) URL.revokeObjectURL(W.anhUrl[k]);
-			W.anhUrl[k] = URL.createObjectURL(new Blob([png], { type: "image/png" }));
-			// cập nhật bề rộng trong mã LaTeX theo khung mới (giữ tối đa 17 cm như bộ luật)
-			const rong = Math.min(17, +((v[2] - v[0]) / 28.3465).toFixed(1)), re = new RegExp("(\\\\includegraphics\\[[^\\]]*?width=)[\\d.]+(cm\\]\\{" + k.replace(/\./g, "\\.") + "\\})", "g");
-			$("maTexW").value = $("maTexW").value.replace(re, "$1" + rong + "$2");
-			W.kq.code = $("maTexW").value;
-			veHinhCat(); veXem(); dongCat(); toast("Đã cắt lại " + k);
+			const moi = Object.assign({}, ng.anh[k], { png, wPt: v[2] - v[0], hPt: v[3] - v[1], p: CAT.p, vung: v.slice(), daCatLai: true });
+			ng.apDung(k, moi, v);
+			dongCat(); toast("Đã cắt lại " + k);
 		} catch (e) { toast("Không cắt được: " + e.message); $("dungCat").disabled = false; }
 	});
+	/* 20.9: PDF → LaTeX — lưới mọi hình đã cắt từ file gốc (trang, câu chứa hình) + "Cắt lại" trên trang gốc */
+	const HL = { url: {}, pdf: null, tep: null, cau: {} };
+	async function pdfGocTex() {
+		const f = tepTex; if (!f || !laPdf(f)) throw new Error("chỉ cắt lại được khi nguồn là file PDF");
+		if (HL.tep === f && HL.pdf) return HL.pdf;
+		if (HL.pdf) { try { HL.pdf.destroy(); } catch (e) { } }
+		await napPdf(); HL.pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise; HL.tep = f;
+		return HL.pdf;
+	}
+	// tên ảnh → "Đề d · Phần X · Câu n" theo vị trí \includegraphics trong code
+	function cauCuaHinhTex(code) {
+		const ra = {}, LB = { caulc: "I", cauds: "II", caukq: "III", cautl: "IV" }; let de = 0, phan = "", so = 0, coDe = false;
+		const re = /^[ \t]*%[ \t]*=+[ \t]*ĐỀ[ \t]+(\d+)[^\n]*|^[ \t]*\\(caulc|cauds|caukq|cautl)(?![A-Za-z])|\\begin\{ex\}([\s\S]*?)\\end\{ex\}/gm; let m;
+		while ((m = re.exec(String(code || "")))) {
+			if (m[1]) { de = +m[1]; coDe = true; so = 0; phan = ""; continue; }
+			if (m[2]) { phan = LB[m[2]]; so = 0; continue; }
+			so++;
+			(m[3].match(/\\includegraphics\s*(?:\[[^\]]*\])?\s*\{[^}]*\}/g) || []).forEach(g => { const t = (g.match(/\{\s*(?:hinh\/)?([^}]*?)\s*\}$/) || [])[1]; if (t && !ra[t]) ra[t] = (coDe ? "Đề " + de + " · " : "") + (phan ? "Phần " + phan + " · " : "") + "Câu " + so; });
+		}
+		return ra;
+	}
+	function veHinhTex() {
+		const box = $("ptHinh"), ul = $("ptHinhDs"), anh = (kqTex && kqTex.anh) || {};
+		const ds = Object.keys(anh).filter(k => anh[k] && anh[k].png).sort((a, b) => (parseInt(a.replace(/\D/g, "")) || 0) - (parseInt(b.replace(/\D/g, "")) || 0));
+		Object.values(HL.url).forEach(u => URL.revokeObjectURL(u)); HL.url = {};
+		box.hidden = !ds.length || !tepTex || !laPdf(tepTex);
+		$("ptHinhDem").textContent = ds.length;
+		if (box.hidden) { ul.innerHTML = ""; return; }
+		const code = $("raPdfTex").value; HL.cau = cauCuaHinhTex(code);
+		ul.innerHTML = ds.map(k => {
+			const v = anh[k], ten = k.replace(/^.*[\\/]/, ""), dung = new RegExp("\\{\\s*(?:hinh/)?" + ten.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\}").test(code);
+			HL.url[k] = URL.createObjectURL(new Blob([v.png], { type: "image/png" }));
+			return '<li data-k="' + esc(k) + '"' + (dung ? "" : ' class="khongDung"') + '><div class="anhNho"><img alt="' + esc(k) + '" src="' + HL.url[k] + '"></div><div class="ttHinh"><b>' + esc(ten) + "</b><span>" + (v.p ? "Trang " + v.p : "Chưa rõ trang") + " · " + (HL.cau[ten] ? esc(HL.cau[ten]) : dung ? "ngoài câu" : "không dùng trong code") + " · " + ((v.wPt || 0) / 28.3465).toFixed(1) + " × " + ((v.hPt || 0) / 28.3465).toFixed(1) + " cm" + (v.daCatLai ? " · <i>đã cắt lại</i>" : "") + '</span></div><button class="nut" type="button" data-l="cat">Cắt lại</button></li>';
+		}).join("");
+	}
+	$("ptHinhDs").addEventListener("click", async e => {
+		const b = e.target.closest('button[data-l="cat"]'); if (!b || !kqTex) return;
+		const k = b.closest("li").dataset.k;
+		try {
+			const pdf = await pdfGocTex();
+			await moCat(k, { pdf, soTrang: pdf.numPages, trangMacDinh: 1, anh: kqTex.anh, lamSach: $("lamSachTex").checked, moTa: x => HL.cau[x.replace(/^.*[\\/]/, "")] || "",
+				apDung(k2, moi, v) {
+					kqTex.anh[k2] = moi;
+					const ma = doiRongHinh($("raPdfTex").value, k2, v); $("raPdfTex").value = ma; kqTex.code = ma; ansCuoi = null;
+					veHinhTex();
+				} });
+		} catch (er) { toast("Không mở được trang gốc: " + (er && er.message || er)); }
+	});
+	$("raPdfTex").addEventListener("change", () => { if (!$("ptHinh").hidden) veHinhTex(); });
 	const KQ_TAB = [["kqXem", "manXem"], ["kqMa", "manMa"], ["kqCB", "manCB"], ["kqHinh", "manHinh"]];
 	KQ_TAB.forEach(([n, m], i) => {
 		$(n).addEventListener("click", () => KQ_TAB.forEach(([n2, m2]) => { const on = n2 === n; $(n2).setAttribute("aria-selected", on); $(n2).tabIndex = on ? 0 : -1; $(m2).hidden = !on; }));
