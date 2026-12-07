@@ -11512,7 +11512,7 @@ async function thiChay(ma) {
 		}
 		return { khoiDong, sinhMau, kiemMau, motMau, phanTich, demKho, kiemCauSinh, lamSachDeBai, _tinh: tinh, _thay: thay, _dinhDang: dinhDang, _texBT: texBT, _S: S, _nhanGem: nhanGem, _nhacGem: nhacGem };
 	})();
-	function khoiDongDeTuongTu() { TT_API.khoiDong(); window.TDKMod = Object.assign(window.TDKMod || {}, { TT: TT_API }); }
+	function khoiDongDeTuongTu() { TT_API.khoiDong(); window.TDKMod = Object.assign(window.TDKMod || {}, { TT: TT_API }); if (window.SinhDe) window.SinhDe.khoiDong({ QB, taiVe, themTacGia, toast: typeof toast === "function" ? toast : null, kiem: TT_API.kiemCauSinh }); }
 function khoiDongVanPhong() { KW_API.khoiDong(); }
 const KW_API = (() => {
 	"use strict";

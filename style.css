@@ -2937,3 +2937,48 @@ select option,select optgroup{background:#0F172A!important;color:#E2E8F0!importa
 .ptHinhDs .anhNho img { max-width: 100%; max-height: 150px; object-fit: contain; }
 .ptHinhDs .ttHinh span { display: block; color: var(--phu); font-size: 12.5px; }
 .vungCat { touch-action: none; }
+
+/* ===== Sinh đề theo dạng (sinhde.js) ===== */
+@media (min-width: 761px) { .ttCheDo { grid-template-columns: repeat(4, 1fr); } }
+.ttCheDo .sdSeg b { color: #0b7a3e; }
+.sdThan { grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); }
+@media (max-width: 1000px) { .sdThan { grid-template-columns: 1fr; } }
+.sdTrai { display: grid; gap: 10px; position: sticky; top: 12px; }
+.sdCay { max-height: calc(100vh - 230px); overflow: auto; border: 1px solid var(--vt-vien, #e3e6ec); border-radius: 12px; padding: 6px; }
+.sdChuong { border-radius: 10px; }
+.sdChuong + .sdChuong { margin-top: 2px; }
+.sdChuong > summary { cursor: pointer; display: flex; align-items: baseline; gap: 8px; padding: 8px 10px; border-radius: 10px; list-style: none; }
+.sdChuong > summary::-webkit-details-marker { display: none; }
+.sdChuong > summary::before { content: "▸"; color: var(--vt-phu, #667); transition: transform .15s; }
+.sdChuong[open] > summary::before { transform: rotate(90deg); }
+.sdChuong > summary:hover { background: rgba(16,24,40,.05); }
+.sdChuong > summary b { flex: 1; font-size: 13.5px; }
+.sdLop { font-size: 11px; font-weight: 700; color: var(--vt-phu, #667); white-space: nowrap; }
+.sdBai { margin: 2px 0 8px 22px; }
+.sdDong { display: flex; align-items: flex-start; gap: 8px; padding: 4px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; line-height: 1.35; }
+.sdDong:hover { background: rgba(16,24,40,.05); }
+.sdDong input { margin-top: 2px; flex: none; }
+.sdDong span { flex: 1; }
+.sdDongBai { font-weight: 700; }
+.sdDongDang { margin-left: 18px; }
+.sdDong.tat { opacity: .5; cursor: default; }
+.sdSoCach { font-style: normal; font-size: 11px; font-weight: 700; color: #0b7a3e; background: #e3f6ea; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+.sdSoCach.tat { color: #8a8f98; background: #eef0f3; }
+.sdChan { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--vt-phu, #667); }
+.sdChan span { margin-left: auto; font-weight: 700; }
+.sdPhai { display: grid; gap: 12px; }
+.sdThietLap { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 10px; }
+.sdThietLap .giO { display: grid; gap: 4px; }
+.sdThietLap .mdO { width: 100%; box-sizing: border-box; }
+.sdSeedHang { display: flex; gap: 6px; } .sdSeedHang .mdO { min-width: 0; }
+.sdLocHang { display: flex; gap: 18px; flex-wrap: wrap; }
+.sdNhom { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+.sdNhom b { font-size: 12px; color: var(--vt-phu, #667); }
+.sdSinh { height: 52px; border: 0; border-radius: 12px; font: inherit; font-size: 18px; font-weight: 800; letter-spacing: .06em; color: #fff; cursor: pointer; background: linear-gradient(135deg, #5cc26a, #2f9e44); box-shadow: 0 10px 24px -12px rgba(47,158,68,.9); transition: transform .12s, filter .12s; }
+.sdSinh:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); }
+.sdSinh:disabled { opacity: .55; cursor: default; }
+.sdSinh.dang { animation: sdNhip 1s ease-in-out infinite; }
+@keyframes sdNhip { 50% { filter: brightness(1.15); } }
+.sdLGO { font-size: 12.5px; }
+#sdTT.loi { color: #c0392b; }
+@media (max-width: 700px) { .sdThietLap { grid-template-columns: 1fr; } }

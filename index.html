@@ -1600,13 +1600,38 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 			<div class="mdDauNut"><span class="mdChip" id="ttKhoMau">Kho mẫu: 0</span></div>
 		</header>
 		<div class="vdSeg ttCheDo" id="ttCheDo" role="tablist">
-			<button type="button" role="tab" data-cd="bam" aria-selected="true"><b>① Bấm chọn số</b><span>một câu · nhanh, không cần AI</span></button>
+			<button type="button" role="tab" data-cd="dang" aria-selected="true" class="sdSeg"><b>★ Sinh đề theo dạng</b><span>tick dạng · bấm là có · không cần AI</span></button>
+			<button type="button" role="tab" data-cd="bam" aria-selected="false"><b>① Bấm chọn số</b><span>một câu · nhanh, không cần AI</span></button>
 			<button type="button" role="tab" data-cd="gem" aria-selected="false"><b>② Cả đề qua Gemini</b><span>nhiều câu · không tốn lượt AI của web</span></button>
 			<button type="button" role="tab" data-cd="kho" aria-selected="false"><b>③ Kho mẫu</b><span>câu đã có mẫu trong Ngân hàng</span></button>
 		</div>
 
+		<!-- ★ SINH ĐỀ THEO DẠNG (Python / Pyodide — sinhde.js) -->
+		<div class="ttThan sdThan" data-cdp="dang">
+			<section class="mdThe sdTrai">
+				<div class="giThanh"><b>Chương / Bài / Dạng toán</b><div class="giThanhNut"><input class="mdO ttTim" id="sdLoc" placeholder="Lọc dạng toán…"></div></div>
+				<div class="sdCay" id="sdCay"><p class="mdTrong">Đang nạp danh mục dạng toán…</p></div>
+				<div class="sdChan"><button class="vdNutNho" type="button" id="sdChonHet">Chọn tất cả</button><button class="vdNutNho" type="button" id="sdBoChon">Bỏ chọn</button><span id="sdDem"></span></div>
+			</section>
+			<section class="mdThe sdPhai">
+				<div class="sdThietLap">
+					<label class="giO"><span>Số câu mỗi dạng</span><input class="mdO" type="number" id="sdSoCau" min="1" max="20" value="2"></label>
+					<label class="giO"><span>Cách hỏi</span><select class="mdO" id="sdCach"><option value="ngaunhien">Rải đều các cách hỏi</option><option value="tatca">Lấy toàn bộ cách hỏi</option></select></label>
+					<label class="giO sdSeedO"><span>Seed (bộ số)</span><span class="sdSeedHang"><input class="mdO" type="number" id="sdSeed" min="1" value="1"><button class="vdNutNho" type="button" id="sdXuc" title="Bốc seed mới">🎲</button></span></label>
+				</div>
+				<div class="sdLocHang">
+					<div class="sdNhom" id="sdLoai"><b>Loại câu</b><label class="vdCong"><input type="checkbox" value="tn" checked><i aria-hidden="true"></i>Trắc nghiệm</label><label class="vdCong"><input type="checkbox" value="ds" checked><i aria-hidden="true"></i>Đúng/Sai</label><label class="vdCong"><input type="checkbox" value="tln" checked><i aria-hidden="true"></i>Trả lời ngắn</label></div>
+					<div class="sdNhom" id="sdMuc"><b>Mức độ</b><label class="vdCong"><input type="checkbox" value="N" checked><i aria-hidden="true"></i>NB</label><label class="vdCong"><input type="checkbox" value="H" checked><i aria-hidden="true"></i>TH</label><label class="vdCong"><input type="checkbox" value="V" checked><i aria-hidden="true"></i>VD</label><label class="vdCong"><input type="checkbox" value="C" checked><i aria-hidden="true"></i>VDC</label></div>
+				</div>
+				<button class="sdSinh" type="button" id="sdSinh" disabled>SINH ĐỀ</button>
+				<p class="vdGhi" id="sdTT"></p>
+				<div class="giThanh"><b id="sdKQDem">Đề sinh ra</b><div class="giThanhNut"><label class="vdCong sdLGO"><input type="checkbox" id="sdLG" checked><i aria-hidden="true"></i>Lời giải</label><button class="vdNutNho" type="button" id="sdDoi" disabled title="Giữ các dạng đã chọn, đổi sang bộ số khác">🔁 Đổi số</button><button class="vt3NutChinh nho" type="button" id="sdChep" disabled>Copy code</button><button class="vdNutNho" type="button" id="sdTai" disabled>Tải .tex</button><button class="vdNutNho" type="button" id="sdNH" disabled>➜ Ngân hàng</button></div></div>
+				<div class="toDe ttGiay" id="sdGiay"><p class="mdTrong">Tick các dạng toán bên trái → bấm <b>SINH ĐỀ</b>.<br>Mỗi lần bấm <b>🔁 Đổi số</b> là một đề mới cùng dạng: số liệu, tên điểm, thứ tự phương án đều đổi, đáp án và lời giải tự tính lại.</p></div>
+			</section>
+		</div>
+
 		<!-- ① BẤM CHỌN SỐ -->
-		<div class="ttThan" data-cdp="bam">
+		<div class="ttThan" data-cdp="bam" hidden>
 			<section class="mdThe ttTrai">
 				<div class="giThanh"><b>Câu gốc</b><div class="giThanhNut"><button class="vdNutNho" type="button" id="ttViDu">Ví dụ</button><button class="vdNutNho" type="button" id="ttTuNH">Lấy từ Giỏ / Ngân hàng</button></div></div>
 				<textarea class="mdO ttGoc" id="ttGoc" rows="6" spellcheck="false" placeholder="Dán MỘT câu \begin{ex}…\end{ex} — trắc nghiệm, đúng/sai, trả lời ngắn hoặc tự luận."></textarea>
@@ -2108,7 +2133,8 @@ Lớp: ...</textarea></div>
 <script src="prompt-ai.js?v=20261206c"></script>
 <script src="tai-lieu.js?v=20261202d"></script>
 <script src="doi-chieu.js?v=20261206c"></script>
-<script src="app.js?v=20261206e"></script>
+<script src="sinhde.js?v=20261208a"></script>
+<script src="app.js?v=20261208a"></script>
 
 </body>
 </html>
