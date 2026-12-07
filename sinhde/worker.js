@@ -2,7 +2,7 @@
    Nhận: { id, lenh: "nap" | "danhmuc" | "sinh", data }  →  trả { id, ok, kq | loi } */
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
 // thêm chương mới: thêm tên file ở đây (kmath_sinh, ham luôn đứng đầu)
-const TEP = ["kmath_sinh.py", "ham.py", "d2D1.py", "d2D3.py", "d2D4.py", "d2D6.py", "d2H2.py", "d2H5.py"];
+const TEP = ["kmath_sinh.py", "ham.py", "d1D1.py", "d1D2.py", "d1D3.py", "d1D5.py", "d1D6.py", "d1D7.py", "d1D9.py", "d1H4.py", "d1H8.py", "d2D1.py", "d2D3.py", "d2D4.py", "d2D6.py", "d2H2.py", "d2H5.py"];
 let san = null;
 
 function nap(phienBan) {

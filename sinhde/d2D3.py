@@ -39,7 +39,7 @@ def gan(x, n=2):
     """'=' hoặc '\\approx' kèm giá trị làm tròn."""
     x = Fraction(x)
     if (x * 10 ** n).denominator == 1:
-        return "=" + L(x) if x.denominator == 1 else "=" + tp(x, n)
+        return "=" + L(x) if x.denominator == 1 else "=" + tp(x)
     return "\\approx " + tp(x, n)
 
 
