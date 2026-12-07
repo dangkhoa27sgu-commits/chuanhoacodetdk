@@ -1,7 +1,8 @@
 /* sinhde/worker.js — chạy Python (Pyodide) trong Web Worker để sinh câu hỏi theo dạng.
    Nhận: { id, lenh: "nap" | "danhmuc" | "sinh", data }  →  trả { id, ok, kq | loi } */
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
-const TEP = ["kmath_sinh.py", "d2H2.py"];          // thêm chương mới: thêm tên file ở đây
+// thêm chương mới: thêm tên file ở đây (kmath_sinh, ham luôn đứng đầu)
+const TEP = ["kmath_sinh.py", "ham.py", "d2D1.py", "d2D3.py", "d2D4.py", "d2D6.py", "d2H2.py", "d2H5.py"];
 let san = null;
 
 function nap(phienBan) {
@@ -11,12 +12,13 @@ function nap(phienBan) {
 		importScripts(PYODIDE + "pyodide.js");
 		const py = await loadPyodide({ indexURL: PYODIDE });
 		self.postMessage({ tienDo: "Đang nạp các dạng toán…" });
-		for (const t of TEP) {
+		const noiDung = await Promise.all(TEP.map(async t => {
 			const r = await fetch(t + "?v=" + encodeURIComponent(phienBan || ""), { cache: "no-cache" });
 			if (!r.ok) throw new Error("Không tải được " + t);
-			py.FS.writeFile(t, await r.text());
-		}
-		py.runPython("import sys\nif '.' not in sys.path: sys.path.insert(0, '.')\nimport kmath_sinh\n" + TEP.slice(1).map(t => "import " + t.replace(/\.py$/, "")).join("\n"));
+			return r.text();
+		}));
+		TEP.forEach((t, i) => py.FS.writeFile(t, noiDung[i]));
+		py.runPython("import sys\nif '.' not in sys.path: sys.path.insert(0, '.')\n" + TEP.map(t => "import " + t.replace(/\.py$/, "")).join("\n"));
 		return py;
 	})();
 	san.catch(() => { san = null; });

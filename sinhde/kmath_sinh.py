@@ -215,17 +215,22 @@ def to_hop(ds, dau_cong_dau=False):
     return ra or "0"
 
 
-_KY = re.compile(r"@([A-Za-z_][A-Za-z0-9_]*)")
+_KY = re.compile(r"@\{([A-Za-z_][A-Za-z0-9_]*)\}|@([A-Za-z_][A-Za-z0-9_]*)")
 
 
 def T(mau, **kw):
-    """Điền mẫu: @A, @a … thay bằng giá trị (số tự đổi sang LaTeX). Viết @A@B cho hai tên liền nhau."""
+    """Điền mẫu: @A, @a … thay bằng giá trị (số tự đổi sang LaTeX). Viết @A@B cho hai tên liền nhau,
+    @{k}x khi ngay sau tên là chữ cái."""
     def thay(m):
-        k = m.group(1)
+        k = m.group(1) or m.group(2)
         if k not in kw:
             raise KeyError("mẫu thiếu giá trị @" + k)
         return L(kw[k])
-    return _KY.sub(thay, mau)
+    return _BANG_LAP.sub(r"\1", _KY.sub(thay, mau))
+
+
+# "=\dfrac{2}{3}=\dfrac{2}{3}" → "=\dfrac{2}{3}" (bước tính trùng kết quả)
+_BANG_LAP = re.compile(r"(?<=[=$])(-?(?:\\dfrac\{[^{}]+\}\{[^{}]+\}|\\sqrt\{\d+\}|\d+(?:\{,\}\d+)?))=\1(?![\w{\\])")
 
 
 # ====================================================================== ngẫu nhiên theo seed
