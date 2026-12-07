@@ -3,7 +3,7 @@
    app.js gọi SinhDe.khoiDong({ QB, taiVe, themTacGia, toast, kiem }) khi mở tab Đề tương tự. ===== */
 (function () {
 	"use strict";
-	const PHIEN_BAN = "20261208a";
+	const PHIEN_BAN = "20261208d";
 	const LS = "kmath_sinhde";
 	const TEN_LOAI = { tn: "Trắc nghiệm", ds: "Đúng/Sai", tln: "Trả lời ngắn", tl: "Tự luận" };
 	const TEN_MUC = { N: "Nhận biết", H: "Thông hiểu", V: "Vận dụng", C: "Vận dụng cao" };
@@ -45,7 +45,9 @@
 		// dạng có hàm sinh nhưng cây ID không có tên → vẫn hiện
 		DM.forEach(d => { const p = d.khoa.split("-"); let c = chuong.find(c => c.ma === p[0]); if (!c) { c = { ma: p[0], ten: "Chương " + p[0], bai: [] }; chuong.push(c); } let b = c.bai.find(b => b.ma === p[0] + "-" + p[1]); if (!b) { b = { ma: p[0] + "-" + p[1], ten: "Bài " + p[1], dang: [] }; c.bai.push(b); } if (!b.dang.some(x => x.ma === d.khoa)) b.dang.push({ ma: d.khoa, ten: d.ten || d.khoa, g: d }); });
 		chuong.forEach(c => { c.so = c.bai.reduce((s, b) => s + b.dang.filter(d => d.g).length, 0); c.tong = c.bai.reduce((s, b) => s + b.dang.length, 0); });
-		chuong.sort((a, b) => (b.so > 0) - (a.so > 0) || a.ma.localeCompare(b.ma));
+		// lớp 12 trước rồi lớp 11, 10…; trong một lớp xếp theo số chương (Đại số và Hình học xen nhau: 1, 2, …, 9)
+		const lop = m => parseInt(m[0], 10) || 0, so = m => parseInt(m.slice(2), 10) || 0;
+		chuong.sort((a, b) => (b.so > 0) - (a.so > 0) || lop(b.ma) - lop(a.ma) || so(a.ma) - so(b.ma) || a.ma.localeCompare(b.ma));
 		return chuong;
 	}
 	function veCay() {

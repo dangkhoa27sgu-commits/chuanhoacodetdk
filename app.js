@@ -11356,7 +11356,7 @@ async function thiChay(ma) {
 				code = String(code || "");
 				if ((code.match(/\\begin\s*\{\s*ex\s*\}/g) || []).length !== 1 || (code.match(/\\end\s*\{\s*ex\s*\}/g) || []).length !== 1) return "thừa/thiếu \\begin{ex}";
 				let d = 0; for (let i = 0; i < code.length; i++) { const c = code[i]; if (c === "\\") { i++; continue; } if (c === "%") { const n = code.indexOf("\n", i); if (n < 0) break; i = n; continue; } if (c === "{") d++; else if (c === "}" && --d < 0) return "ngoặc { } lệch"; } if (d) return "ngoặc { } lệch";
-				if ((code.replace(/\\\$/g, "").replace(/%[^\n]*/g, "").match(/\$/g) || []).length % 2) return "dấu $ lẻ";
+				if ((code.replace(/\\\$/g, "").replace(/(^|[^\\])%[^\n]*/gm, "$1").match(/\$/g) || []).length % 2) return "dấu $ lẻ";
 				if (/\{=|\bneu\s*\(|NaN|Infinity|undefined|\bnull\b/.test(code)) return "còn biểu thức chưa tính được (kiểm lại dapAn/nhieu)";
 				if ((code.match(/\\(choiceTF|choice|shortans)\b/g) || []).length > 1) return "phương án bị lặp (deBai chứa \\choice)";
 				const T = (typeof bo === "function" && bo()) || window.TDK; if (!T || !T.docDe) return "";
