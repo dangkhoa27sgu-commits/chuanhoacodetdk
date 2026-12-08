@@ -2181,6 +2181,28 @@
 		return bd.cho;
 	}
 	$("bdLaiTW").addEventListener("click", () => bienDichTW(true));
+	// mã LaTeX (\begin{ex}…) → .docx, công thức MathType, hình TikZ vẽ sẵn — dùng cho Sinh đề theo dạng
+	async function texSangWord(code, o) {
+		o = o || {};
+		const bao = m => { if (o.bao) o.bao(m); };
+		bao("Đang tải thư viện Word…");
+		await Promise.all([napZip(), napKatex()]);
+		const T = bo();
+		if (!T || typeof T.xuatWord !== "function" || typeof T.docDe !== "function") throw new Error(CHUA_CO);
+		const hinh = T.docDe(code).hinh || [], anh = [];
+		if (hinh.some(h => h.loai === "tikz") && coBo("bienDichHinh")) {
+			const r = await T.bienDichHinh(code, {
+				baoTai: (x, n) => bao("Đang tải bộ vẽ hình (chỉ lần đầu)… " + x + "/" + n),
+				bao: (x, n, chu) => bao(chu || "Đang vẽ hình TikZ " + x + "/" + n + "…")
+			});
+			hinh.forEach((h, i) => { if (h.loai === "tikz") anh.push(r.anh[i] || null); });
+		}
+		bao("Đang dựng file Word…");
+		return T.xuatWord(code, {
+			anhTep: {}, anh, cheDo: o.cheDo || "de_da_lg", dsBang: true, hoTen: false, gachDung: false, coTieuDe: false, dauDe: null,
+			font: "Times New Roman", coChu: 12, le: LE.chuan, ngatTrang: "lien", congThuc: "mathtype", baoTienDo: bao
+		});
+	}
 	function veXemTW() {
 		const toDe = $("toDeTW"); if (!toDe || $("manTWXem").hidden) return;
 		const T = bo();
@@ -11512,7 +11534,7 @@ async function thiChay(ma) {
 		}
 		return { khoiDong, sinhMau, kiemMau, motMau, phanTich, demKho, kiemCauSinh, lamSachDeBai, _tinh: tinh, _thay: thay, _dinhDang: dinhDang, _texBT: texBT, _S: S, _nhanGem: nhanGem, _nhacGem: nhacGem };
 	})();
-	function khoiDongDeTuongTu() { TT_API.khoiDong(); window.TDKMod = Object.assign(window.TDKMod || {}, { TT: TT_API }); if (window.SinhDe) window.SinhDe.khoiDong({ QB, taiVe, themTacGia, toast: typeof toast === "function" ? toast : null, kiem: TT_API.kiemCauSinh }); }
+	function khoiDongDeTuongTu() { TT_API.khoiDong(); window.TDKMod = Object.assign(window.TDKMod || {}, { TT: TT_API }); if (window.SinhDe) window.SinhDe.khoiDong({ QB, taiVe, themTacGia, taiWord: texSangWord, toast: typeof toast === "function" ? toast : null, kiem: TT_API.kiemCauSinh }); }
 function khoiDongVanPhong() { KW_API.khoiDong(); }
 const KW_API = (() => {
 	"use strict";

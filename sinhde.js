@@ -3,7 +3,7 @@
    app.js gọi SinhDe.khoiDong({ QB, taiVe, themTacGia, toast, kiem }) khi mở tab Đề tương tự. ===== */
 (function () {
 	"use strict";
-	const PHIEN_BAN = "20261208g";
+	const PHIEN_BAN = "20261208h";
 	const LS = "kmath_sinhde";
 	const TEN_LOAI = { tn: "Trắc nghiệm", ds: "Đúng/Sai", tln: "Trả lời ngắn", tl: "Tự luận" };
 	const TEN_MUC = { N: "Nhận biết", H: "Thông hiểu", V: "Vận dụng", C: "Vận dụng cao" };
@@ -45,25 +45,31 @@
 		// dạng có hàm sinh nhưng cây ID không có tên → vẫn hiện
 		DM.forEach(d => { const p = d.khoa.split("-"); let c = chuong.find(c => c.ma === p[0]); if (!c) { c = { ma: p[0], ten: "Chương " + p[0], bai: [] }; chuong.push(c); } let b = c.bai.find(b => b.ma === p[0] + "-" + p[1]); if (!b) { b = { ma: p[0] + "-" + p[1], ten: "Bài " + p[1], dang: [] }; c.bai.push(b); } if (!b.dang.some(x => x.ma === d.khoa)) b.dang.push({ ma: d.khoa, ten: d.ten || d.khoa, g: d }); });
 		chuong.forEach(c => { c.so = c.bai.reduce((s, b) => s + b.dang.filter(d => d.g).length, 0); c.tong = c.bai.reduce((s, b) => s + b.dang.length, 0); });
-		// lớp 12 trước rồi lớp 11, 10…; trong một lớp xếp theo số chương (Đại số và Hình học xen nhau: 1, 2, …, 9)
-		const lop = m => parseInt(m[0], 10) || 0, so = m => parseInt(m.slice(2), 10) || 0;
-		chuong.sort((a, b) => (b.so > 0) - (a.so > 0) || lop(b.ma) - lop(a.ma) || so(a.ma) - so(b.ma) || a.ma.localeCompare(b.ma));
+		const vt = m => (m in KNTT ? KNTT[m] : 100 + (parseInt(m.slice(2), 10) || 0));
+		chuong.sort((a, b) => (b.so > 0) - (a.so > 0) || vt(a.ma) - vt(b.ma) || a.ma.localeCompare(b.ma));
 		return chuong;
 	}
-	// Bố cục: tab Lớp 12 / 11 / 10 → nhóm Đại số – Giải tích – XS-TK / Hình học → thẻ chương (chọn cả chương, thanh tiến độ) → bài → dạng.
+	// Mã chương cây ID → số chương trong SGK Kết nối tri thức (dùng để xếp và hiển thị)
+	const KNTT = {
+		"0D1": 1, "0D2": 2, "0H4": 3, "0H5": 4, "0D6": 5, "0D3": 6, "0D7": 6, "0H9": 7, "0D8": 8, "0D0": 9,
+		"1D1": 1, "1D2": 2, "1D5": 3, "1H4": 4, "1D3": 5, "1D6": 6, "1H8": 7, "1D9": 8, "1D7": 9,
+		"2D1": 1, "2H2": 2, "2D3": 3, "2D4": 4, "2H5": 5, "2D6": 6
+	};
+	const soChuong = m => (m in KNTT ? KNTT[m] : parseInt(m.slice(2), 10) || "");
+	// Bố cục: tab Lớp 10 / 11 / 12 → nhóm Đại số – Giải tích – XS-TK / Hình học → thẻ chương (chọn cả chương, thanh tiến độ) → bài → dạng.
 	// Chuyên đề (mã môn C) không đưa vào Sinh đề theo dạng.
 	const TEN_LOP = { 2: "Lớp 12", 1: "Lớp 11", 0: "Lớp 10" };
 	const NHOM = [["D", "Đại số · Giải tích · Xác suất – Thống kê", "∑"], ["H", "Hình học", "△"]];
 	let CAY = null;
 	const cayLoc = () => (CAY || (CAY = cay().filter(c => c.ma[1] !== "C")));
-	const lopDangXem = () => { const l = String(doc().lop ?? ""); const co = new Set(cayLoc().filter(c => c.so).map(c => c.ma[0])); return co.has(l) ? l : (["2", "1", "0"].find(x => co.has(x)) || "2"); };
+	const lopDangXem = () => { const l = String(doc().lop ?? ""); const co = new Set(cayLoc().filter(c => c.so).map(c => c.ma[0])); return co.has(l) ? l : (["0", "1", "2"].find(x => co.has(x)) || "0"); };
 	const tenChuong = t => String(t).replace(/^Chương\s*\d+\s*[.:]\s*/i, "");
 	function veTab(q) {
 		const chon = new Set(doc().chon || []), l = lopDangXem(), cs = cayLoc();
-		$("sdTabLop").innerHTML = ["2", "1", "0"].filter(x => cs.some(c => c.ma[0] === x)).map(x => {
+		$("sdTabLop").innerHTML = ["0", "1", "2"].filter(x => cs.some(c => c.ma[0] === x)).map(x => {
 			const ds = cs.filter(c => c.ma[0] === x), so = ds.reduce((s, c) => s + c.so, 0);
 			const da = ds.reduce((s, c) => s + c.bai.reduce((t, b) => t + b.dang.filter(d => d.g && chon.has(d.ma)).length, 0), 0);
-			return '<button type="button" role="tab" data-lop="' + x + '" aria-selected="' + (!q && x === l) + '"><b>' + TEN_LOP[x] + "</b><span>" + so + " dạng" + (da ? ' · <i>' + da + " đã chọn</i>" : "") + "</span></button>";
+			return '<button type="button" role="tab" data-lop="' + x + '" aria-selected="' + (!q && x === l) + '"><b>' + TEN_LOP[x] + "</b><span>" + so + " dạng" + (da ? ' · <i title="' + da + ' dạng đã chọn">✓ ' + da + "</i>" : "") + "</span></button>";
 		}).join("");
 		$("sdTabLop").classList.toggle("tim", !!q);
 	}
@@ -86,12 +92,12 @@
 			const pt = c.tong ? Math.round(100 * c.so / c.tong) : 0;
 			return '<div class="sdCh' + (moC ? " mo" : "") + (c.so ? "" : " rong") + '" data-ch="' + c.ma + '"><div class="sdChDau" title="Bấm để mở / thu gọn">' +
 				'<input type="checkbox" data-chuong="' + c.ma + '" title="Chọn cả chương"' + (c.so ? "" : " disabled") + ">" +
-				'<span class="sdChSo">' + (parseInt(c.ma.slice(2), 10) || "") + "</span>" +
+				'<span class="sdChSo" title="Chương ' + soChuong(c.ma) + ' — SGK Kết nối tri thức">' + soChuong(c.ma) + "</span>" +
 				'<span class="sdChTen"><b>' + esc(tenChuong(c.ten)) + '</b><span class="sdThanh" title="' + c.so + "/" + c.tong + ' dạng đã có hàm sinh"><i style="width:' + pt + '%"></i></span></span>' +
 				'<span class="sdChPhai"><em class="sdChDem"></em><em class="sdSoCach' + (c.so ? "" : " tat") + '">' + c.so + "/" + c.tong + " dạng</em></span>" +
 				'<span class="sdMui" aria-hidden="true"></span></div><div class="sdChThan">' + bai + "</div></div>";
 		};
-		const lops = q ? ["2", "1", "0"] : [l];
+		const lops = q ? ["0", "1", "2"] : [l];
 		const html = lops.map(x => {
 			const nhom = NHOM.map(([m, ten, ki]) => {
 				const the = cayLoc().filter(c => c.ma[0] === x && c.ma[1] === m).map(theChuong).join("");
@@ -143,7 +149,7 @@
 			KQ = (kq.cau || []).filter(c => { const l = A.kiem ? A.kiem(c.code, c.loai) : ""; if (l) hong.push(c.khoa + ": " + l); return !l; });
 			KQ.sort((a, b) => PHAN.findIndex(p => p[0] === a.loai) - PHAN.findIndex(p => p[0] === b.loai));
 			(kq.loi || []).forEach(l => hong.push(l.khoa + " · " + l.cach + ": " + l.loi));
-			["sdChep", "sdTai", "sdNH", "sdDoi"].forEach(id => { $(id).disabled = !KQ.length; });
+			["sdChep", "sdTai", "sdWord", "sdNH", "sdDoi"].forEach(id => { $(id).disabled = !KQ.length; });
 			const dem = {}; KQ.forEach(c => { dem[c.loai] = (dem[c.loai] || 0) + 1; });
 			$("sdKQDem").textContent = KQ.length + " câu · " + PHAN.filter(p => dem[p[0]]).map(p => dem[p[0]] + " " + TEN_LOAI[p[0]].toLowerCase()).join(" · ");
 			tt(KQ.length ? "✓ Đã sinh " + KQ.length + " câu (seed " + seed + ")." + (hong.length ? " Bỏ " + hong.length + " câu lỗi: " + hong.slice(0, 3).join("; ") : "") : "Không sinh được câu nào. " + hong.join("; "), !KQ.length);
@@ -203,6 +209,17 @@
 		const tatCa = () => (A.themTacGia ? A.themTacGia(maDe()) : maDe());
 		$("sdChep").addEventListener("click", async () => { try { await navigator.clipboard.writeText(tatCa()); A.toast && A.toast("Đã copy " + KQ.length + " câu"); } catch (e) { A.toast && A.toast("Trình duyệt không cho copy — dùng Tải .tex"); } });
 		$("sdTai").addEventListener("click", () => A.taiVe(new Blob([tatCa()], { type: "text/plain" }), "de-sinh-theo-dang.tex"));
+		$("sdWord").addEventListener("click", async () => {
+			if (!KQ.length) return;
+			if (!A.taiWord) { tt("Bản KMath này chưa có bộ xuất Word — tải lại trang.", true); return; }
+			const nut = $("sdWord"); nut.disabled = true; nut.classList.add("dang");
+			try {
+				const r = await A.taiWord(maDe(), { cheDo: $("sdLG").checked ? "de_da_lg" : "de_da", bao: m => tt(m) });
+				const daLuu = await A.taiVe(r.file, "de-sinh-theo-dang.docx");
+				tt("✓ Đã tạo file Word: " + r.soCau + " câu" + (r.soHinh ? ", " + r.soHinh + " hình" : "") + (r.soMathType ? ", " + r.soMathType + " công thức MathType" : "") + (r.soCTLoi ? " (" + r.soCTLoi + " công thức để dạng Equation)" : "") + "." + (daLuu === false ? " (Chưa lưu file)" : ""));
+			} catch (e) { tt("Không tạo được file Word: " + (e && e.message || e), true); }
+			finally { nut.disabled = !KQ.length; nut.classList.remove("dang"); }
+		});
 		$("sdNH").addEventListener("click", async () => { const QB = A.QB, cu = new Set((await QB.dbTatCa()).map(c => c.k)), moi = KQ.map(c => { const x = QB.tachEx(c.code)[0]; return QB.taoBanGhi(x.raw, x.than, x.ids, "Sinh theo dạng"); }).filter(r => !cu.has(r.k)); await QB.dbGhi(moi); A.toast && A.toast("Đã đưa " + moi.length + " câu vào Ngân hàng"); });
 		tt("Đang chuẩn bị bộ sinh đề…");
 		try {
