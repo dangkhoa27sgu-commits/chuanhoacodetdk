@@ -445,27 +445,30 @@ def sinh_mot(cach, khoa, seed, thu=60):
     return {"khoa": khoa, "loi": loi or "không bốc được bộ số đẹp", "cach": cach["ten"]}
 
 
+LOAI = ("tn", "ds", "tln", "tl")
+
+
 def sinh(yc):
-    """yc = {dang:[khoa], soCau:int, seed:int, cach:'ngaunhien'|'tatca', loai:[...], muc:[...]}"""
+    """yc = {dang:[khoa], so:{khoa:{tn:n, ds:n, tln:n, tl:n}}, seed:int, muc:[...]}
+    Mỗi dạng lấy đúng số câu từng loại; trong một loại, rải đều các kiểu hỏi (hết kiểu mới lặp lại)."""
     seed = int(yc.get("seed", 1))
-    n = max(1, int(yc.get("soCau", 1)))
-    loai = set(yc.get("loai") or ["tn", "ds", "tln", "tl"])
     muc = set(yc.get("muc") or ["N", "H", "V", "C"])
+    so = yc.get("so") or {}
     ra, loi = [], []
     for khoa in yc.get("dang", []):
-        ds = [c for c in DANG.get(khoa, []) if c["loai"] in loai and c["muc"] in muc]
-        if not ds:
-            continue
-        rr = R(_hat(seed, "chon", khoa))
-        if yc.get("cach") == "tatca":
-            viec = [(c, i) for c in ds for i in range(n)]
-        else:
-            # rải đều các cách hỏi, không lặp khi còn cách chưa dùng
-            viec, kho = [], []
+        cs = [c for c in DANG.get(khoa, []) if c["muc"] in muc]
+        dem = so.get(khoa) or {}
+        viec = []
+        for lo in LOAI:
+            n = max(0, min(50, int(dem.get(lo, 0) or 0)))
+            ds = [c for c in cs if c["loai"] == lo]
+            if not n or not ds:
+                continue
+            rr, kho = R(_hat(seed, "chon", khoa, lo)), []
             for i in range(n):
                 if not kho:
                     kho = rr.tron(ds)
-                viec.append((kho.pop(), i))
+                viec.append((kho.pop(), lo + str(i)))
         gap = set()
         for c, i in viec:
             for lan in range(8):
@@ -482,6 +485,202 @@ def sinh(yc):
     return {"cau": ra, "loi": loi}
 
 
+# ====================================================================== đổi số câu có sẵn (Thi Online)
+# Nhận câu gốc → tìm đúng "cách hỏi" đã sinh ra nó (so khung chữ, bỏ số & tên điểm) → sinh lại cùng cách
+# hỏi với bộ số khác. Câu không khớp cách hỏi nào thì giữ nguyên (không thay bằng câu khác).
+
+_TOK = re.compile(r"\\[A-Za-z]+|[A-Za-z]+|\d+(?:[.,]\d+)?|\S")
+_ID = re.compile(r"%\[(\d[DH]\d)[NHVCYBKG](\d+)-(\d+)\]")
+NGUONG_KHOP = 0.75
+
+
+def _khung(code):
+    """Khung chữ của đề bài: bỏ chú thích, lời giải, phương án; số → #, tên điểm → P (giữ số mũ)."""
+    s = re.sub(r"(?<!\\)%.*", "", code)
+    s = s.split("\\loigiai")[0]
+    s = re.split(r"\\choiceTF|\\choice|\\shortans", s)[0].replace("{,}", "")
+    ts = _TOK.findall(s)
+    ra = []
+    for j, t in enumerate(ts):
+        if t[0].isdigit():
+            t = t if (j and ts[j - 1] == "^") else "#"
+        elif len(t) == 1 and t.isupper():
+            t = "P"
+        elif len(t) == 1 and t.islower():
+            t = "v"
+        ra.append(t)
+    return ra
+
+
+def _giong(a, b):
+    from collections import Counter
+    A, B = Counter(zip(a, a[1:])), Counter(zip(b, b[1:]))
+    n = sum(A.values()) + sum(B.values())
+    return 2 * sum((A & B).values()) / n if n else 0.0
+
+
+_MAU_KHUNG = {}
+
+
+def _mau_khung(khoa, cach):
+    k = (khoa, cach["ten"])
+    if k not in _MAU_KHUNG:
+        ds = []
+        for sd in range(6):
+            kq = sinh_mot(cach, khoa, 7000 + sd)
+            if "code" in kq:
+                ds.append(_khung(kq["code"]))
+        _MAU_KHUNG[k] = ds
+    return _MAU_KHUNG[k]
+
+
+def _loi_van(code):
+    """Lời văn của đề bài (phần ngoài công thức), bỏ khoảng trắng."""
+    s = re.sub(r"(?<!\\)%.*", "", code).split("\\loigiai")[0]
+    s = re.split(r"\\choiceTF|\\choice|\\shortans", s)[0]
+    return re.sub(r"\s+", " ", " ".join(s.split("$")[0::2])).strip()
+
+
+def _van_tay(code):
+    """Dấu vân tay đề bài + phương án, không phụ thuộc thứ tự phương án."""
+    s = re.sub(r"(?<!\\)%.*", "", code).split("\\loigiai")[0].replace("\\True", "")
+    return " ".join(sorted(_TOK.findall(s)))
+
+
+def _dap_tln(code):
+    m = re.search(r"\\shortans(?:\[[^\]]*\])?\{\$?([^$}]*)", code)
+    return re.sub(r"\s|\{,\}|,", "", m.group(1)) if m else ""
+
+
+_TU_TOAN = re.compile(r"\\(?:mathbb|mathscr|mathcal|mathrm|text|textbf|operatorname)\s*\{[^{}]*\}|\\[A-Za-z]+|[A-Za-z]+")
+
+
+def _diem_toan(code):
+    """Tên điểm (chữ in hoa trong công thức) theo thứ tự xuất hiện ở đề bài."""
+    s = re.sub(r"(?<!\\)%.*", "", code).split("\\loigiai")[0]
+    s = re.split(r"\\choiceTF|\\choice|\\shortans", s)[0]
+    ra = []
+    for i, seg in enumerate(s.split("$")):
+        if i % 2 == 0:
+            continue
+        for t in _TU_TOAN.findall(seg):
+            if t[0] != "\\" and t.isupper():
+                for ch in t:
+                    if ch not in ra:
+                        ra.append(ch)
+    return ra
+
+
+def _giu_ten(goc, bien):
+    """Đổi tên điểm của câu sinh lại cho giống câu gốc (chỉ đổi số, không đổi tên)."""
+    a, b = _diem_toan(goc), _diem_toan(bien)
+    if not a or len(a) != len(b) or a == b:
+        return bien
+    m = dict(zip(b, a))
+    con = set(c for c in re.findall(r"[A-Z]", bien)) - set(m)
+    if con & set(a):
+        return bien
+
+    def thay(mm):
+        t = mm.group(0)
+        if t[0] == "\\" or not t.isupper() or any(ch not in m for ch in t):
+            return t
+        return "".join(m[ch] for ch in t)
+    phan = bien.split("$")
+    for i in range(1, len(phan), 2):
+        phan[i] = _TU_TOAN.sub(thay, phan[i])
+    ra = "$".join(phan)
+    return ra if _diem_toan(ra) == a else bien
+
+
+_VT = re.compile(r"\\(?:overrightarrow|vec)\s*\{\s*([a-z])\s*\}|\\(?:overrightarrow|vec)\s+([a-z])\b")
+
+
+def _ten_vt(code):
+    s = re.sub(r"(?<!\\)%.*", "", code).split("\\loigiai")[0]
+    ra = []
+    for m in _VT.finditer(s):
+        x = m.group(1) or m.group(2)
+        if x not in ra:
+            ra.append(x)
+    return ra
+
+
+def _giu_vt(goc, bien):
+    """Giữ tên vectơ chữ thường (\\vec a, \\overrightarrow{u}…) như câu gốc."""
+    a, b = _ten_vt(goc), _ten_vt(bien)
+    if not a or len(a) != len(b) or a == b:
+        return bien
+    m = dict(zip(b, a))
+    def thay(mm):
+        g = 1 if mm.group(1) else 2
+        s, e = mm.start(g) - mm.start(0), mm.end(g) - mm.start(0)
+        t = mm.group(0)
+        return t[:s] + m.get(mm.group(g), mm.group(g)) + t[e:]
+    ra = _VT.sub(thay, bien)
+    return ra if _ten_vt(ra) == a else bien
+
+
+def doi_so(yc):
+    """yc = {cau:[{i, loai, code}], n, seed} → {kq:[{i, khoa, cach, diem, bien:[code…]}]}"""
+    n = max(1, min(40, int(yc.get("n", 10))))
+    seed = int(yc.get("seed", 1))
+    ra = []
+    for c in yc.get("cau", []):
+        code, loai = c.get("code", ""), c.get("loai", "")
+        m = _ID.search(code)
+        o = {"i": c.get("i"), "bien": []}
+        ra.append(o)
+        if not m:
+            o["ly"] = "không có mã ID"
+            continue
+        khoa = "%s-%s-%s" % m.groups()
+        cs = [x for x in DANG.get(khoa, []) if x["loai"] == loai]
+        if not cs:
+            o["ly"] = "dạng chưa có hàm sinh"
+            continue
+        kg = _khung(code)
+        diem, cach = 0.0, None
+        for x in cs:
+            s = max([_giong(kg, k) for k in _mau_khung(khoa, x)] or [0])
+            if s > diem:
+                diem, cach = s, x
+        o.update(khoa=khoa, diem=round(diem, 3))
+        if diem < NGUONG_KHOP:
+            o["ly"] = "không khớp cách hỏi nào"
+            continue
+        o["cach"] = cach["ten"]
+        # sinh dư rồi chọn n câu GẦN câu gốc nhất: ưu tiên câu giữ nguyên lời văn (vd "nghịch biến"
+        # không thành "đồng biến"), sau đó tới độ giống khung công thức
+        san = min(0.9, diem) - 0.08
+        gap, dap_goc, chu_goc = {_van_tay(code)}, _dap_tln(code) if loai == "tln" else "", _loi_van(code)
+        ung = []
+        for t in range(n * 12):
+            kq = sinh_mot(cach, khoa, _hat(seed, c.get("i"), t))
+            if "code" not in kq:
+                continue
+            kq["code"] = _giu_vt(code, _giu_ten(code, kq["code"]))
+            vt = _van_tay(kq["code"])
+            if vt in gap:                       # trùng bộ số (chỉ khác thứ tự phương án) → bỏ
+                continue
+            s = _giong(kg, _khung(kq["code"]))
+            if s < san:
+                continue
+            if dap_goc and re.sub(r",", "", kq.get("da", "")) == dap_goc:
+                continue
+            gap.add(vt)
+            ung.append((_loi_van(kq["code"]) == chu_goc, s, t, kq["code"]))
+        ung.sort(key=lambda x: (not x[0], -x[1], x[2]))
+        # ưu tiên bậc 1: cùng lời văn + cùng khung công thức (chỉ khác số); bậc 2: cùng lời văn, khung rất gần
+        for bac in ([x for x in ung if x[0] and x[1] >= 0.999], [x for x in ung if x[0] and x[1] >= 0.9], ung):
+            if len(bac) >= 2 or bac is ung:
+                o["bien"] = [x[3] for x in bac[:n]]
+                break
+        if not o["bien"]:
+            o["ly"] = "không sinh được bộ số khác"
+    return {"kq": ra}
+
+
 def danh_muc():
     ds = []
     for khoa, cs in DANG.items():
@@ -496,4 +695,6 @@ def api(lenh, du_lieu="{}"):
         return json.dumps(danh_muc(), ensure_ascii=False)
     if lenh == "sinh":
         return json.dumps(sinh(d), ensure_ascii=False)
+    if lenh == "doiso":
+        return json.dumps(doi_so(d), ensure_ascii=False)
     raise ValueError("lệnh lạ: " + lenh)
