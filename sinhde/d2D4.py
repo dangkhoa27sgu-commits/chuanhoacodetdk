@@ -390,14 +390,34 @@ def tp_luong_giac_pi(r):
 
 @dang("2D4-2-4", muc="N", loai="tn", ten="Tích phân hàm mũ")
 def tp_mu(r):
-    k = r.so(1, 4)
-    ek = "e" if k == 1 else "e^{%d}" % k
-    dung = "e-1" if k == 1 else "\\dfrac{%s-1}{%d}" % (ek, k)
-    sai = [ek + "-1", "%d\\left(%s-1\\right)" % (k, ek) if k > 1 else "e+1", "\\dfrac{%s}{%d}" % (ek, k) if k > 1 else "e", "\\dfrac{%s+1}{%d}" % (ek, k) if k > 1 else "1-e"]
-    I = tpx(0, 1, "e^{%s}" % ("x" if k == 1 else "%dx" % k))
+    kieu = r.chon([0, 0, 1, 2])
+    if kieu == 2:
+        a = r.so(2, 9)
+        c = r.chon([1, 2, 3])
+        I = tpx(0, "\\ln %d" % a, "e^{x}" if c == 1 else "%de^{x}" % c)
+        kq = c * (a - 1)
+        de = T(r"Tích phân $@I$ bằng", I=I)
+        lg = T(r"$@I=\left.@{c}e^x\right|_{0}^{\ln @a}=@c\left(@a-1\right)=@k$.", I=I, c="" if c == 1 else c, a=a, k=kq)
+        return TN(de, kq, r.tron([c * a, c * (a + 1), a - 1 + c, c * (a - 2), kq + 1, a]), lg)
+    k = r.so(1, 5)
+    m = r.chon([1, 1, 2])
+    km = k * m
+    am = kieu == 1
+    mu = ("-" if am else "") + ("x" if k == 1 else "%dx" % k)
+    ek = "e" if km == 1 else "e^{%d}" % km
+    if am:
+        ek = "e^{-1}" if km == 1 else "e^{-%d}" % km
+        dung = "1-%s" % ek if k == 1 else "\\dfrac{1-%s}{%d}" % (ek, k)
+        sai = ["%s-1" % ek, "1-%s" % ek if k > 1 else "e-1", "\\dfrac{%s-1}{%d}" % (ek, k + 1), "%d\\left(1-%s\\right)" % (k + 1, ek), "1+%s" % ek, "\\dfrac{1+%s}{%d}" % (ek, k + 1)]
+    else:
+        dung = "%s-1" % ek if k == 1 else "\\dfrac{%s-1}{%d}" % (ek, k)
+        sai = [ek + "-1" if k > 1 else "e^{%d}-1" % (km + 1), "%d\\left(%s-1\\right)" % (k + 1, ek), "\\dfrac{%s}{%d}" % (ek, k), "\\dfrac{%s+1}{%d}" % (ek, k),
+               "%s+1" % ek, "\\dfrac{%s-1}{%d}" % (ek, k + 1)]
+    I = tpx(0, m, "e^{%s}" % mu)
     de = T(r"Tích phân $@I$ bằng", I=I)
-    lg = T(r"$@I=\left.\dfrac{@e}{@k}\right|_{0}^{1}=@d$.", I=I, e="e^{%s}" % ("x" if k == 1 else "%dx" % k), k=k, d=dung).replace("\\dfrac{e^{x}}{1}", "e^x")
-    return TN(de, dung, sai, lg)
+    ng_ = "-%d" % k if am else str(k)
+    lg = T(r"$@I=\left.\dfrac{e^{@u}}{@n}\right|_{0}^{@m}=@d$.", I=I, u=mu, n=ng_, m=m, d=dung)
+    return TN(de, dung, r.tron(sai), lg)
 
 
 @dang("2D4-2-4", muc="H", loai="tln", ten="Tích phân hàm mũ dạng p + q ln a")
@@ -424,20 +444,39 @@ def tp_f_kx(r):
 
 @dang("2D4-2-5", muc="V", loai="tln", ten="Tích phân đổi biến (ln, luỹ thừa)")
 def tp_doi_bien(r):
-    if r.dung():
-        a = r.so(1, 9)
-        kq = a * a + 1
-        de = T(r"Biết $@I=\ln b$. Tìm $b$.", I=tpx(0, a, "\\dfrac{2x}{x^2+1}"))
-        lg = T(r"Đặt $t=x^2+1\Rightarrow \mathrm{d}t=2x\,\mathrm{d}x$; $x=0\Rightarrow t=1$, $x=@a\Rightarrow t=@k$.\\ $@I=\displaystyle\int\limits_{1}^{@k}\dfrac{\mathrm{d}t}{t}=\ln @k$. Vậy $b=@k$.", a=a, k=kq, I=tpx(0, a, "\\dfrac{2x}{x^2+1}"))
+    kieu = r.chon([0, 1, 2])
+    if kieu == 0:
+        c = r.chon([1, 1, 2, 3, 4, 5])
+        a = r.so(1, 12)
+        if (a * a) % c:
+            raise Lai()
+        kq = (a * a + c) // c
+        f = "\\dfrac{2x}{x^2+%d}" % c
+        de = T(r"Biết $@I=\ln b$. Tìm $b$.", I=tpx(0, a, f))
+        lg = T(r"Đặt $t=x^2+@c\Rightarrow \mathrm{d}t=2x\,\mathrm{d}x$; $x=0\Rightarrow t=@c$, $x=@a\Rightarrow t=@s$.\\ $@I=\displaystyle\int\limits_{@c}^{@s}\dfrac{\mathrm{d}t}{t}=\ln\dfrac{@s}{@c}=\ln @k$. Vậy $b=@k$.",
+               a=a, c=c, s=a * a + c, k=kq, I=tpx(0, a, f))
         return TLN(de, kq, lg)
-    n = r.so(1, 4)
-    v = Fraction(2 ** (n + 1) - 1, 2 * (n + 1))
-    nn = tron(v, 2)
-    f = "x\\left(x^2+1\\right)^{%d}" % n if n > 1 else "x\\left(x^2+1\\right)"
-    de = T(r"Tính tích phân $@I$@lt.", I=tpx(0, 1, f), lt=" (\\textit{làm tròn kết quả đến hàng phần trăm})" if not nguyen(v * 100) else "")
-    lg = T(r"Đặt $t=x^2+1\Rightarrow \mathrm{d}t=2x\,\mathrm{d}x$; $x=0\Rightarrow t=1$, $x=1\Rightarrow t=2$.\\ $@I=\dfrac{1}{2}\displaystyle\int\limits_{1}^{2} t^{@n}\,\mathrm{d}t=\left.\dfrac{t^{@m}}{@h}\right|_{1}^{2}=@v@g$.",
-           I=tpx(0, 1, f), n=n, m=n + 1, h=2 * (n + 1), v=v, g=("\\approx " + tp(v, 2)) if not nguyen(v * 100) else "")
-    return TLN(de, v, lg, n=None if nguyen(v * 100) else 2)
+    if kieu == 1:
+        n = r.so(1, 4)
+        u = r.chon([1, 1, 2, 3])
+        t1 = u * u + 1
+        v = Fraction(t1 ** (n + 1) - 1, 2 * (n + 1))
+        f = "x\\left(x^2+1\\right)^{%d}" % n if n > 1 else "x\\left(x^2+1\\right)"
+        lam = not nguyen(v * 100)
+        de = T(r"Tính tích phân $@I$@lt.", I=tpx(0, u, f), lt=" (\\textit{làm tròn kết quả đến hàng phần trăm})" if lam else "")
+        lg = T(r"Đặt $t=x^2+1\Rightarrow \mathrm{d}t=2x\,\mathrm{d}x$; $x=0\Rightarrow t=1$, $x=@u\Rightarrow t=@s$.\\ $@I=\dfrac{1}{2}\displaystyle\int\limits_{1}^{@s} t^{@n}\,\mathrm{d}t=\left.\dfrac{t^{@m}}{@h}\right|_{1}^{@s}=@v@g$.",
+               I=tpx(0, u, f), u=u, s=t1, n=n, m=n + 1, h=2 * (n + 1), v=v, g=("\\approx " + tp(v, 2)) if lam else "")
+        return TLN(de, v, lg, n=2 if lam else None)
+    m = r.so(1, 3)
+    n = r.so(1, 3)
+    v = Fraction(m ** (n + 1), n + 1)
+    f = "\\dfrac{\\ln x}{x}" if n == 1 else "\\dfrac{\\ln^{%d}x}{x}" % n
+    lam = not nguyen(v * 100)
+    up = "e" if m == 1 else "e^{%d}" % m
+    de = T(r"Tính tích phân $@I$@lt.", I=tpx(1, up, f), lt=" (\\textit{làm tròn kết quả đến hàng phần trăm})" if lam else "")
+    lg = T(r"Đặt $t=\ln x\Rightarrow \mathrm{d}t=\dfrac{\mathrm{d}x}{x}$; $x=1\Rightarrow t=0$, $x=@e\Rightarrow t=@m$.\\ $@I=\displaystyle\int\limits_{0}^{@m} t^{@n}\,\mathrm{d}t=\left.\dfrac{t^{@p}}{@p}\right|_{0}^{@m}=@v@g$.",
+           I=tpx(1, up, f), e=up, m=m, n=n, p=n + 1, v=v, g=("\\approx " + tp(v, 2)) if lam else "")
+    return TLN(de, v, lg, n=2 if lam else None)
 
 
 @dang("2D4-2-6", muc="V", loai="tln", ten="Thực tế: quãng đường từ vận tốc")
@@ -464,19 +503,29 @@ def tp_thuc_te(r):
 # ================================================================ BÀI 3 — ỨNG DỤNG
 @dang("2D4-3-1", muc="N", loai="tn", ten="Công thức diện tích hình phẳng")
 def ct_dien_tich(r):
-    a, b = "a", "b"
-    hai = r.dung()
-    if hai:
-        de = "Cho hai hàm số $y=f(x)$, $y=g(x)$ liên tục trên đoạn $[a;b]$. Diện tích $S$ của hình phẳng giới hạn bởi đồ thị hai hàm số đó và hai đường thẳng $x=a$, $x=b$ được tính theo công thức"
-        dung = "S=\\displaystyle\\int\\limits_{a}^{b}\\left|f(x)-g(x)\\right|\\mathrm{d}x"
-        sai = ["S=\\displaystyle\\int\\limits_{a}^{b}\\left[f(x)-g(x)\\right]\\mathrm{d}x", "S=\\pi\\displaystyle\\int\\limits_{a}^{b}\\left[f(x)-g(x)\\right]^2\\mathrm{d}x",
-               "S=\\displaystyle\\int\\limits_{a}^{b}\\left|f(x)+g(x)\\right|\\mathrm{d}x"]
-    else:
-        de = "Cho hàm số $y=f(x)$ liên tục trên đoạn $[a;b]$. Diện tích $S$ của hình phẳng giới hạn bởi đồ thị hàm số $y=f(x)$, trục hoành và hai đường thẳng $x=a$, $x=b$ ($a<b$) được tính theo công thức"
-        dung = "S=\\displaystyle\\int\\limits_{a}^{b}\\left|f(x)\\right|\\mathrm{d}x"
-        sai = ["S=\\displaystyle\\int\\limits_{a}^{b}f(x)\\,\\mathrm{d}x", "S=\\pi\\displaystyle\\int\\limits_{a}^{b}f^2(x)\\,\\mathrm{d}x", "S=\\displaystyle\\int\\limits_{b}^{a}\\left|f(x)\\right|\\mathrm{d}x"]
+    I = lambda bt, a="a", b="b", bien="x": "\\displaystyle\\int\\limits_{%s}^{%s}%s\\,\\mathrm{d}%s" % (a, b, bt, bien)
+    bo = [
+        ("Cho hai hàm số $y=f(x)$, $y=g(x)$ liên tục trên đoạn $[a;b]$. Diện tích $S$ của hình phẳng giới hạn bởi đồ thị hai hàm số đó và hai đường thẳng $x=a$, $x=b$ được tính theo công thức",
+         "S=" + I("\\left|f(x)-g(x)\\right|"),
+         ["S=" + I("\\left[f(x)-g(x)\\right]"), "S=\\pi" + I("\\left[f(x)-g(x)\\right]^2"), "S=" + I("\\left|f(x)+g(x)\\right|"), "S=\\left|" + I("f(x)") + "\\right|-\\left|" + I("g(x)") + "\\right|",
+          "S=\\pi" + I("\\left|f(x)-g(x)\\right|")]),
+        ("Cho hàm số $y=f(x)$ liên tục trên đoạn $[a;b]$. Diện tích $S$ của hình phẳng giới hạn bởi đồ thị hàm số $y=f(x)$, trục hoành và hai đường thẳng $x=a$, $x=b$ ($a<b$) được tính theo công thức",
+         "S=" + I("\\left|f(x)\\right|"),
+         ["S=" + I("f(x)"), "S=\\pi" + I("f^2(x)"), "S=" + I("\\left|f(x)\\right|", "b", "a"), "S=\\pi" + I("\\left|f(x)\\right|"), "S=" + I("f^2(x)")]),
+        ("Cho hàm số $y=f(x)$ liên tục và nhận giá trị âm trên đoạn $[a;b]$. Diện tích $S$ của hình phẳng giới hạn bởi đồ thị hàm số $y=f(x)$, trục hoành và hai đường thẳng $x=a$, $x=b$ là",
+         "S=-" + I("f(x)"), ["S=" + I("f(x)"), "S=\\pi" + I("f^2(x)"), "S=-\\pi" + I("f(x)"), "S=" + I("f^2(x)"), "S=-" + I("f(x)", "b", "a")]),
+        ("Cho hàm số $x=g(y)$ liên tục trên đoạn $[c;d]$. Diện tích $S$ của hình phẳng giới hạn bởi đồ thị $x=g(y)$, trục tung và hai đường thẳng $y=c$, $y=d$ ($c<d$) được tính theo công thức",
+         "S=" + I("\\left|g(y)\\right|", "c", "d", "y"),
+         ["S=" + I("g(y)", "c", "d", "y"), "S=\\pi" + I("g^2(y)", "c", "d", "y"), "S=" + I("\\left|g(y)\\right|", "c", "d", "x"), "S=" + I("\\left|g(x)\\right|", "c", "d"),
+          "S=\\pi" + I("\\left|g(y)\\right|", "c", "d", "y")]),
+        ("Cho hàm số $y=f(x)$ liên tục trên $[a;b]$, $f(x)\\ge 0$ trên $[a;c]$ và $f(x)\\le 0$ trên $[c;b]$ ($a<c<b$). Diện tích hình phẳng giới hạn bởi đồ thị $y=f(x)$, trục hoành, $x=a$, $x=b$ là",
+         "S=" + I("f(x)", "a", "c") + "-" + I("f(x)", "c", "b"),
+         ["S=" + I("f(x)", "a", "c") + "+" + I("f(x)", "c", "b"), "S=" + I("f(x)", "a", "b"), "S=-" + I("f(x)", "a", "c") + "+" + I("f(x)", "c", "b"),
+          "S=" + I("f(x)", "c", "a") + "-" + I("f(x)", "c", "b"), "S=\\pi" + I("f^2(x)", "a", "b")]),
+    ]
+    de, dung, sai = r.chon(bo)
     lg = T(r"Theo công thức tính diện tích hình phẳng: $@d$.", d=dung)
-    return TN(de, dung, sai, lg)
+    return TN(de, dung, r.tron(sai), lg)
 
 
 def _parabol_cat(r):
@@ -563,12 +612,24 @@ def vuon_elip(r):
 
 @dang("2D4-3-3", muc="N", loai="tn", ten="Công thức thể tích khối tròn xoay")
 def ct_the_tich(r):
-    de = "Cho hàm số $y=f(x)$ liên tục trên đoạn $[a;b]$. Gọi $D$ là hình phẳng giới hạn bởi đồ thị hàm số $y=f(x)$, trục hoành và hai đường thẳng $x=a$, $x=b$ ($a<b$). Thể tích khối tròn xoay tạo thành khi quay $D$ quanh trục hoành được tính theo công thức"
-    dung = "V=\\pi\\displaystyle\\int\\limits_{a}^{b}f^2(x)\\,\\mathrm{d}x"
-    sai = ["V=\\displaystyle\\int\\limits_{a}^{b}f^2(x)\\,\\mathrm{d}x", "V=\\pi\\displaystyle\\int\\limits_{a}^{b}f(x)\\,\\mathrm{d}x", "V=\\pi^2\\displaystyle\\int\\limits_{a}^{b}f^2(x)\\,\\mathrm{d}x",
-           "V=2\\pi\\displaystyle\\int\\limits_{a}^{b}f^2(x)\\,\\mathrm{d}x"]
-    lg = T(r"Theo công thức thể tích khối tròn xoay: $@d$.", d=dung)
-    return TN(de, dung, r.chon_k(sai, 3), lg)
+    I = lambda bt, a="a", b="b", bien="x": "\\displaystyle\\int\\limits_{%s}^{%s}%s\\,\\mathrm{d}%s" % (a, b, bt, bien)
+    bo = [
+        ("Cho hàm số $y=f(x)$ liên tục trên đoạn $[a;b]$. Gọi $D$ là hình phẳng giới hạn bởi đồ thị hàm số $y=f(x)$, trục hoành và hai đường thẳng $x=a$, $x=b$ ($a<b$). Thể tích khối tròn xoay tạo thành khi quay $D$ quanh trục hoành được tính theo công thức",
+         "V=\\pi" + I("f^2(x)"), ["V=" + I("f^2(x)"), "V=\\pi" + I("f(x)"), "V=\\pi^2" + I("f^2(x)"), "V=2\\pi" + I("f^2(x)"), "V=\\pi" + I("\\left|f(x)\\right|")]),
+        ("Cho hai hàm số $y=f(x)$, $y=g(x)$ liên tục trên $[a;b]$ và $0\\le g(x)\\le f(x)$ với mọi $x\\in[a;b]$. Thể tích khối tròn xoay tạo thành khi quay hình phẳng giới hạn bởi hai đồ thị và hai đường thẳng $x=a$, $x=b$ quanh trục hoành là",
+         "V=\\pi" + I("\\left[f^2(x)-g^2(x)\\right]"),
+         ["V=\\pi" + I("\\left[f(x)-g(x)\\right]^2"), "V=" + I("\\left[f^2(x)-g^2(x)\\right]"), "V=\\pi" + I("\\left[f(x)-g(x)\\right]"), "V=\\pi" + I("\\left[f^2(x)+g^2(x)\\right]"),
+          "V=\\pi^2" + I("\\left[f^2(x)-g^2(x)\\right]")]),
+        ("Cho hàm số $x=g(y)$ liên tục trên đoạn $[c;d]$. Thể tích khối tròn xoay tạo thành khi quay hình phẳng giới hạn bởi đồ thị $x=g(y)$, trục tung và hai đường thẳng $y=c$, $y=d$ quanh trục tung là",
+         "V=\\pi" + I("g^2(y)", "c", "d", "y"),
+         ["V=" + I("g^2(y)", "c", "d", "y"), "V=\\pi" + I("g(y)", "c", "d", "y"), "V=\\pi" + I("g^2(x)", "c", "d"), "V=2\\pi" + I("g^2(y)", "c", "d", "y"),
+          "V=\\pi^2" + I("g(y)", "c", "d", "y")]),
+        ("Một vật thể nằm giữa hai mặt phẳng $x=a$, $x=b$; thiết diện của vật thể khi cắt bởi mặt phẳng vuông góc với trục $Ox$ tại điểm có hoành độ $x$ có diện tích $S(x)$ liên tục trên $[a;b]$. Thể tích vật thể là",
+         "V=" + I("S(x)"), ["V=\\pi" + I("S(x)"), "V=\\pi" + I("S^2(x)"), "V=" + I("S^2(x)"), "V=\\dfrac{1}{3}" + I("S(x)"), "V=2\\pi" + I("S(x)")]),
+    ]
+    de, dung, sai = r.chon(bo)
+    lg = T(r"Theo công thức tính thể tích: $@d$.", d=dung)
+    return TN(de, dung, r.tron(sai), lg)
 
 
 @dang("2D4-3-3", muc="H", loai="tn", ten="Thể tích khối tròn xoay quanh trục Ox")

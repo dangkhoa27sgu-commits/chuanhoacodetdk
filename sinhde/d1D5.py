@@ -54,21 +54,32 @@ def giai_tb(dau, rong, ts):
 # ================================================================ BÀI 1
 @dang("1D5-1-1", muc="N", loai="tn", ten="Giá trị đại diện, công thức số trung bình, mốt")
 def lt_tb(r):
+    a, b = r.chon([(0, 10), (10, 20), (20, 30), (5, 10), (40, 50), (150, 155), (160, 165), (2, 4), (6, 8), (1, 1.5), (30, 40), (50, 60)])
+    tx = lambda v: tp(v)
     bo = [
-        ("Trong mẫu số liệu ghép nhóm, giá trị đại diện của nhóm $[a;b)$ là", "$\\dfrac{a+b}{2}$", ["$b-a$", "$a$", "$\\dfrac{b-a}{2}$"],
+        (T(r"Trong mẫu số liệu ghép nhóm, giá trị đại diện của nhóm $[@a;@b)$ là", a=tx(a), b=tx(b)), "$%s$" % tp((a + b) / 2),
+         ["$%s$" % tp(b - a), "$%s$" % tx(a), "$%s$" % tp((b - a) / 2), "$%s$" % tx(b), "$%s$" % tp(a + b)],
+         T(r"Giá trị đại diện của nhóm là trung điểm $\dfrac{@a+@b}{2}=@c$.", a=tx(a), b=tx(b), c=tp((a + b) / 2))),
+        ("Trong mẫu số liệu ghép nhóm, giá trị đại diện của nhóm $[a;b)$ là", "$\\dfrac{a+b}{2}$", ["$b-a$", "$a$", "$\\dfrac{b-a}{2}$", "$b$", "$a+b$"],
          "Giá trị đại diện của nhóm là trung điểm $\\dfrac{a+b}{2}$."),
         ("Cho mẫu số liệu ghép nhóm có $k$ nhóm với giá trị đại diện $x_i$ và tần số $n_i$, cỡ mẫu $n$. Số trung bình của mẫu là",
-         "$\\overline{x}=\\dfrac{n_1x_1+n_2x_2+\\cdots+n_kx_k}{n}$", ["$\\overline{x}=\\dfrac{x_1+x_2+\\cdots+x_k}{k}$", "$\\overline{x}=\\dfrac{n_1+n_2+\\cdots+n_k}{k}$",
-                                                                  "$\\overline{x}=\\dfrac{n_1x_1+n_2x_2+\\cdots+n_kx_k}{k}$"], "Theo công thức tính số trung bình của mẫu ghép nhóm."),
-        ("Mốt của mẫu số liệu ghép nhóm thuộc nhóm", "có tần số lớn nhất", ["có tần số nhỏ nhất", "đứng giữa bảng số liệu", "có giá trị đại diện lớn nhất"],
-         "Mốt nằm trong nhóm có tần số lớn nhất."),
+         "$\\overline{x}=\\dfrac{n_1x_1+n_2x_2+\\cdots+n_kx_k}{n}$",
+         ["$\\overline{x}=\\dfrac{x_1+x_2+\\cdots+x_k}{k}$", "$\\overline{x}=\\dfrac{n_1+n_2+\\cdots+n_k}{k}$", "$\\overline{x}=\\dfrac{n_1x_1+n_2x_2+\\cdots+n_kx_k}{k}$",
+          "$\\overline{x}=n_1x_1+n_2x_2+\\cdots+n_kx_k$", "$\\overline{x}=\\dfrac{x_1+x_2+\\cdots+x_k}{n}$"], "Theo công thức tính số trung bình của mẫu ghép nhóm."),
+        ("Mốt của mẫu số liệu ghép nhóm thuộc nhóm", "có tần số lớn nhất",
+         ["có tần số nhỏ nhất", "đứng giữa bảng số liệu", "có giá trị đại diện lớn nhất", "đầu tiên của bảng", "có tần số tích lũy lớn nhất"], "Mốt nằm trong nhóm có tần số lớn nhất."),
         ("Nhóm chứa mốt $[u_m;u_{m+1})$ có tần số $n_m$; $n_{m-1}$, $n_{m+1}$ là tần số các nhóm liền trước, liền sau; $h$ là độ dài nhóm. Mốt được tính theo công thức",
          "$M_o=u_m+\\dfrac{n_m-n_{m-1}}{(n_m-n_{m-1})+(n_m-n_{m+1})}\\cdot h$",
-         ["$M_o=u_m+\\dfrac{n_m-n_{m+1}}{(n_m-n_{m-1})+(n_m-n_{m+1})}\\cdot h$", "$M_o=u_m+\\dfrac{n_m-n_{m-1}}{n_m}\\cdot h$", "$M_o=u_{m+1}-\\dfrac{n_m-n_{m-1}}{(n_m-n_{m-1})+(n_m-n_{m+1})}\\cdot h$"],
+         ["$M_o=u_m+\\dfrac{n_m-n_{m+1}}{(n_m-n_{m-1})+(n_m-n_{m+1})}\\cdot h$", "$M_o=u_m+\\dfrac{n_m-n_{m-1}}{n_m}\\cdot h$",
+          "$M_o=u_{m+1}-\\dfrac{n_m-n_{m-1}}{(n_m-n_{m-1})+(n_m-n_{m+1})}\\cdot h$", "$M_o=u_m+\\dfrac{n_m}{n_{m-1}+n_{m+1}}\\cdot h$",
+          "$M_o=u_m+\\dfrac{n_m-n_{m-1}}{(n_m+n_{m-1})+(n_m+n_{m+1})}\\cdot h$"],
          "Theo công thức tính mốt của mẫu ghép nhóm."),
+        ("Số trung bình của mẫu số liệu ghép nhóm là", "giá trị xấp xỉ của số trung bình của mẫu số liệu gốc",
+         ["giá trị chính xác của số trung bình của mẫu số liệu gốc", "trung bình cộng các đầu mút trái của các nhóm", "giá trị đại diện của nhóm có tần số lớn nhất",
+          "trung bình cộng các tần số", "luôn bằng trung vị của mẫu"], "Ghép nhóm làm mất thông tin chi tiết nên số trung bình tính được chỉ là giá trị xấp xỉ."),
     ]
     de, d, sai, lg = r.chon(bo)
-    return TN(de, d, sai, lg, bao=False)
+    return TN(de, d, r.tron(sai), lg, bao=False)
 
 
 @dang("1D5-1-2", muc="N", loai="tn", ten="Đọc bảng: cỡ mẫu, giá trị đại diện, nhóm")
@@ -156,15 +167,34 @@ def ds_tb_mot(r):
 def lt_trung_vi(r):
     bo = [
         ("Cho mẫu số liệu ghép nhóm cỡ $n$; nhóm chứa trung vị là $[u_m;u_{m+1})$ có tần số $n_m$, $C$ là tổng tần số các nhóm đứng trước, $h$ là độ dài nhóm. Trung vị là",
-         "$M_e=u_m+\\dfrac{\\frac{n}{2}-C}{n_m}\\cdot h$", ["$M_e=u_m+\\dfrac{\\frac{n}{4}-C}{n_m}\\cdot h$", "$M_e=u_m+\\dfrac{\\frac{n}{2}-C}{n}\\cdot h$", "$M_e=u_{m+1}+\\dfrac{\\frac{n}{2}-C}{n_m}\\cdot h$"],
+         "$M_e=u_m+\\dfrac{\\frac{n}{2}-C}{n_m}\\cdot h$",
+         ["$M_e=u_m+\\dfrac{\\frac{n}{4}-C}{n_m}\\cdot h$", "$M_e=u_m+\\dfrac{\\frac{n}{2}-C}{n}\\cdot h$", "$M_e=u_{m+1}+\\dfrac{\\frac{n}{2}-C}{n_m}\\cdot h$",
+          "$M_e=u_m+\\dfrac{\\frac{n}{2}+C}{n_m}\\cdot h$", "$M_e=u_m+\\dfrac{n-C}{n_m}\\cdot h$"],
          "Theo công thức tính trung vị của mẫu ghép nhóm."),
-        ("Đối với mẫu số liệu ghép nhóm, tứ phân vị thứ hai $Q_2$ bằng", "trung vị $M_e$", ["số trung bình $\\overline{x}$", "mốt $M_o$", "$\\dfrac{Q_1+Q_3}{2}$"],
-         "Tứ phân vị thứ hai chính là trung vị."),
+        ("Cho mẫu số liệu ghép nhóm cỡ $n$; nhóm chứa $Q_1$ là $[u_m;u_{m+1})$ có tần số $n_m$, $C$ là tổng tần số các nhóm đứng trước, $h$ là độ dài nhóm. Khi đó",
+         "$Q_1=u_m+\\dfrac{\\frac{n}{4}-C}{n_m}\\cdot h$",
+         ["$Q_1=u_m+\\dfrac{\\frac{n}{2}-C}{n_m}\\cdot h$", "$Q_1=u_m+\\dfrac{\\frac{3n}{4}-C}{n_m}\\cdot h$", "$Q_1=u_m+\\dfrac{\\frac{n}{4}-C}{n}\\cdot h$",
+          "$Q_1=u_{m+1}-\\dfrac{\\frac{n}{4}-C}{n_m}\\cdot h$", "$Q_1=u_m+\\dfrac{\\frac{n}{4}+C}{n_m}\\cdot h$"],
+         "Theo công thức tính tứ phân vị thứ nhất của mẫu ghép nhóm."),
+        ("Cho mẫu số liệu ghép nhóm cỡ $n$; nhóm chứa $Q_3$ là $[u_m;u_{m+1})$ có tần số $n_m$, $C$ là tổng tần số các nhóm đứng trước, $h$ là độ dài nhóm. Khi đó",
+         "$Q_3=u_m+\\dfrac{\\frac{3n}{4}-C}{n_m}\\cdot h$",
+         ["$Q_3=u_m+\\dfrac{\\frac{n}{4}-C}{n_m}\\cdot h$", "$Q_3=u_m+\\dfrac{\\frac{n}{2}-C}{n_m}\\cdot h$", "$Q_3=u_m+\\dfrac{\\frac{3n}{4}-C}{n}\\cdot h$",
+          "$Q_3=u_m+\\dfrac{\\frac{3n}{4}+C}{n_m}\\cdot h$", "$Q_3=u_{m+1}+\\dfrac{\\frac{3n}{4}-C}{n_m}\\cdot h$"],
+         "Theo công thức tính tứ phân vị thứ ba của mẫu ghép nhóm."),
+        ("Đối với mẫu số liệu ghép nhóm, tứ phân vị thứ hai $Q_2$ bằng", "trung vị $M_e$",
+         ["số trung bình $\\overline{x}$", "mốt $M_o$", "$\\dfrac{Q_1+Q_3}{2}$", "$Q_3-Q_1$", "giá trị đại diện của nhóm giữa"], "Tứ phân vị thứ hai chính là trung vị."),
         ("Cho mẫu số liệu ghép nhóm cỡ $n$. Tứ phân vị thứ nhất $Q_1$ thuộc nhóm đầu tiên có tần số tích lũy", "lớn hơn hoặc bằng $\\dfrac{n}{4}$",
-         ["lớn hơn hoặc bằng $\\dfrac{n}{2}$", "lớn hơn hoặc bằng $\\dfrac{3n}{4}$", "nhỏ hơn $\\dfrac{n}{4}$"], "$Q_1$ thuộc nhóm đầu tiên có tần số tích lũy $\\ge\\dfrac{n}{4}$."),
+         ["lớn hơn hoặc bằng $\\dfrac{n}{2}$", "lớn hơn hoặc bằng $\\dfrac{3n}{4}$", "nhỏ hơn $\\dfrac{n}{4}$", "bằng $n$", "nhỏ hơn $\\dfrac{n}{2}$"],
+         "$Q_1$ thuộc nhóm đầu tiên có tần số tích lũy $\\ge\\dfrac{n}{4}$."),
+        ("Cho mẫu số liệu ghép nhóm cỡ $n$. Trung vị $M_e$ thuộc nhóm đầu tiên có tần số tích lũy", "lớn hơn hoặc bằng $\\dfrac{n}{2}$",
+         ["lớn hơn hoặc bằng $\\dfrac{n}{4}$", "lớn hơn hoặc bằng $\\dfrac{3n}{4}$", "nhỏ hơn $\\dfrac{n}{2}$", "bằng $n$", "lớn nhất"],
+         "$M_e$ thuộc nhóm đầu tiên có tần số tích lũy $\\ge\\dfrac{n}{2}$."),
+        ("Cho mẫu số liệu ghép nhóm cỡ $n$. Tứ phân vị thứ ba $Q_3$ thuộc nhóm đầu tiên có tần số tích lũy", "lớn hơn hoặc bằng $\\dfrac{3n}{4}$",
+         ["lớn hơn hoặc bằng $\\dfrac{n}{4}$", "lớn hơn hoặc bằng $\\dfrac{n}{2}$", "nhỏ hơn $\\dfrac{3n}{4}$", "bằng $n$", "nhỏ hơn $\\dfrac{n}{4}$"],
+         "$Q_3$ thuộc nhóm đầu tiên có tần số tích lũy $\\ge\\dfrac{3n}{4}$."),
     ]
     de, d, sai, lg = r.chon(bo)
-    return TN(de, d, sai, lg, bao=False)
+    return TN(de, d, r.tron(sai), lg, bao=False)
 
 
 @dang("1D5-2-2", muc="H", loai="tn", ten="Trung vị của mẫu ghép nhóm (trắc nghiệm)")

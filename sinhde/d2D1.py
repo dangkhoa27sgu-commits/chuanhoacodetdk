@@ -702,18 +702,32 @@ def ds_gtln(r):
 
 @dang("2D1-3-2", muc="H", loai="tn", ten="GTLN, GTNN trên khoảng")
 def gtnn_khoang(r):
-    k = r.so(1, 4)
-    if r.dung():
+    kieu = r.chon([0, 0, 1, 2])
+    if kieu == 0:
+        a, x0 = r.so(1, 5), r.so(1, 6)
+        b = a * x0 * x0
         am = r.dung(0.3)
-        de = T(r"Giá trị @v của hàm số $y=x+\dfrac{@k2}{x}$ trên khoảng $@kk$ bằng", v="lớn nhất" if am else "nhỏ nhất", k2=k * k, kk=kh("-inf", 0) if am else kh(0, "+inf"))
-        kq = -2 * k if am else 2 * k
-        lg = T(r"$y'=1-\dfrac{@k2}{x^2}=0\Leftrightarrow x=\pm @k$. Trên khoảng $@kk$, lập bảng biến thiên: hàm số đạt giá trị @v tại $x=@x$ và bằng $@g$.",
-               k2=k * k, k=k, kk=kh("-inf", 0) if am else kh(0, "+inf"), v="lớn nhất" if am else "nhỏ nhất", x=-k if am else k, g=kq)
-        return TN(de, kq, [-kq, k * k + 1, k, 2 * k * k, 0], lg)
-    de = T(r"Giá trị nhỏ nhất của hàm số $y=x^2+\dfrac{@b}{x}$ trên khoảng $(0;+\infty)$ bằng", b=2 * k ** 3)
-    kq = 3 * k * k
-    lg = T(r"$y'=2x-\dfrac{@b}{x^2}=\dfrac{2\left(x^3-@c\right)}{x^2}=0\Leftrightarrow x=@k$. Lập bảng biến thiên trên $(0;+\infty)$: $\min y=y(@k)=@g$.", b=2 * k ** 3, c=k ** 3, k=k, g=kq)
-    return TN(de, kq, [k * k + 2 * k * k * k, 2 * k * k, k, kq + 1], lg)
+        ax = "x" if a == 1 else "%dx" % a
+        de = T(r"Giá trị @v của hàm số $y=@A+\dfrac{@b}{x}$ trên khoảng $@kk$ bằng", v="lớn nhất" if am else "nhỏ nhất", A=ax, b=b, kk=kh("-inf", 0) if am else kh(0, "+inf"))
+        kq = -2 * a * x0 if am else 2 * a * x0
+        lg = T(r"$y'=@a-\dfrac{@b}{x^2}=0\Leftrightarrow x=\pm @x$. Trên khoảng $@kk$, lập bảng biến thiên: hàm số đạt giá trị @v tại $x=@t$ và bằng $@g$.",
+               a=a, b=b, x=x0, kk=kh("-inf", 0) if am else kh(0, "+inf"), v="lớn nhất" if am else "nhỏ nhất", t=-x0 if am else x0, g=kq)
+        return TN(de, kq, r.tron([-kq, b + a, x0, a * x0, 0, kq + a, b]), lg)
+    if kieu == 1:
+        k = r.so(1, 5)
+        c = r.so(-9, 9)
+        de = T(r"Giá trị nhỏ nhất của hàm số $y=x^2+\dfrac{@b}{x}@c$ trên khoảng $(0;+\infty)$ bằng", b=2 * k ** 3, c="" if c == 0 else ("+%d" % c if c > 0 else "%d" % c))
+        kq = 3 * k * k + c
+        lg = T(r"$y'=2x-\dfrac{@b}{x^2}=\dfrac{2\left(x^3-@q\right)}{x^2}=0\Leftrightarrow x=@k$. Lập bảng biến thiên trên $(0;+\infty)$: $\min y=y(@k)=@g$.", b=2 * k ** 3, q=k ** 3, k=k, g=kq)
+        return TN(de, kq, r.tron([k * k + 2 * k ** 3 + c, 2 * k * k + c, k, kq + 1, 3 * k * k, kq - 1]), lg)
+    m = r.so(-5, 5)
+    t = r.so(1, 6)
+    b = t * t
+    de = T(r"Giá trị nhỏ nhất của hàm số $y=x+\dfrac{@b}{@d}$ trên khoảng $@kk$ bằng", b=b, d=DT([-m, 1]).tex(), kk=kh(m, "+inf"))
+    kq = m + 2 * t
+    lg = T(r"$y'=1-\dfrac{@b}{@D^2}=0\Leftrightarrow x=@x$ (trên khoảng $@kk$). Lập bảng biến thiên: $\min y=y(@x)=@g$.",
+           b=b, D="\\left(" + DT([-m, 1]).tex() + "\\right)", x=m + t, kk=kh(m, "+inf"), g=kq)
+    return TN(de, kq, r.tron([m + t, 2 * t, kq + 1, m + b, 2 * t - m, kq - 1]), lg)
 
 
 @dang("2D1-3-3", muc="V", loai="tln", ten="GTLN, GTNN dùng bất đẳng thức Cô-si")

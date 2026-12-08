@@ -17,7 +17,7 @@ def bac1(a, b, n="n"):
 
 def ly_thuyet(r, bo):
     de, dung, sai, lg = r.chon(bo)
-    return TN(de, dung, sai, lg, bao=False)
+    return TN(de, dung, r.tron(sai), lg, bao=False)
 
 
 def day(f, k=5):
@@ -47,18 +47,33 @@ def cong_thuc(r):
 # ================================================================ BÀI 1 — DÃY SỐ
 @dang("1D2-1-1", muc="N", loai="tn", ten="Khái niệm dãy số, dãy số tăng, giảm, bị chặn")
 def lt_day_so(r):
+    N = "với mọi $n\\in\\mathbb{N}^*$"
     bo = [
-        ("Dãy số $(u_n)$ được gọi là dãy số tăng nếu", "$u_{n+1}>u_n$ với mọi $n\\in\\mathbb{N}^*$",
-         ["$u_{n+1}<u_n$ với mọi $n\\in\\mathbb{N}^*$", "$u_{n+1}\\ge u_n$ với một số $n\\in\\mathbb{N}^*$", "$u_n>0$ với mọi $n\\in\\mathbb{N}^*$"],
+        ("Dãy số $(u_n)$ được gọi là dãy số tăng nếu", "$u_{n+1}>u_n$ " + N,
+         ["$u_{n+1}<u_n$ " + N, "$u_{n+1}\\ge u_n$ với một số $n\\in\\mathbb{N}^*$", "$u_n>0$ " + N, "$u_{n+1}=u_n$ " + N, "$u_{n+1}>u_n$ với một số $n\\in\\mathbb{N}^*$",
+          "$u_1<u_2$"],
          "Theo định nghĩa: dãy số tăng khi $u_{n+1}>u_n$ với mọi $n\\in\\mathbb{N}^*$."),
-        ("Dãy số $(u_n)$ được gọi là bị chặn trên nếu", "tồn tại số $M$ sao cho $u_n\\le M$ với mọi $n\\in\\mathbb{N}^*$",
-         ["tồn tại số $m$ sao cho $u_n\\ge m$ với mọi $n\\in\\mathbb{N}^*$", "$u_{n+1}\\le u_n$ với mọi $n\\in\\mathbb{N}^*$", "$u_n\\le 0$ với mọi $n\\in\\mathbb{N}^*$"],
+        ("Dãy số $(u_n)$ được gọi là dãy số giảm nếu", "$u_{n+1}<u_n$ " + N,
+         ["$u_{n+1}>u_n$ " + N, "$u_n<0$ " + N, "$u_{n+1}=u_n$ " + N, "$u_{n+1}<u_n$ với một số $n\\in\\mathbb{N}^*$", "$u_1>u_2$"],
+         "Theo định nghĩa: dãy số giảm khi $u_{n+1}<u_n$ với mọi $n\\in\\mathbb{N}^*$."),
+        ("Dãy số $(u_n)$ được gọi là bị chặn trên nếu", "tồn tại số $M$ sao cho $u_n\\le M$ " + N,
+         ["tồn tại số $m$ sao cho $u_n\\ge m$ " + N, "$u_{n+1}\\le u_n$ " + N, "$u_n\\le 0$ " + N, "$u_n\\le u_1$ với một số $n\\in\\mathbb{N}^*$",
+          "với mọi số $M$ đều có $u_n\\le M$ " + N],
          "Theo định nghĩa dãy số bị chặn trên."),
+        ("Dãy số $(u_n)$ được gọi là bị chặn dưới nếu", "tồn tại số $m$ sao cho $u_n\\ge m$ " + N,
+         ["tồn tại số $M$ sao cho $u_n\\le M$ " + N, "$u_{n+1}\\ge u_n$ " + N, "$u_n\\ge 0$ với một số $n\\in\\mathbb{N}^*$", "với mọi số $m$ đều có $u_n\\ge m$ " + N],
+         "Theo định nghĩa dãy số bị chặn dưới."),
         ("Dãy số $(u_n)$ được gọi là bị chặn nếu", "nó vừa bị chặn trên, vừa bị chặn dưới",
-         ["nó bị chặn trên hoặc bị chặn dưới", "nó là dãy số tăng", "nó là dãy số giảm"], "Dãy bị chặn là dãy vừa bị chặn trên vừa bị chặn dưới."),
-        ("Một dãy số vô hạn là", "một hàm số xác định trên tập $\\mathbb{N}^*$", ["một hàm số xác định trên tập $\\mathbb{R}$", "một tập hợp hữu hạn các số",
-                                                                                "một hàm số xác định trên tập $\\{1;2;\\ldots;m\\}$"],
+         ["nó bị chặn trên hoặc bị chặn dưới", "nó là dãy số tăng", "nó là dãy số giảm", "nó là dãy số không đổi", "nó có hữu hạn số hạng dương"],
+         "Dãy bị chặn là dãy vừa bị chặn trên vừa bị chặn dưới."),
+        ("Một dãy số vô hạn là", "một hàm số xác định trên tập $\\mathbb{N}^*$",
+         ["một hàm số xác định trên tập $\\mathbb{R}$", "một tập hợp hữu hạn các số", "một hàm số xác định trên tập $\\{1;2;\\ldots;m\\}$", "một hàm số xác định trên tập $\\mathbb{Z}$",
+          "một hàm số xác định trên tập $\\mathbb{Q}$"],
          "Mỗi hàm số $u:\\mathbb{N}^*\\to\\mathbb{R}$ được gọi là một dãy số vô hạn."),
+        ("Dãy số tăng $(u_n)$ luôn", "bị chặn dưới bởi $u_1$", ["bị chặn trên bởi $u_1$", "bị chặn", "có các số hạng dương", "có giới hạn hữu hạn", "không bị chặn dưới"],
+         "Dãy tăng có $u_n\\ge u_1$ với mọi $n$ nên bị chặn dưới bởi $u_1$."),
+        ("Dãy số giảm $(u_n)$ luôn", "bị chặn trên bởi $u_1$", ["bị chặn dưới bởi $u_1$", "bị chặn", "có các số hạng âm", "có giới hạn bằng $0$", "không bị chặn trên"],
+         "Dãy giảm có $u_n\\le u_1$ với mọi $n$ nên bị chặn trên bởi $u_1$."),
     ]
     return ly_thuyet(r, bo)
 
@@ -195,14 +210,24 @@ def thuc_te_day(r):
 def lt_csc(r):
     bo = [
         ("Dãy số $(u_n)$ là cấp số cộng với công sai $d$ khi và chỉ khi", "$u_{n+1}=u_n+d$ với mọi $n\\ge 1$",
-         ["$u_{n+1}=u_n\\cdot d$ với mọi $n\\ge 1$", "$u_{n+1}=u_n+nd$ với mọi $n\\ge 1$", "$u_{n+1}=d-u_n$ với mọi $n\\ge 1$"], "Theo định nghĩa cấp số cộng."),
+         ["$u_{n+1}=u_n\\cdot d$ với mọi $n\\ge 1$", "$u_{n+1}=u_n+nd$ với mọi $n\\ge 1$", "$u_{n+1}=d-u_n$ với mọi $n\\ge 1$", "$u_{n+1}=u_n-nd$ với mọi $n\\ge 1$",
+          "$u_{n+1}=u_n+d^n$ với mọi $n\\ge 1$"], "Theo định nghĩa cấp số cộng."),
         ("Cho cấp số cộng $(u_n)$ có số hạng đầu $u_1$ và công sai $d$. Số hạng tổng quát là", "$u_n=u_1+(n-1)d$",
-         ["$u_n=u_1+nd$", "$u_n=u_1\\cdot d^{n-1}$", "$u_n=u_1-(n-1)d$"], "$u_n=u_1+(n-1)d$."),
+         ["$u_n=u_1+nd$", "$u_n=u_1\\cdot d^{n-1}$", "$u_n=u_1-(n-1)d$", "$u_n=u_1+(n+1)d$", "$u_n=(u_1+d)n$"], "$u_n=u_1+(n-1)d$."),
         ("Cho cấp số cộng $(u_n)$ có số hạng đầu $u_1$, công sai $d$. Tổng $n$ số hạng đầu $S_n$ là", "$S_n=\\dfrac{n\\left[2u_1+(n-1)d\\right]}{2}$",
-         ["$S_n=\\dfrac{n\\left[u_1+(n-1)d\\right]}{2}$", "$S_n=n\\left[2u_1+(n-1)d\\right]$", "$S_n=\\dfrac{(n-1)(u_1+u_n)}{2}$"],
+         ["$S_n=\\dfrac{n\\left[u_1+(n-1)d\\right]}{2}$", "$S_n=n\\left[2u_1+(n-1)d\\right]$", "$S_n=\\dfrac{(n-1)(u_1+u_n)}{2}$", "$S_n=\\dfrac{n\\left[2u_1+nd\\right]}{2}$",
+          "$S_n=\\dfrac{u_1(1-d^n)}{1-d}$"],
          "$S_n=\\dfrac{n(u_1+u_n)}{2}=\\dfrac{n\\left[2u_1+(n-1)d\\right]}{2}$."),
-        ("Ba số $a$, $b$, $c$ theo thứ tự lập thành cấp số cộng khi và chỉ khi", "$a+c=2b$", ["$ac=b^2$", "$a+b=2c$", "$a+c=b$"],
-         "Tính chất cấp số cộng: $u_k=\\dfrac{u_{k-1}+u_{k+1}}{2}$."),
+        ("Cho cấp số cộng $(u_n)$. Tổng $n$ số hạng đầu $S_n$ là", "$S_n=\\dfrac{n(u_1+u_n)}{2}$",
+         ["$S_n=n(u_1+u_n)$", "$S_n=\\dfrac{(n-1)(u_1+u_n)}{2}$", "$S_n=\\dfrac{n(u_1-u_n)}{2}$", "$S_n=\\dfrac{u_1+u_n}{2}$", "$S_n=\\dfrac{(n+1)(u_1+u_n)}{2}$"],
+         "Công thức tổng $n$ số hạng đầu của cấp số cộng."),
+        ("Ba số $a$, $b$, $c$ theo thứ tự lập thành cấp số cộng khi và chỉ khi", "$a+c=2b$",
+         ["$ac=b^2$", "$a+b=2c$", "$a+c=b$", "$b+c=2a$", "$a+b+c=0$"], "Tính chất cấp số cộng: $u_k=\\dfrac{u_{k-1}+u_{k+1}}{2}$."),
+        ("Cho cấp số cộng $(u_n)$ có công sai $d$. Với $k\\ge 2$, khẳng định nào sau đây đúng?", "$u_k=\\dfrac{u_{k-1}+u_{k+1}}{2}$",
+         ["$u_k=\\sqrt{u_{k-1}u_{k+1}}$", "$u_k=u_{k-1}+u_{k+1}$", "$u_k=\\dfrac{u_{k-1}-u_{k+1}}{2}$", "$u_k^2=u_{k-1}u_{k+1}$", "$u_k=u_{k+1}+d$"],
+         "Mỗi số hạng (trừ số hạng đầu) là trung bình cộng của hai số hạng kề nó."),
+        ("Cấp số cộng $(u_n)$ có công sai $d>0$ là", "dãy số tăng", ["dãy số giảm", "dãy số không đổi", "dãy số bị chặn", "dãy số có các số hạng dương", "dãy số bị chặn trên"],
+         "$u_{n+1}-u_n=d>0$ nên dãy tăng."),
     ]
     return ly_thuyet(r, bo)
 
@@ -369,13 +394,22 @@ def thuc_te_csc(r):
 def lt_csn(r):
     bo = [
         ("Dãy số $(u_n)$ là cấp số nhân với công bội $q$ khi và chỉ khi", "$u_{n+1}=u_n\\cdot q$ với mọi $n\\ge 1$",
-         ["$u_{n+1}=u_n+q$ với mọi $n\\ge 1$", "$u_{n+1}=u_n\\cdot q^n$ với mọi $n\\ge 1$", "$u_{n+1}=q-u_n$ với mọi $n\\ge 1$"], "Theo định nghĩa cấp số nhân."),
+         ["$u_{n+1}=u_n+q$ với mọi $n\\ge 1$", "$u_{n+1}=u_n\\cdot q^n$ với mọi $n\\ge 1$", "$u_{n+1}=q-u_n$ với mọi $n\\ge 1$", "$u_{n+1}=\\dfrac{u_n}{q^n}$ với mọi $n\\ge 1$",
+          "$u_{n+1}=u_n+nq$ với mọi $n\\ge 1$"], "Theo định nghĩa cấp số nhân."),
         ("Cho cấp số nhân $(u_n)$ có số hạng đầu $u_1$ và công bội $q$. Số hạng tổng quát là", "$u_n=u_1\\cdot q^{n-1}$",
-         ["$u_n=u_1\\cdot q^n$", "$u_n=u_1+(n-1)q$", "$u_n=u_1\\cdot q^{n+1}$"], "$u_n=u_1q^{n-1}$."),
+         ["$u_n=u_1\\cdot q^n$", "$u_n=u_1+(n-1)q$", "$u_n=u_1\\cdot q^{n+1}$", "$u_n=u_1\\cdot(n-1)q$", "$u_n=(u_1q)^{n-1}$"], "$u_n=u_1q^{n-1}$."),
         ("Cho cấp số nhân $(u_n)$ có số hạng đầu $u_1$, công bội $q\\ne 1$. Tổng $n$ số hạng đầu là", "$S_n=\\dfrac{u_1\\left(1-q^n\\right)}{1-q}$",
-         ["$S_n=\\dfrac{u_1\\left(1-q^{n-1}\\right)}{1-q}$", "$S_n=\\dfrac{u_1\\left(1-q^n\\right)}{1+q}$", "$S_n=\\dfrac{u_1q^n}{1-q}$"], "$S_n=\\dfrac{u_1(1-q^n)}{1-q}$."),
-        ("Ba số khác $0$ là $a$, $b$, $c$ theo thứ tự lập thành cấp số nhân khi và chỉ khi", "$b^2=ac$", ["$2b=a+c$", "$a^2=bc$", "$b=ac$"],
+         ["$S_n=\\dfrac{u_1\\left(1-q^{n-1}\\right)}{1-q}$", "$S_n=\\dfrac{u_1\\left(1-q^n\\right)}{1+q}$", "$S_n=\\dfrac{u_1q^n}{1-q}$", "$S_n=\\dfrac{u_1\\left(1+q^n\\right)}{1-q}$",
+          "$S_n=\\dfrac{n\\left(u_1+u_n\\right)}{2}$"], "$S_n=\\dfrac{u_1(1-q^n)}{1-q}$."),
+        ("Ba số khác $0$ là $a$, $b$, $c$ theo thứ tự lập thành cấp số nhân khi và chỉ khi", "$b^2=ac$",
+         ["$2b=a+c$", "$a^2=bc$", "$b=ac$", "$c^2=ab$", "$b=\\dfrac{a+c}{2}$"], "Tính chất cấp số nhân: $u_k^2=u_{k-1}u_{k+1}$."),
+        ("Cho cấp số nhân $(u_n)$. Với $k\\ge 2$, khẳng định nào sau đây đúng?", "$u_k^2=u_{k-1}\\cdot u_{k+1}$",
+         ["$2u_k=u_{k-1}+u_{k+1}$", "$u_k=u_{k-1}\\cdot u_{k+1}$", "$u_k^2=u_{k-1}+u_{k+1}$", "$u_k=\\dfrac{u_{k-1}}{u_{k+1}}$", "$u_k^2=u_1\\cdot u_{k+1}$"],
          "Tính chất cấp số nhân: $u_k^2=u_{k-1}u_{k+1}$."),
+        ("Cho cấp số nhân lùi vô hạn có số hạng đầu $u_1$ và công bội $q$ ($|q|<1$). Tổng của cấp số nhân đó là", "$S=\\dfrac{u_1}{1-q}$",
+         ["$S=\\dfrac{u_1}{1+q}$", "$S=\\dfrac{u_1}{q-1}$", "$S=\\dfrac{1}{1-q}$", "$S=\\dfrac{u_1q}{1-q}$", "$S=u_1(1-q)$"], "$S=\\dfrac{u_1}{1-q}$."),
+        ("Cấp số nhân $(u_n)$ có $u_1>0$ và công bội $q>1$ là", "dãy số tăng", ["dãy số giảm", "dãy số không đổi", "dãy số bị chặn", "dãy số đan dấu", "dãy số bị chặn trên"],
+         "$u_n=u_1q^{n-1}>0$ và $\\dfrac{u_{n+1}}{u_n}=q>1$ nên dãy tăng."),
     ]
     return ly_thuyet(r, bo)
 
@@ -501,16 +535,19 @@ def tong_dac_biet(r):
 
 @dang("1D2-3-7", muc="V", loai="tln", ten="Kết hợp cấp số nhân và cấp số cộng")
 def ket_hop(r):
-    x = r.so(1, 5)
-    q = r.so(2, 4)
+    x = r.so(1, 12)
+    q = r.so(2, 5)
     a, b, c = x, x * q, x * q * q
     S = a + b + c
     t = x * (q - 1) ** 2
-    de = T(r"Ba số có tổng bằng $@S$ theo thứ tự lập thành một cấp số nhân. Nếu giữ nguyên hai số đầu và giảm số thứ ba đi $@t$ đơn vị thì được ba số theo thứ tự lập thành một cấp số cộng. Tìm số thứ hai của cấp số nhân.",
-           S=S, t=t)
-    lg = T(r"Gọi ba số là $u$, $uq$, $uq^2$. Ta có $u(1+q+q^2)=@S$ và $2uq=u+uq^2-@t\Leftrightarrow u(q-1)^2=@t$.\\ Chia vế theo vế: $\dfrac{1+q+q^2}{(q-1)^2}=\dfrac{@S}{@t}$, giải được $q=@q$ hoặc $q=\dfrac{1}{@q}$.\\ Cả hai trường hợp đều cho ba số $@a$, $@b$, $@c$ (hoặc theo thứ tự ngược lại), nên số thứ hai là $@b$.",
+    hoi = r.chon([("số thứ hai", b), ("số thứ nhất", a), ("số thứ ba", c)])
+    if hoi[1] > 9999:
+        raise Lai()
+    de = T(r"Ba số có tổng bằng $@S$ theo thứ tự lập thành một cấp số nhân tăng. Nếu giữ nguyên hai số đầu và giảm số thứ ba đi $@t$ đơn vị thì được ba số theo thứ tự lập thành một cấp số cộng. Tìm @h của cấp số nhân.",
+           S=S, t=t, h=hoi[0])
+    lg = T(r"Gọi ba số là $u$, $uq$, $uq^2$. Ta có $u(1+q+q^2)=@S$ và $2uq=u+uq^2-@t\Leftrightarrow u(q-1)^2=@t$.\\ Chia vế theo vế: $\dfrac{1+q+q^2}{(q-1)^2}=\dfrac{@S}{@t}$, giải được $q=@q$ (cấp số nhân tăng). Ba số là $@a$, $@b$, $@c$.",
            S=S, t=t, q=q, a=a, b=b, c=c)
-    return TLN(de, b, lg)
+    return TLN(de, hoi[1], lg)
 
 
 @dang("1D2-3-8", muc="V", loai="tln", ten="Bài toán thực tế cấp số nhân")

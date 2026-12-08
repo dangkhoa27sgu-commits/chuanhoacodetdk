@@ -56,17 +56,31 @@ def giai_tu_phan_vi(dau, rong, tan_so, k):
 # ================================================================ BÀI 1
 @dang("2D3-1-1", muc="N", loai="tn", ten="Công thức khoảng biến thiên, khoảng tứ phân vị")
 def ly_thuyet_R(r):
-    if r.dung():
-        de = r"Cho mẫu số liệu ghép nhóm có các nhóm $[u_1;u_2)$, $[u_2;u_3)$, $\ldots$, $[u_k;u_{k+1})$ (các nhóm đầu và cuối đều có tần số khác $0$). Khoảng biến thiên $R$ của mẫu số liệu là"
-        dung = "R=u_{k+1}-u_1"
-        sai = ["R=u_k-u_1", "R=u_{k+1}-u_k", "R=\\dfrac{u_{k+1}-u_1}{2}"]
-        lg = "Khoảng biến thiên bằng hiệu giữa đầu mút phải của nhóm cuối và đầu mút trái của nhóm đầu: $R=u_{k+1}-u_1$."
-    else:
-        de = r"Cho mẫu số liệu ghép nhóm có tứ phân vị thứ nhất $Q_1$, trung vị $Q_2$ và tứ phân vị thứ ba $Q_3$. Khoảng tứ phân vị $\Delta_Q$ của mẫu số liệu được tính bởi công thức"
-        dung = "\\Delta_Q=Q_3-Q_1"
-        sai = ["\\Delta_Q=Q_3-Q_2", "\\Delta_Q=Q_2-Q_1", "\\Delta_Q=\\dfrac{Q_3-Q_1}{2}"]
-        lg = "Khoảng tứ phân vị: $\\Delta_Q=Q_3-Q_1$."
-    return TN(de, dung, sai, lg)
+    MAU = r"Cho mẫu số liệu ghép nhóm có các nhóm $[u_1;u_2)$, $[u_2;u_3)$, $\ldots$, $[u_k;u_{k+1})$ (các nhóm đầu và cuối đều có tần số khác $0$)."
+    TPV = r"Cho mẫu số liệu ghép nhóm có tứ phân vị thứ nhất $Q_1$, trung vị $Q_2$ và tứ phân vị thứ ba $Q_3$."
+    bo = [
+        (MAU + " Khoảng biến thiên $R$ của mẫu số liệu là", "$R=u_{k+1}-u_1$",
+         ["$R=u_k-u_1$", "$R=u_{k+1}-u_k$", "$R=\\dfrac{u_{k+1}-u_1}{2}$", "$R=u_{k+1}+u_1$", "$R=u_2-u_1$"],
+         "Khoảng biến thiên bằng hiệu giữa đầu mút phải của nhóm cuối và đầu mút trái của nhóm đầu: $R=u_{k+1}-u_1$."),
+        (TPV + " Khoảng tứ phân vị $\\Delta_Q$ của mẫu số liệu được tính bởi công thức", "$\\Delta_Q=Q_3-Q_1$",
+         ["$\\Delta_Q=Q_3-Q_2$", "$\\Delta_Q=Q_2-Q_1$", "$\\Delta_Q=\\dfrac{Q_3-Q_1}{2}$", "$\\Delta_Q=Q_3+Q_1$", "$\\Delta_Q=\\dfrac{Q_1+Q_3}{2}$"],
+         "Khoảng tứ phân vị: $\\Delta_Q=Q_3-Q_1$."),
+        (TPV + " Giá trị $x$ của mẫu được xem là giá trị ngoại lệ nếu", "$x>Q_3+1{,}5\\Delta_Q$ hoặc $x<Q_1-1{,}5\\Delta_Q$",
+         ["$x>Q_3+\\Delta_Q$ hoặc $x<Q_1-\\Delta_Q$", "$x>Q_3$ hoặc $x<Q_1$", "$x>Q_2+1{,}5\\Delta_Q$ hoặc $x<Q_2-1{,}5\\Delta_Q$", "$x>1{,}5Q_3$ hoặc $x<1{,}5Q_1$",
+          "$Q_1<x<Q_3$"], "Theo quy tắc xác định giá trị ngoại lệ dựa vào khoảng tứ phân vị."),
+        ("Khoảng tứ phân vị của mẫu số liệu ghép nhóm dùng để đo", "mức độ phân tán của khoảng $50\\%$ số liệu nằm ở giữa mẫu",
+         ["giá trị trung bình của mẫu", "mức độ phân tán của toàn bộ mẫu", "giá trị xuất hiện nhiều nhất", "giá trị nằm chính giữa mẫu", "tổng các tần số của mẫu"],
+         "Khoảng tứ phân vị là độ dài khoảng chứa $50\\%$ số liệu ở giữa, phản ánh độ phân tán của nửa giữa mẫu."),
+        ("Khẳng định nào sau đây về khoảng biến thiên $R$ của mẫu số liệu ghép nhóm là đúng?", "$R$ chỉ là giá trị xấp xỉ của khoảng biến thiên của mẫu số liệu gốc",
+         ["$R$ luôn bằng khoảng biến thiên của mẫu số liệu gốc", "$R$ không bị ảnh hưởng bởi giá trị ngoại lệ", "$R$ luôn nhỏ hơn khoảng tứ phân vị", "$R$ có thể âm",
+          "$R$ bằng hiệu giữa tần số lớn nhất và tần số nhỏ nhất"],
+         "Khoảng biến thiên của mẫu ghép nhóm là giá trị xấp xỉ, nó lớn hơn hoặc bằng khoảng biến thiên của mẫu gốc."),
+        ("Với cùng một mẫu số liệu ghép nhóm, khẳng định nào sau đây đúng?", "$\\Delta_Q\\le R$",
+         ["$\\Delta_Q>R$", "$\\Delta_Q=R$", "$\\Delta_Q=\\dfrac{R}{2}$", "$\\Delta_Q=2R$", "$\\Delta_Q+R=0$"],
+         "Khoảng $[Q_1;Q_3]$ nằm trong khoảng $[u_1;u_{k+1}]$ nên $\\Delta_Q\\le R$."),
+    ]
+    de, d, sai, lg = r.chon(bo)
+    return TN(de, d, r.tron(sai), lg, bao=False)
 
 
 @dang("2D3-1-2", muc="N", loai="tn", ten="Khoảng biến thiên của mẫu ghép nhóm")
@@ -141,16 +155,35 @@ def ds_tu_phan_vi(r):
 # ================================================================ BÀI 2
 @dang("2D3-2-1", muc="N", loai="tn", ten="Công thức phương sai, độ lệch chuẩn")
 def ly_thuyet_s(r):
-    de = r"Cho mẫu số liệu ghép nhóm có $k$ nhóm, giá trị đại diện của nhóm thứ $i$ là $x_i$ với tần số $n_i$, cỡ mẫu $n=n_1+n_2+\cdots+n_k$ và số trung bình $\overline{x}$. Phương sai $s^2$ của mẫu số liệu là"
-    dung = "s^2=\\dfrac{1}{n}\\left[n_1\\left(x_1-\\overline{x}\\right)^2+\\cdots+n_k\\left(x_k-\\overline{x}\\right)^2\\right]"
-    sai = ["s^2=\\dfrac{1}{n}\\left[n_1\\left(x_1-\\overline{x}\\right)+\\cdots+n_k\\left(x_k-\\overline{x}\\right)\\right]",
-           "s^2=\\dfrac{1}{n}\\left[\\left(x_1-\\overline{x}\\right)^2+\\cdots+\\left(x_k-\\overline{x}\\right)^2\\right]",
-           "s^2=\\sqrt{\\dfrac{1}{n}\\left[n_1\\left(x_1-\\overline{x}\\right)^2+\\cdots+n_k\\left(x_k-\\overline{x}\\right)^2\\right]}"]
-    if r.dung():
-        lg = "Theo định nghĩa: $" + dung + "$. Độ lệch chuẩn là $s=\\sqrt{s^2}$."
-        return TN(de, dung, sai, lg)
-    de2 = r"Cho mẫu số liệu ghép nhóm có phương sai $s^2$. Độ lệch chuẩn $s$ của mẫu số liệu là"
-    return TN(de2, "s=\\sqrt{s^2}", ["s=\\dfrac{s^2}{2}", "s=\\left(s^2\\right)^2", "s=\\dfrac{s^2}{n}"], "Độ lệch chuẩn là căn bậc hai số học của phương sai: $s=\\sqrt{s^2}$.")
+    MAU = r"Cho mẫu số liệu ghép nhóm có $k$ nhóm, giá trị đại diện của nhóm thứ $i$ là $x_i$ với tần số $n_i$, cỡ mẫu $n=n_1+n_2+\cdots+n_k$ và số trung bình $\overline{x}$."
+    S2 = "s^2=\\dfrac{1}{n}\\left[n_1\\left(x_1-\\overline{x}\\right)^2+\\cdots+n_k\\left(x_k-\\overline{x}\\right)^2\\right]"
+    bo = [
+        (MAU + " Phương sai $s^2$ của mẫu số liệu là", "$" + S2 + "$",
+         ["$s^2=\\dfrac{1}{n}\\left[n_1\\left(x_1-\\overline{x}\\right)+\\cdots+n_k\\left(x_k-\\overline{x}\\right)\\right]$",
+          "$s^2=\\dfrac{1}{n}\\left[\\left(x_1-\\overline{x}\\right)^2+\\cdots+\\left(x_k-\\overline{x}\\right)^2\\right]$",
+          "$s^2=\\sqrt{\\dfrac{1}{n}\\left[n_1\\left(x_1-\\overline{x}\\right)^2+\\cdots+n_k\\left(x_k-\\overline{x}\\right)^2\\right]}$",
+          "$s^2=\\dfrac{1}{k}\\left[n_1\\left(x_1-\\overline{x}\\right)^2+\\cdots+n_k\\left(x_k-\\overline{x}\\right)^2\\right]$",
+          "$s^2=n_1\\left(x_1-\\overline{x}\\right)^2+\\cdots+n_k\\left(x_k-\\overline{x}\\right)^2$"],
+         "Theo định nghĩa: $" + S2 + "$."),
+        (MAU + " Công thức nào sau đây cũng dùng để tính phương sai $s^2$?", "$s^2=\\dfrac{1}{n}\\left(n_1x_1^2+\\cdots+n_kx_k^2\\right)-\\overline{x}^2$",
+         ["$s^2=\\dfrac{1}{n}\\left(n_1x_1^2+\\cdots+n_kx_k^2\\right)+\\overline{x}^2$", "$s^2=\\dfrac{1}{n}\\left(n_1x_1+\\cdots+n_kx_k\\right)-\\overline{x}^2$",
+          "$s^2=\\dfrac{1}{n}\\left(x_1^2+\\cdots+x_k^2\\right)-\\overline{x}^2$", "$s^2=\\left(n_1x_1^2+\\cdots+n_kx_k^2\\right)-\\overline{x}^2$",
+          "$s^2=\\overline{x}^2-\\dfrac{1}{n}\\left(n_1x_1^2+\\cdots+n_kx_k^2\\right)$"],
+         "Khai triển định nghĩa ta được $s^2=\\dfrac{1}{n}\\sum n_ix_i^2-\\overline{x}^2$."),
+        ("Cho mẫu số liệu ghép nhóm có phương sai $s^2$. Độ lệch chuẩn $s$ của mẫu số liệu là", "$s=\\sqrt{s^2}$",
+         ["$s=\\dfrac{s^2}{2}$", "$s=\\left(s^2\\right)^2$", "$s=\\dfrac{s^2}{n}$", "$s=s^2$", "$s=2s^2$"],
+         "Độ lệch chuẩn là căn bậc hai số học của phương sai: $s=\\sqrt{s^2}$."),
+        ("Khẳng định nào sau đây về độ lệch chuẩn của mẫu số liệu ghép nhóm là đúng?", "Độ lệch chuẩn có cùng đơn vị đo với số liệu",
+         ["Độ lệch chuẩn có đơn vị là bình phương đơn vị của số liệu", "Độ lệch chuẩn có thể nhận giá trị âm", "Độ lệch chuẩn càng lớn thì số liệu càng tập trung",
+          "Độ lệch chuẩn luôn bằng phương sai", "Độ lệch chuẩn không phụ thuộc vào số liệu"],
+         "$s=\\sqrt{s^2}$ nên có cùng đơn vị với số liệu."),
+        ("Khẳng định nào sau đây đúng?", "Phương sai càng lớn thì số liệu càng phân tán quanh số trung bình",
+         ["Phương sai càng lớn thì số liệu càng tập trung quanh số trung bình", "Phương sai luôn nhỏ hơn độ lệch chuẩn", "Phương sai có thể nhận giá trị âm",
+          "Phương sai bằng $0$ khi số trung bình bằng $0$", "Phương sai luôn bằng khoảng biến thiên"],
+         "Phương sai, độ lệch chuẩn đo mức độ phân tán của số liệu quanh số trung bình."),
+    ]
+    de, d, sai, lg = r.chon(bo)
+    return TN(de, d, r.tron(sai), lg, bao=False)
 
 
 def giai_tb_ps(dau, rong, ts):

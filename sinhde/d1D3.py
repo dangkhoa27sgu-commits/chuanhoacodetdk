@@ -19,7 +19,7 @@ def dt(hs_, bien="n"):
 
 def ly_thuyet(r, bo):
     de, dung, sai, lg = r.chon(bo)
-    return TN(de, dung, sai, lg, bao=False)
+    return TN(de, dung, r.tron(sai), lg, bao=False)
 
 
 def lim_n(bt):
@@ -40,17 +40,35 @@ def da_thuc(r, bac, bien="n", lo=-6, hi=6):
 # ================================================================ BÀI 1 — GIỚI HẠN DÃY SỐ
 @dang("1D3-1-1", muc="N", loai="tn", ten="Các giới hạn đặc biệt của dãy số")
 def lt_lim_day(r):
-    k = r.so(2, 5)
-    q = r.chon([F(1, 2), F(2, 3), F(-1, 3), F(3, 4), F(-2, 5)])
+    k = r.so(1, 9)
+    q = r.chon([F(1, 2), F(2, 3), F(-1, 3), F(3, 4), F(-2, 5), F(1, 5), F(-3, 4), F(4, 5), F(-1, 2), F(2, 7)])
+    Q = r.chon([2, 3, 4, 5, 7, F(3, 2), F(5, 4), F(7, 3)])
+    c = r.so(-9, 9, khac0=True)
+    nk = "n" if k == 1 else "n^{%d}" % k
     bo = [
-        ("Khẳng định nào sau đây đúng?", T(r"$\lim\dfrac{1}{n^{@k}}=0$", k=k), [T(r"$\lim\dfrac{1}{n^{@k}}=1$", k=k), T(r"$\lim n^{@k}=0$", k=k), T(r"$\lim\dfrac{1}{n^{@k}}=+\infty$", k=k)],
+        ("Khẳng định nào sau đây đúng?", T(r"$\lim\dfrac{1}{@n}=0$", n=nk),
+         [T(r"$\lim\dfrac{1}{@n}=1$", n=nk), T(r"$\lim @n=0$", n=nk), T(r"$\lim\dfrac{1}{@n}=+\infty$", n=nk), T(r"$\lim\dfrac{1}{@n}=-\infty$", n=nk)],
          "Với $k$ nguyên dương: $\\lim\\dfrac{1}{n^k}=0$."),
-        ("Khẳng định nào sau đây đúng?", T(r"$\lim\left(@q\right)^n=0$", q=q), [T(r"$\lim\left(@q\right)^n=+\infty$", q=q), T(r"$\lim\left(@q\right)^n=1$", q=q), T(r"$\lim\left(@q\right)^n=@q$", q=q)],
+        ("Khẳng định nào sau đây đúng?", T(r"$\lim @n=+\infty$", n=nk),
+         [T(r"$\lim @n=0$", n=nk), T(r"$\lim @n=1$", n=nk), T(r"$\lim @n=-\infty$", n=nk), T(r"$\lim\dfrac{1}{@n}=+\infty$", n=nk)],
+         "Với $k$ nguyên dương: $\\lim n^k=+\\infty$."),
+        ("Khẳng định nào sau đây đúng?", T(r"$\lim\left(@q\right)^n=0$", q=q),
+         [T(r"$\lim\left(@q\right)^n=+\infty$", q=q), T(r"$\lim\left(@q\right)^n=1$", q=q), T(r"$\lim\left(@q\right)^n=@q$", q=q), T(r"$\lim\left(@q\right)^n=-\infty$", q=q)],
          "Với $|q|<1$ thì $\\lim q^n=0$."),
-        ("Khẳng định nào sau đây đúng?", T(r"$\lim @{k}^n=+\infty$", k=k), [T(r"$\lim @{k}^n=0$", k=k), T(r"$\lim @{k}^n=@k$", k=k), T(r"$\lim @{k}^n=-\infty$", k=k)],
+        ("Khẳng định nào sau đây đúng?", T(r"$\lim\left(@q\right)^n=+\infty$", q=Q),
+         [T(r"$\lim\left(@q\right)^n=0$", q=Q), T(r"$\lim\left(@q\right)^n=@q$", q=Q), T(r"$\lim\left(@q\right)^n=-\infty$", q=Q), T(r"$\lim\left(@q\right)^n=1$", q=Q)],
          "Với $q>1$ thì $\\lim q^n=+\\infty$."),
+        ("Khẳng định nào sau đây đúng?", T(r"$\lim\left(@c\right)=@c$", c=c),
+         [T(r"$\lim\left(@c\right)=0$", c=c), T(r"$\lim\left(@c\right)=+\infty$", c=c), T(r"$\lim\left(@c\right)=-\infty$", c=c), T(r"$\lim\left(@c\right)=1$", c=c)],
+         "Giới hạn của dãy hằng bằng chính hằng số đó."),
         ("Cho $\\lim u_n=a$, $\\lim v_n=b$. Khẳng định nào sau đây sai?", "$\\lim\\dfrac{u_n}{v_n}=\\dfrac{a}{b}$ với mọi $b$",
-         ["$\\lim(u_n+v_n)=a+b$", "$\\lim(u_nv_n)=ab$", "$\\lim(u_n-v_n)=a-b$"], "Phép chia chỉ đúng khi $b\\ne 0$."),
+         ["$\\lim(u_n+v_n)=a+b$", "$\\lim(u_nv_n)=ab$", "$\\lim(u_n-v_n)=a-b$", "$\\lim(c\\,u_n)=ca$ với $c$ là hằng số", "$\\lim\\sqrt{u_n}=\\sqrt{a}$ nếu $u_n\\ge 0$ với mọi $n$"],
+         "Phép chia chỉ đúng khi $b\\ne 0$."),
+        ("Cho $\\lim u_n=a\\ne 0$ và $\\lim v_n=0$, $v_n>0$ với mọi $n$. Khẳng định nào sau đây đúng?", "$\\lim\\dfrac{u_n}{v_n}=+\\infty$ nếu $a>0$",
+         ["$\\lim\\dfrac{u_n}{v_n}=0$", "$\\lim\\dfrac{u_n}{v_n}=a$", "$\\lim\\dfrac{u_n}{v_n}=-\\infty$ nếu $a>0$", "$\\lim\\dfrac{u_n}{v_n}=+\\infty$ nếu $a<0$"],
+         "Tử dần tới $a>0$, mẫu dần tới $0$ và dương nên thương dần tới $+\\infty$."),
+        ("Cho $\\lim u_n=+\\infty$ và $\\lim v_n=a>0$. Khẳng định nào sau đây đúng?", "$\\lim(u_nv_n)=+\\infty$",
+         ["$\\lim(u_nv_n)=-\\infty$", "$\\lim(u_nv_n)=a$", "$\\lim(u_nv_n)=0$", "$\\lim\\dfrac{v_n}{u_n}=+\\infty$"], "Quy tắc tìm giới hạn vô cực của tích."),
     ]
     return ly_thuyet(r, bo)
 
@@ -156,10 +174,29 @@ def thap_phan(r):
 
 @dang("1D3-1-6", muc="V", loai="tln", ten="Thực tế: tổng diện tích các hình vuông lồng nhau")
 def hinh_vuong_long(r):
-    a = r.so(2, 12)
-    de = T(r"Cho hình vuông $H_1$ cạnh $@a$ cm. Nối trung điểm các cạnh của $H_1$ được hình vuông $H_2$; nối trung điểm các cạnh của $H_2$ được hình vuông $H_3$; cứ tiếp tục như vậy. Tính tổng diện tích (cm$^2$) của tất cả các hình vuông $H_1$, $H_2$, $H_3$, $\ldots$", a=a)
-    kq = 2 * a * a
-    lg = T(r"Diện tích mỗi hình vuông bằng $\dfrac{1}{2}$ diện tích hình trước nên các diện tích lập thành cấp số nhân lùi vô hạn $u_1=@s$, $q=\dfrac{1}{2}$. Tổng: $S=\dfrac{@s}{1-\frac{1}{2}}=@k$.", s=a * a, k=kq)
+    k = r.so(0, 3)
+    if k == 0:
+        a = r.so(2, 40)
+        kq = 2 * a * a
+        de = T(r"Cho hình vuông $H_1$ cạnh $@a$ cm. Nối trung điểm các cạnh của $H_1$ được hình vuông $H_2$; nối trung điểm các cạnh của $H_2$ được hình vuông $H_3$; cứ tiếp tục như vậy. Tính tổng diện tích (cm$^2$) của tất cả các hình vuông $H_1$, $H_2$, $H_3$, $\ldots$", a=a)
+        lg = T(r"Diện tích mỗi hình vuông bằng $\dfrac{1}{2}$ diện tích hình trước nên các diện tích lập thành cấp số nhân lùi vô hạn $u_1=@s$, $q=\dfrac{1}{2}$. Tổng: $S=\dfrac{@s}{1-\frac{1}{2}}=@k$.", s=a * a, k=kq)
+    elif k == 1:
+        a = r.so(2, 60)
+        kq = a * a
+        de = T(r"Cho hình vuông $H_1$ cạnh $@a$ cm. Nối trung điểm các cạnh của $H_1$ được hình vuông $H_2$; nối trung điểm các cạnh của $H_2$ được hình vuông $H_3$; cứ tiếp tục như vậy. Tính tổng diện tích (cm$^2$) của các hình vuông $H_2$, $H_3$, $H_4$, $\ldots$ (không kể $H_1$).", a=a)
+        lg = T(r"Diện tích $H_2$ bằng $\dfrac{@s}{2}$, các diện tích sau lập thành cấp số nhân lùi vô hạn công bội $\dfrac{1}{2}$. Tổng: $S=\dfrac{\frac{@s}{2}}{1-\frac{1}{2}}=@k$.", s=a * a, k=kq)
+    elif k == 2:
+        a = r.so(2, 99)
+        kq = 6 * a
+        de = T(r"Cho tam giác đều $T_1$ cạnh $@a$ cm. Nối trung điểm các cạnh của $T_1$ được tam giác $T_2$; nối trung điểm các cạnh của $T_2$ được tam giác $T_3$; cứ tiếp tục như vậy. Tính tổng chu vi (cm) của tất cả các tam giác $T_1$, $T_2$, $T_3$, $\ldots$", a=a)
+        lg = T(r"Chu vi mỗi tam giác bằng $\dfrac{1}{2}$ chu vi tam giác trước, chu vi $T_1$ là $@c$. Tổng: $S=\dfrac{@c}{1-\frac{1}{2}}=@k$.", c=3 * a, k=kq)
+    else:
+        p, q = r.chon([(1, 2), (1, 3), (2, 3), (3, 4), (1, 4), (2, 5), (3, 5), (4, 5)])
+        h = r.so(1, 20) * (q - p)
+        kq = Fraction(h * (q + p), q - p)
+        de = T(r"Một quả bóng được thả rơi từ độ cao $@h$ m. Mỗi lần chạm đất, quả bóng nảy lên độ cao bằng $\dfrac{@p}{@q}$ độ cao lần rơi trước. Giả sử quả bóng nảy lên và rơi xuống mãi mãi. Tính tổng quãng đường (m) quả bóng di chuyển.",
+               h=h, p=p, q=q)
+        lg = T(r"Tổng quãng đường: $S=@h+2\cdot\dfrac{@h\cdot\frac{@p}{@q}}{1-\frac{@p}{@q}}=@h\cdot\dfrac{@q+@p}{@q-@p}=@k$ (m).", h=h, p=p, q=q, k=kq)
     return TLN(de, kq, lg)
 
 
@@ -362,13 +399,26 @@ def thuc_te_lim(r):
 def lt_lien_tuc(r):
     bo = [
         ("Hàm số $y=f(x)$ xác định trên khoảng $K$ chứa $x_0$ được gọi là liên tục tại $x_0$ nếu", "$\\lim\\limits_{x\\to x_0}f(x)=f(x_0)$",
-         ["$\\lim\\limits_{x\\to x_0^+}f(x)=f(x_0)$", "$f(x_0)=0$", "$\\lim\\limits_{x\\to x_0}f(x)=0$"], "Theo định nghĩa hàm số liên tục tại một điểm."),
-        ("Khẳng định nào sau đây đúng?", "Hàm đa thức liên tục trên $\\mathbb{R}$", ["Hàm phân thức hữu tỉ liên tục trên $\\mathbb{R}$",
-                                                                                   "Hàm số $y=\\tan x$ liên tục trên $\\mathbb{R}$", "Hàm số $y=\\sqrt{x}$ liên tục trên $\\mathbb{R}$"],
+         ["$\\lim\\limits_{x\\to x_0^+}f(x)=f(x_0)$", "$f(x_0)=0$", "$\\lim\\limits_{x\\to x_0}f(x)=0$", "$\\lim\\limits_{x\\to x_0^-}f(x)=f(x_0)$", "$f(x)$ xác định tại $x_0$"],
+         "Theo định nghĩa hàm số liên tục tại một điểm."),
+        ("Khẳng định nào sau đây đúng?", "Hàm đa thức liên tục trên $\\mathbb{R}$",
+         ["Hàm phân thức hữu tỉ liên tục trên $\\mathbb{R}$", "Hàm số $y=\\tan x$ liên tục trên $\\mathbb{R}$", "Hàm số $y=\\sqrt{x}$ liên tục trên $\\mathbb{R}$",
+          "Hàm số $y=\\cot x$ liên tục trên $\\mathbb{R}$", "Hàm số $y=\\dfrac{1}{x}$ liên tục trên $\\mathbb{R}$"],
          "Hàm đa thức liên tục trên $\\mathbb{R}$; các hàm còn lại chỉ liên tục trên từng khoảng của tập xác định."),
+        ("Khẳng định nào sau đây đúng?", "Hàm số $y=\\sin x$ liên tục trên $\\mathbb{R}$",
+         ["Hàm số $y=\\tan x$ liên tục trên $\\mathbb{R}$", "Hàm số $y=\\dfrac{1}{x-1}$ liên tục trên $\\mathbb{R}$", "Hàm số $y=\\sqrt{x-1}$ liên tục trên $\\mathbb{R}$",
+          "Hàm số $y=\\cot x$ liên tục trên $\\mathbb{R}$", "Hàm số $y=\\dfrac{x}{x^2-1}$ liên tục trên $\\mathbb{R}$"],
+         "Hàm số $y=\\sin x$ xác định và liên tục trên $\\mathbb{R}$."),
         ("Nếu hàm số $y=f(x)$ liên tục trên đoạn $[a;b]$ và $f(a)\\cdot f(b)<0$ thì", "phương trình $f(x)=0$ có ít nhất một nghiệm trên khoảng $(a;b)$",
-         ["phương trình $f(x)=0$ vô nghiệm trên khoảng $(a;b)$", "phương trình $f(x)=0$ có đúng một nghiệm trên khoảng $(a;b)$", "phương trình $f(x)=0$ có hai nghiệm trên khoảng $(a;b)$"],
+         ["phương trình $f(x)=0$ vô nghiệm trên khoảng $(a;b)$", "phương trình $f(x)=0$ có đúng một nghiệm trên khoảng $(a;b)$",
+          "phương trình $f(x)=0$ có hai nghiệm trên khoảng $(a;b)$", "phương trình $f(x)=0$ có nghiệm $x=a$", "phương trình $f(x)=0$ có vô số nghiệm trên $(a;b)$"],
          "Hệ quả của định lí giá trị trung gian."),
+        ("Cho hai hàm số $f(x)$, $g(x)$ liên tục tại $x_0$. Khẳng định nào sau đây sai?", "Hàm số $\\dfrac{f(x)}{g(x)}$ liên tục tại $x_0$",
+         ["Hàm số $f(x)+g(x)$ liên tục tại $x_0$", "Hàm số $f(x)-g(x)$ liên tục tại $x_0$", "Hàm số $f(x)\\cdot g(x)$ liên tục tại $x_0$", "Hàm số $3f(x)$ liên tục tại $x_0$"],
+         "Thương $\\dfrac{f(x)}{g(x)}$ chỉ liên tục tại $x_0$ khi $g(x_0)\\ne 0$."),
+        ("Hàm số $y=f(x)$ liên tục trên đoạn $[a;b]$ nếu", "nó liên tục trên khoảng $(a;b)$ và $\\lim\\limits_{x\\to a^+}f(x)=f(a)$, $\\lim\\limits_{x\\to b^-}f(x)=f(b)$",
+         ["nó liên tục trên khoảng $(a;b)$", "nó xác định trên đoạn $[a;b]$", "$f(a)=f(b)$", "nó liên tục tại $a$ và tại $b$", "$f(a)\\cdot f(b)<0$"],
+         "Theo định nghĩa hàm số liên tục trên một đoạn."),
     ]
     return ly_thuyet(r, bo)
 

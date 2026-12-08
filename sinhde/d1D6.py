@@ -546,34 +546,72 @@ def an_phu(r):
 
 @dang("1D6-5-2", muc="V", loai="tn", ten="Lôgarít hoá hai vế")
 def log_hoa(r):
-    a, b = r.chon_k([2, 3, 5, 7], 2)
-    de = T(r"Tập nghiệm của phương trình $@a^{x^2}\cdot @b^x=1$ là", a=a, b=b)
-    dung = "S=\\{0;-\\log_{%d}%d\\}" % (a, b)
-    sai = ["S=\\{0;\\log_{%d}%d\\}" % (a, b), "S=\\{0;-\\log_{%d}%d\\}" % (b, a), "S=\\{-\\log_{%d}%d\\}" % (a, b), "S=\\{0\\}"]
-    lg = T(r"Lấy lôgarít cơ số $@a$ hai vế: $x^2+x\log_{@a}@b=0\Leftrightarrow x\left(x+\log_{@a}@b\right)=0\Leftrightarrow x=0$ hoặc $x=-\log_{@a}@b$.", a=a, b=b)
-    return TN(de, dung, sai, lg)
+    a, b = r.chon_k([2, 3, 5, 6, 7, 10], 2)
+    lb = lambda p, q: "\\log %d" % q if p == 10 else "\\log_{%d}%d" % (p, q)
+    kieu = r.chon([0, 1, 2])
+    if kieu == 0:
+        de = T(r"Tập nghiệm của phương trình $@a^{x^2}\cdot @b^x=1$ là", a=a, b=b)
+        dung = "S=\\{0;-%s\\}" % lb(a, b)
+        sai = ["S=\\{0;%s\\}" % lb(a, b), "S=\\{0;-%s\\}" % lb(b, a), "S=\\{-%s\\}" % lb(a, b), "S=\\{0\\}", "S=\\{0;%s\\}" % lb(b, a)]
+        lg = T(r"Lấy lôgarít cơ số $@a$ hai vế: $x^2+x\log_{@a}@b=0\Leftrightarrow x\left(x+\log_{@a}@b\right)=0\Leftrightarrow x=0$ hoặc $x=-\log_{@a}@b$.", a=a, b=b)
+    elif kieu == 1:
+        de = T(r"Tập nghiệm của phương trình $@a^{x^2}=@b^x$ là", a=a, b=b)
+        dung = "S=\\{0;%s\\}" % lb(a, b)
+        sai = ["S=\\{0;-%s\\}" % lb(a, b), "S=\\{0;%s\\}" % lb(b, a), "S=\\{%s\\}" % lb(a, b), "S=\\{0\\}", "S=\\{0;-%s\\}" % lb(b, a)]
+        lg = T(r"Lấy lôgarít cơ số $@a$ hai vế: $x^2=x\log_{@a}@b\Leftrightarrow x\left(x-\log_{@a}@b\right)=0\Leftrightarrow x=0$ hoặc $x=\log_{@a}@b$.", a=a, b=b)
+    else:
+        de = T(r"Tập nghiệm của phương trình $@a^x\cdot @b^{x^2}=1$ là", a=a, b=b)
+        dung = "S=\\{0;-%s\\}" % lb(b, a)
+        sai = ["S=\\{0;%s\\}" % lb(b, a), "S=\\{0;-%s\\}" % lb(a, b), "S=\\{-%s\\}" % lb(b, a), "S=\\{0\\}", "S=\\{0;%s\\}" % lb(a, b)]
+        lg = T(r"Lấy lôgarít cơ số $@b$ hai vế: $x\log_{@b}@a+x^2=0\Leftrightarrow x\left(x+\log_{@b}@a\right)=0\Leftrightarrow x=0$ hoặc $x=-\log_{@b}@a$.", a=a, b=b)
+    if a == 10 or b == 10:
+        lg = lg.replace("\\log_{10}", "\\log ")
+    return TN(de, dung, r.tron(sai), lg)
 
 
 @dang("1D6-5-3", muc="V", loai="tln", ten="Phương pháp hàm số (nghiệm duy nhất)")
 def ham_so_pt(r):
-    a, b, c, x0 = r.chon([(3, 4, 5, 2), (5, 12, 13, 2), (8, 15, 17, 2), (1, 2, 3, 1), (2, 3, 5, 1), (3, 4, 7, 1), (2, 5, 7, 1), (6, 8, 10, 2)])
-    if a == 1:
+    k = r.so(0, 2)
+    if k == 0:
+        a, b, c, x0 = r.chon(BO_PYT)
+        de = T(r"Tìm nghiệm của phương trình $@a^x+@b^x=@c^x$.", a=a, b=b, c=c)
+        lg = T(r"PT $\Leftrightarrow\left(\dfrac{@a}{@c}\right)^x+\left(\dfrac{@b}{@c}\right)^x=1$. Vế trái là hàm nghịch biến trên $\mathbb{R}$ nên phương trình có nhiều nhất một nghiệm; thấy $x=@x$ thỏa mãn. Vậy $x=@x$.",
+               a=a, b=b, c=c, x=x0)
+        return TLN(de, x0, lg)
+    if k == 1:
+        a = r.so(2, 9)
+        b = r.so(2, 12, tru=(a,))
+        c, x0 = a + b, 1
+        de = T(r"Tìm nghiệm của phương trình $@a^x+@b^x=@c^x$.", a=a, b=b, c=c)
+        lg = T(r"PT $\Leftrightarrow\left(\dfrac{@a}{@c}\right)^x+\left(\dfrac{@b}{@c}\right)^x=1$. Vế trái là hàm nghịch biến trên $\mathbb{R}$ nên phương trình có nhiều nhất một nghiệm; thấy $x=1$ thỏa mãn. Vậy $x=1$.",
+               a=a, b=b, c=c)
+        return TLN(de, 1, lg)
+    a = r.chon([2, 3, 5])
+    m = r.so(-1, 3)
+    kk = r.so(1, 5)
+    c = Fraction(a) ** m + kk * m
+    if c.denominator != 1:
         raise Lai()
-    de = T(r"Tìm nghiệm của phương trình $@a^x+@b^x=@c^x$.", a=a, b=b, c=c)
-    lg = T(r"PT $\Leftrightarrow\left(\dfrac{@a}{@c}\right)^x+\left(\dfrac{@b}{@c}\right)^x=1$. Vế trái là hàm nghịch biến trên $\mathbb{R}$ nên phương trình có nhiều nhất một nghiệm; thấy $x=@x$ thỏa mãn. Vậy $x=@x$.",
-           a=a, b=b, c=c, x=x0)
-    return TLN(de, x0, lg)
+    de = T(r"Tìm nghiệm của phương trình $@a^x+@{k}x=@c$.", a=a, k="" if kk == 1 else kk, c=c)
+    lg = T(r"Hàm số $f(x)=@a^x+@{k}x$ đồng biến trên $\mathbb{R}$ nên phương trình $f(x)=@c$ có nhiều nhất một nghiệm; thấy $x=@m$ thỏa mãn. Vậy $x=@m$.",
+           a=a, k="" if kk == 1 else kk, c=c, m=m)
+    return TLN(de, m, lg)
 
 
 @dang("1D6-5-4", muc="V", loai="tln", ten="Hệ phương trình lôgarít")
 def he_log(r):
-    x, y = r.chon_k([1, 2, 4, 8, 16], 2)
-    k = int(math.log2(x * y))
+    co = r.chon([2, 2, 3])
+    mu = [co ** i for i in range(0, 5 if co == 2 else 4)]
+    x, y = r.chon_k(mu, 2)
+    k = round(math.log(x * y, co))
     s = x + y
-    de = T(r"Cho $(x;y)$ là nghiệm của hệ phương trình $\heva{&x+y=@s\\&\log_2x+\log_2y=@k}$. Tính $x^2+y^2$.", s=s, k=k)
-    kq = x * x + y * y
-    lg = T(r"Điều kiện $x,y>0$. $\log_2(xy)=@k\Leftrightarrow xy=@p$. Khi đó $x^2+y^2=(x+y)^2-2xy=@q-@r=@v$.", k=k, p=x * y, q=s * s, r=2 * x * y, v=kq)
-    return TLN(de, kq, lg)
+    hoi = r.chon([("x^2+y^2", x * x + y * y), ("|x-y|", abs(x - y)), ("x^3+y^3", x ** 3 + y ** 3)])
+    if hoi[1] > 9999:
+        raise Lai()
+    de = T(r"Cho $(x;y)$ là nghiệm của hệ phương trình $\heva{&x+y=@s\\&\log_@{b}x+\log_@{b}y=@k}$. Tính $@h$.", s=s, k=k, b=co, h=hoi[0])
+    lg = T(r"Điều kiện $x,y>0$. $\log_@{b}(xy)=@k\Leftrightarrow xy=@p$. Kết hợp $x+y=@s$ được $\{x;y\}=\{@x;@y\}$. Vậy $@h=@v$.",
+           b=co, k=k, p=x * y, s=s, x=min(x, y), y=max(x, y), h=hoi[0], v=hoi[1])
+    return TLN(de, hoi[1], lg)
 
 
 @dang("1D6-5-5", muc="V", loai="tln", ten="Thực tế: chu kì bán rã")
@@ -601,3 +639,17 @@ for _k, _t in [
     ("1D6-5-1", "Phương pháp đặt ẩn phụ cho PT mũ, lôgarít"), ("1D6-5-2", "Phương pháp lôgarít hóa, mũ cho PT mũ, lôgarít"),
     ("1D6-5-3", "Phương pháp hàm số, đánh giá cho PT mũ, lôgarít"), ("1D6-5-4", "Hệ PT mũ, lôgarít"), ("1D6-5-5", "Toán thực tế áp dụng phương trình mũ, lôgarít")]:
     ten_dang(_k, _t)
+
+
+def _bo_pytago():
+    ds = []
+    for a in range(1, 30):
+        for b in range(a + 1, 30):
+            c2 = a * a + b * b
+            c = int(round(c2 ** 0.5))
+            if c * c == c2 and c <= 41:
+                ds.append((a, b, c, 2))
+    return ds
+
+
+BO_PYT = _bo_pytago()

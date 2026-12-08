@@ -144,12 +144,23 @@ LP_GOC = [
     ("BD", "AC'", 90, "$BD\\perp AC$, $BD\\perp AA'$ nên $BD\\perp(ACC'A')$"),
     ("BC", "A'B'", 90, "$A'B'\\parallel AB$ và $AB\\perp BC$"),
     ("AA'", "BD", 90, "$AA'\\perp(ABCD)$"),
+    ("AD'", "B'C", 90, "$B'C\\parallel A'D$ và $AD'\\perp A'D$ (hai đường chéo của hình vuông $ADD'A'$)"),
+    ("AA'", "B'D'", 90, "$AA'\\perp(A'B'C'D')$"),
+    ("BC'", "A'D", 90, "$BC'\\parallel AD'$ và $AD'\\perp A'D$"),
+    ("A'B", "AD", 90, "$AD\\perp(ABB'A')$"),
     ("AB", "A'C'", 45, "$A'C'\\parallel AC$ và $\\widehat{BAC}=45^\\circ$"),
     ("AD", "B'D'", 45, "$B'D'\\parallel BD$ và $\\widehat{ADB}=45^\\circ$"),
     ("AB", "CD'", 45, "$CD'\\parallel BA'$ và $\\widehat{ABA'}=45^\\circ$"),
+    ("AD", "A'C'", 45, "$A'C'\\parallel AC$ và $\\widehat{DAC}=45^\\circ$"),
+    ("DC'", "BB'", 45, "$BB'\\parallel CC'$ và $\\widehat{DC'C}=45^\\circ$"),
+    ("BD", "A'D'", 45, "$A'D'\\parallel AD$ và $\\widehat{ADB}=45^\\circ$"),
     ("AC", "A'B", 60, "$A'B\\parallel D'C$ và tam giác $ACD'$ đều"),
     ("AB'", "BC'", 60, "$BC'\\parallel AD'$ và tam giác $AB'D'$ đều"),
     ("AC", "B'C", 60, "tam giác $AB'C$ đều (các cạnh là đường chéo của các mặt)"),
+    ("BD", "CD'", 60, "$CD'\\parallel BA'$ và tam giác $A'BD$ đều"),
+    ("AC", "CD'", 60, "tam giác $ACD'$ đều (các cạnh là đường chéo của các mặt)"),
+    ("B'D'", "CD'", 60, "tam giác $B'CD'$ đều (các cạnh là đường chéo của các mặt)"),
+    ("AB'", "AD'", 60, "tam giác $AB'D'$ đều (các cạnh là đường chéo của các mặt)"),
 ]
 
 
@@ -170,11 +181,27 @@ def xd_vuong_goc(r):
 
 @dang("1H8-1-3", muc="H", loai="tn")
 def goc_hai_dt(r):
-    if r.dung(0.2):
-        de = "Cho tứ diện đều $ABCD$. Góc giữa hai đường thẳng $AB$ và $CD$ bằng"
-        lg = "Gọi $M$ là trung điểm $CD$. Các tam giác $ACD$, $BCD$ đều nên $CD\\perp AM$, $CD\\perp BM$, suy ra $CD\\perp(ABM)$, do đó $CD\\perp AB$."
+    k = r.so(0, 9)
+    if k == 0:
+        de = "Cho tứ diện đều $ABCD$. Góc giữa hai đường thẳng $%s$ và $%s$ bằng" % r.chon([("AB", "CD"), ("AC", "BD"), ("AD", "BC")])
+        lg = "Gọi $M$ là trung điểm của một cạnh, hai tam giác đều chung cạnh đó cho hai trung tuyến vuông góc với cạnh, suy ra cạnh đó vuông góc với mặt phẳng chứa cạnh đối diện. Vậy hai cạnh đối vuông góc."
         return goc_tn(de, 90, lg)
+    if k <= 2:
+        n = r.so(1, 6)
+        s = r.chon([1, 2, 3])
+        g = {1: 60, 2: 90, 3: 60}[s]
+        de = T(r"Cho tứ diện $ABCD$ có $AB=CD=@d$. Gọi $M$, $N$ lần lượt là trung điểm của $BC$, $AD$; biết $MN=@m$. Góc giữa hai đường thẳng $AB$ và $CD$ bằng", d=2 * n, m=ka(n * n * s, ""))
+        lg = T(r"Gọi $P$ là trung điểm $AC$. Ta có $PM\parallel AB$, $PN\parallel CD$, $PM=PN=@n$. $\cos\widehat{MPN}=\dfrac{PM^2+PN^2-MN^2}{2PM\cdot PN}=@c$ nên góc giữa $AB$ và $CD$ bằng $@g^\circ$.",
+               n=n, c=F(2 - s, 2), g=g)
+        return goc_tn(de, g, lg)
+    if k <= 4:
+        x = r.chon(CHOP_GOC)
+        de = T(r"Cho hình chóp tứ giác đều $S.ABCD$ có tất cả các cạnh bằng $a$, $O$ là tâm của đáy. Góc giữa hai đường thẳng $@p$ và $@q$ bằng", p=x[0], q=x[1])
+        lg = T(r"Ta có @l, nên góc giữa $@p$ và $@q$ bằng $@g^\circ$.", l=x[3], p=x[0], q=x[1], g=x[2])
+        return goc_tn(de, x[2], lg)
     x = r.chon(LP_GOC)
+    if r.dung():
+        x = (x[1], x[0], x[2], x[3])
     de = T(r"Cho hình lập phương $ABCD.A'B'C'D'$. Góc giữa hai đường thẳng $@p$ và $@q$ bằng", p=x[0], q=x[1])
     lg = T(r"Ta có @l, nên góc giữa $@p$ và $@q$ bằng $@g^\circ$.", l=x[3], p=x[0], q=x[1], g=x[2])
     return goc_tn(de, x[2], lg)
@@ -182,14 +209,19 @@ def goc_hai_dt(r):
 
 @dang("1H8-1-4", muc="N", loai="tn")
 def thuc_te_hai_dt(r):
-    x = r.chon([("Một hộp quà có dạng hình lập phương. Góc giữa một đường chéo của mặt đáy và một cạnh đứng của hộp bằng", 90,
-                 "Cạnh đứng vuông góc với mặt đáy nên vuông góc với mọi đường thẳng nằm trong mặt đáy."),
-                ("Một hộp quà có dạng hình lập phương. Từ một đỉnh, kẻ hai đường chéo của hai mặt bên kề nhau. Góc giữa hai đường chéo đó bằng", 60,
-                 "Nối hai đầu mút còn lại được tam giác có ba cạnh là ba đường chéo mặt, tức là tam giác đều; góc bằng $60^\\circ$."),
-                ("Một viên gạch lát nền hình vuông. Góc giữa một đường chéo và một cạnh của viên gạch bằng", 45, "Đường chéo hình vuông là phân giác của góc vuông."),
-                ("Một khung cửa sổ hình chữ nhật đặt thẳng đứng. Góc giữa cạnh đứng của khung và một đường thẳng kẻ trên mặt sàn bằng", 90,
-                 "Cạnh đứng vuông góc với mặt sàn nên vuông góc với mọi đường thẳng nằm trên mặt sàn.")])
-    return goc_tn(x[0], x[1], x[2])
+    vat = r.chon(["Một hộp quà", "Một khối rubik", "Một thùng carton", "Một viên xúc xắc", "Một bể kính", "Một chiếc hộp đựng bánh"])
+    hoi = r.chon([("Góc giữa một đường chéo của mặt đáy và một cạnh đứng của nó bằng", 90,
+                   "Cạnh đứng vuông góc với mặt đáy nên vuông góc với mọi đường thẳng nằm trong mặt đáy."),
+                  ("Từ một đỉnh, kẻ hai đường chéo của hai mặt bên kề nhau. Góc giữa hai đường chéo đó bằng", 60,
+                   "Nối hai đầu mút còn lại được tam giác có ba cạnh là ba đường chéo mặt, tức là tam giác đều; góc bằng $60^\\circ$."),
+                  ("Góc giữa một đường chéo của một mặt và một cạnh của mặt đó (xuất phát từ cùng một đỉnh) bằng", 45, "Đường chéo hình vuông là phân giác của góc vuông."),
+                  ("Góc giữa hai đường chéo của cùng một mặt bằng", 90, "Hai đường chéo của hình vuông vuông góc với nhau."),
+                  ("Góc giữa một cạnh đứng và một cạnh của mặt đáy bằng", 90, "Cạnh đứng vuông góc với mặt đáy."),
+                  ("Góc giữa một đường chéo của mặt đáy và một đường chéo của mặt trên (hai đường chéo không song song) bằng", 90,
+                   "Đường chéo mặt trên song song với một đường chéo mặt đáy, mà hai đường chéo của hình vuông đáy vuông góc."),
+                  ("Góc giữa một cạnh của mặt đáy và một đường chéo của mặt trên bằng", 45, "Đường chéo mặt trên song song với đường chéo mặt đáy, tạo với cạnh đáy góc $45^\\circ$.")])
+    de = vat + " có dạng hình lập phương. " + hoi[0]
+    return goc_tn(de, hoi[1], hoi[2])
 
 
 # ================================================================ BÀI 2
@@ -209,42 +241,74 @@ def cm_hai_dt(r):
 
 
 DUNG_MP = [
-    ("Cho tứ diện $OABC$ có $OA$, $OB$, $OC$ đôi một vuông góc. Mặt phẳng đi qua $O$ và vuông góc với $OA$ là", "$(OBC)$", ["$(OAB)$", "$(OAC)$", "$(ABC)$"],
-     "$OA\\perp OB$, $OA\\perp OC$ nên $OA\\perp(OBC)$."),
-    (SA_VUONG + " Mặt phẳng đi qua $A$ và vuông góc với $BD$ là", "$(SAC)$", ["$(SAB)$", "$(SAD)$", "$(SBD)$"], "$BD\\perp AC$, $BD\\perp SA$ nên $BD\\perp(SAC)$."),
-    (SA_VUONG + " Mặt phẳng đi qua $S$ và vuông góc với $BC$ là", "$(SAB)$", ["$(SAC)$", "$(SAD)$", "$(SBC)$"], "$BC\\perp AB$, $BC\\perp SA$ nên $BC\\perp(SAB)$."),
-    (SA_VUONG + " Mặt phẳng đi qua $S$ và vuông góc với $CD$ là", "$(SAD)$", ["$(SAC)$", "$(SAB)$", "$(SCD)$"], "$CD\\perp AD$, $CD\\perp SA$ nên $CD\\perp(SAD)$."),
-    ("Cho hình lập phương $ABCD.A'B'C'D'$. Mặt phẳng đi qua $A$ và vuông góc với $BD$ là", "$(ACC'A')$", ["$(ABB'A')$", "$(ADD'A')$", "$(AB'D')$"],
-     "$BD\\perp AC$, $BD\\perp AA'$ nên $BD\\perp(ACC'A')$."),
+    ("Cho tứ diện $OABC$ có $OA$, $OB$, $OC$ đôi một vuông góc. Mặt phẳng đi qua $O$ và vuông góc với $OA$ là", "$(OBC)$",
+     ["$(OAB)$", "$(OAC)$", "$(ABC)$", "mặt phẳng trung trực của $BC$", "$(OAM)$ với $M$ là trung điểm $BC$"], "$OA\\perp OB$, $OA\\perp OC$ nên $OA\\perp(OBC)$."),
+    ("Cho tứ diện $OABC$ có $OA$, $OB$, $OC$ đôi một vuông góc. Mặt phẳng đi qua $O$ và vuông góc với $OC$ là", "$(OAB)$",
+     ["$(OBC)$", "$(OAC)$", "$(ABC)$", "mặt phẳng trung trực của $AB$"], "$OC\\perp OA$, $OC\\perp OB$ nên $OC\\perp(OAB)$."),
+    (SA_VUONG + " Mặt phẳng đi qua $A$ và vuông góc với $BD$ là", "$(SAC)$", ["$(SAB)$", "$(SAD)$", "$(SBD)$", "$(ABCD)$", "$(SBC)$"],
+     "$BD\\perp AC$, $BD\\perp SA$ nên $BD\\perp(SAC)$."),
+    (SA_VUONG + " Mặt phẳng đi qua $S$ và vuông góc với $BC$ là", "$(SAB)$", ["$(SAC)$", "$(SAD)$", "$(SBC)$", "$(SCD)$", "$(SBD)$"],
+     "$BC\\perp AB$, $BC\\perp SA$ nên $BC\\perp(SAB)$."),
+    (SA_VUONG + " Mặt phẳng đi qua $S$ và vuông góc với $CD$ là", "$(SAD)$", ["$(SAC)$", "$(SAB)$", "$(SCD)$", "$(SBC)$", "$(SBD)$"],
+     "$CD\\perp AD$, $CD\\perp SA$ nên $CD\\perp(SAD)$."),
+    (SA_VUONG + " Mặt phẳng đi qua $C$ và vuông góc với $SA$ là", "$(ABCD)$",
+     ["$(SBC)$", "$(SCD)$", "$(SAC)$", "$(SBD)$", "mặt phẳng trung trực của $SA$"], "$SA\\perp(ABCD)$ và $C\\in(ABCD)$ nên mặt phẳng cần tìm là $(ABCD)$."),
+    ("Cho hình chóp $S.ABC$ có $SA\\perp(ABC)$ và tam giác $ABC$ vuông tại $B$. Mặt phẳng đi qua $S$ và vuông góc với $BC$ là", "$(SAB)$",
+     ["$(SAC)$", "$(SBC)$", "$(ABC)$", "mặt phẳng trung trực của $BC$", "$(SBM)$ với $M$ là trung điểm $AC$"], "$BC\\perp AB$, $BC\\perp SA$ nên $BC\\perp(SAB)$."),
+    ("Cho hình lập phương $ABCD.A'B'C'D'$. Mặt phẳng đi qua $A$ và vuông góc với $BD$ là", "$(ACC'A')$",
+     ["$(ABB'A')$", "$(ADD'A')$", "$(AB'D')$", "$(A'BD)$", "$(ABC'D')$"], "$BD\\perp AC$, $BD\\perp AA'$ nên $BD\\perp(ACC'A')$."),
+    ("Cho hình lập phương $ABCD.A'B'C'D'$. Mặt phẳng đi qua $A$ và vuông góc với $A'C$ là", "$(AB'D')$",
+     ["$(ACC'A')$", "$(ABB'A')$", "$(A'BD)$", "$(ABC'D')$", "$(AB'C)$"], "$B'D'\\perp(AA'C'C)$ nên $B'D'\\perp A'C$; tương tự $AB'\\perp A'C$. Vậy $A'C\\perp(AB'D')$."),
+    ("Cho hình lập phương $ABCD.A'B'C'D'$. Mặt phẳng đi qua $B$ và vuông góc với $AC'$ là", "$(A'BD)$",
+     ["$(BB'D')$", "$(ABC')$", "$(BCD')$", "$(BDC')$", "$(ABB'A')$"], "$BD\\perp(ACC'A')$ nên $BD\\perp AC'$; tương tự $A'B\\perp AC'$. Vậy $AC'\\perp(A'BD)$."),
+    ("Cho hình chóp tứ giác đều $S.ABCD$ có $O$ là tâm của đáy. Mặt phẳng đi qua $S$ và vuông góc với $AC$ là", "$(SBD)$",
+     ["$(SAC)$", "$(SAB)$", "$(SCD)$", "$(ABCD)$", "$(SBC)$"], "$AC\\perp BD$, $AC\\perp SO$ nên $AC\\perp(SBD)$."),
+    ("Cho hình chóp tam giác đều $S.ABC$, $M$ là trung điểm của $BC$. Mặt phẳng đi qua $S$ và vuông góc với $BC$ là", "$(SAM)$",
+     ["$(SBC)$", "$(SAB)$", "$(SAC)$", "$(ABC)$", "$(SBM)$"], "$BC\\perp AM$, $BC\\perp SM$ nên $BC\\perp(SAM)$."),
+    ("Cho tứ diện đều $ABCD$, $M$ là trung điểm của $CD$. Mặt phẳng chứa $AB$ và vuông góc với $CD$ là", "$(ABM)$",
+     ["$(ABC)$", "$(ABD)$", "$(ACD)$", "$(BCD)$", "$(ACM)$"], "$CD\\perp AM$, $CD\\perp BM$ nên $CD\\perp(ABM)$."),
     ("Tập hợp các điểm trong không gian cách đều hai điểm phân biệt $A$, $B$ là", "mặt phẳng trung trực của đoạn $AB$",
-     ["đường trung trực của đoạn $AB$", "mặt cầu đường kính $AB$", "đường thẳng $AB$"], "Đó là mặt phẳng vuông góc với $AB$ tại trung điểm của $AB$."),
+     ["đường trung trực của đoạn $AB$", "mặt cầu đường kính $AB$", "đường thẳng $AB$", "đường tròn đường kính $AB$", "trung điểm của đoạn $AB$"],
+     "Đó là mặt phẳng vuông góc với $AB$ tại trung điểm của $AB$."),
 ]
 
 
 @dang("1H8-2-4", muc="V", loai="tn")
 def dung_mp(r):
     x = r.chon(DUNG_MP)
-    return TN(x[0], x[1], x[2], x[3], bao=False)
+    return TN(x[0], x[1], r.tron(x[2]), x[3], bao=False)
 
 
 HINH_CHIEU = [
-    ("Cho hình chóp $S.ABC$ có $SA\\perp(ABC)$. Hình chiếu vuông góc của $S$ trên mặt phẳng $(ABC)$ là", "điểm $A$", ["điểm $B$", "điểm $C$", "trọng tâm tam giác $ABC$"],
-     "$SA\\perp(ABC)$ tại $A$."),
+    ("Cho hình chóp $S.ABC$ có $SA\\perp(ABC)$. Hình chiếu vuông góc của $S$ trên mặt phẳng $(ABC)$ là", "điểm $A$",
+     ["điểm $B$", "điểm $C$", "trọng tâm tam giác $ABC$", "trung điểm của $BC$", "trực tâm tam giác $ABC$"], "$SA\\perp(ABC)$ tại $A$."),
     ("Cho hình chóp $S.ABC$ có $SA\\perp(ABC)$. Hình chiếu vuông góc của đường thẳng $SB$ trên mặt phẳng $(ABC)$ là", "đường thẳng $AB$",
-     ["đường thẳng $BC$", "đường thẳng $AC$", "đường thẳng $SA$"], "Hình chiếu của $S$ là $A$, của $B$ là $B$."),
+     ["đường thẳng $BC$", "đường thẳng $AC$", "đường thẳng $SA$", "đường thẳng $SB$", "điểm $B$"], "Hình chiếu của $S$ là $A$, của $B$ là $B$."),
+    ("Cho hình chóp $S.ABC$ có $SA\\perp(ABC)$. Hình chiếu vuông góc của đường thẳng $SC$ trên mặt phẳng $(ABC)$ là", "đường thẳng $AC$",
+     ["đường thẳng $BC$", "đường thẳng $AB$", "đường thẳng $SA$", "đường thẳng $SC$", "điểm $C$"], "Hình chiếu của $S$ là $A$, của $C$ là $C$."),
     ("Cho hình chóp $S.ABC$ có $SA\\perp(ABC)$. Hình chiếu vuông góc của tam giác $SBC$ trên mặt phẳng $(ABC)$ là", "tam giác $ABC$",
-     ["tam giác $SAB$", "đoạn thẳng $BC$", "tam giác $SAC$"], "Hình chiếu của $S$, $B$, $C$ lần lượt là $A$, $B$, $C$."),
+     ["tam giác $SAB$", "đoạn thẳng $BC$", "tam giác $SAC$", "tam giác $SBC$", "đoạn thẳng $AB$"], "Hình chiếu của $S$, $B$, $C$ lần lượt là $A$, $B$, $C$."),
     ("Cho hình chóp đều $S.ABCD$ có $O$ là tâm của đáy. Hình chiếu vuông góc của $S$ trên mặt phẳng $(ABCD)$ là", "điểm $O$",
-     ["điểm $A$", "trung điểm của $AB$", "trung điểm của $SO$"], "Chân đường cao của hình chóp đều là tâm của đáy."),
+     ["điểm $A$", "trung điểm của $AB$", "trung điểm của $SO$", "điểm $C$", "trung điểm của $CD$"], "Chân đường cao của hình chóp đều là tâm của đáy."),
+    ("Cho hình chóp đều $S.ABCD$ có $O$ là tâm của đáy. Hình chiếu vuông góc của đường thẳng $SA$ trên mặt phẳng $(ABCD)$ là", "đường thẳng $AC$",
+     ["đường thẳng $AB$", "đường thẳng $AD$", "đường thẳng $BD$", "đường thẳng $SO$", "đường thẳng $SC$"], "Hình chiếu của $S$ là $O$, của $A$ là $A$, mà $O\\in AC$."),
+    ("Cho hình chóp tam giác đều $S.ABC$ có $G$ là trọng tâm tam giác $ABC$. Hình chiếu vuông góc của $S$ trên mặt phẳng $(ABC)$ là", "điểm $G$",
+     ["điểm $A$", "trung điểm của $BC$", "trung điểm của $SG$", "điểm $B$", "trung điểm của $AB$"], "Chân đường cao của hình chóp đều là tâm của đáy, tức trọng tâm $G$."),
     ("Cho hình lập phương $ABCD.A'B'C'D'$. Hình chiếu vuông góc của đoạn thẳng $A'C$ trên mặt phẳng $(ABCD)$ là", "đoạn thẳng $AC$",
-     ["đoạn thẳng $BD$", "đoạn thẳng $A'C'$", "đoạn thẳng $AB$"], "Hình chiếu của $A'$ là $A$, của $C$ là $C$."),
+     ["đoạn thẳng $BD$", "đoạn thẳng $A'C'$", "đoạn thẳng $AB$", "đoạn thẳng $BC$", "điểm $C$"], "Hình chiếu của $A'$ là $A$, của $C$ là $C$."),
+    ("Cho hình lập phương $ABCD.A'B'C'D'$. Hình chiếu vuông góc của đoạn thẳng $B'D$ trên mặt phẳng $(ABCD)$ là", "đoạn thẳng $BD$",
+     ["đoạn thẳng $AC$", "đoạn thẳng $B'D'$", "đoạn thẳng $AD$", "đoạn thẳng $CD$", "điểm $D$"], "Hình chiếu của $B'$ là $B$, của $D$ là $D$."),
+    ("Cho hình lập phương $ABCD.A'B'C'D'$. Hình chiếu vuông góc của tam giác $A'BD$ trên mặt phẳng $(ABCD)$ là", "tam giác $ABD$",
+     ["tam giác $BCD$", "tam giác $A'B'D'$", "đoạn thẳng $BD$", "tam giác $ABC$", "hình vuông $ABCD$"], "Hình chiếu của $A'$ là $A$, của $B$, $D$ là chính nó."),
+    ("Cho hình lăng trụ đứng $ABC.A'B'C'$. Hình chiếu vuông góc của tam giác $A'B'C$ trên mặt phẳng $(ABC)$ là", "tam giác $ABC$",
+     ["tam giác $A'B'C'$", "đoạn thẳng $AB$", "tam giác $AB'C$", "đoạn thẳng $BC$", "tam giác $A'BC$"], "Lăng trụ đứng có cạnh bên vuông góc với đáy nên hình chiếu của $A'$, $B'$ là $A$, $B$."),
 ]
 
 
 @dang("1H8-2-5", muc="H", loai="tn")
 def hinh_chieu(r):
     x = r.chon(HINH_CHIEU)
-    return TN(x[0], x[1], x[2], x[3], bao=False)
+    return TN(x[0], x[1], r.tron(x[2]), x[3], bao=False)
 
 
 @dang("1H8-2-5", muc="H", loai="tln")
@@ -379,8 +443,7 @@ def _goc(r, mo, hoi, k2, lg):
 
 @dang("1H8-4-3", muc="H", loai="tn")
 def goc_hai_mp(r):
-    x = r.chon(GOC_MP)
-    return _goc(r, x[0], x[1], x[3], x[4])
+    return _goc_hinh(r, "mp")
 
 
 @dang("1H8-4-4", muc="V", loai="tn")
@@ -563,28 +626,28 @@ def vg_chung(r):
 
 @dang("1H8-5-6", muc="H", loai="tln")
 def thuc_te_kc(r):
-    a, b, c, d = r.chon(BO_BON)
-    k = r.chon([1, 1, 2]) if d <= 9 else 1
-    a, b, c, d = sorted([a * k, b * k, c * k])[::-1] + [d * k]
-    if c < 2:
-        raise Lai()
-    de = T(r"Một căn phòng có dạng hình hộp chữ nhật với chiều dài $@a$ m, chiều rộng $@b$ m và chiều cao $@c$ m. Tính khoảng cách (m) từ một góc trần nhà đến góc sàn nhà đối diện xa nhất.",
-           a=a, b=b, c=c)
-    lg = T(r"Khoảng cách cần tìm là độ dài đường chéo của hình hộp chữ nhật: $\sqrt{@a^2+@b^2+@c^2}=@d$ (m).", a=a, b=b, c=c, d=d)
+    k, a, b, c, d = r.chon(PHONG)
+    if k == "goc":
+        de = T(r"Một căn phòng có dạng hình hộp chữ nhật với chiều dài $@a$ m, chiều rộng $@b$ m và chiều cao $@c$ m. Tính khoảng cách (m) từ một góc trần nhà đến góc sàn nhà đối diện xa nhất.",
+               a=a, b=b, c=c)
+        lg = T(r"Khoảng cách cần tìm là độ dài đường chéo của hình hộp chữ nhật: $\sqrt{@{a}^2+@{b}^2+@{c}^2}=@d$ (m).", a=a, b=b, c=c, d=d)
+    else:
+        de = T(r"Một căn phòng có dạng hình hộp chữ nhật với chiều dài $@a$ m, chiều rộng $@b$ m và chiều cao $@c$ m. Một bóng đèn được treo sát trần tại tâm của trần nhà. Tính khoảng cách (m) từ bóng đèn đến một góc sàn nhà.",
+               a=a, b=b, c=c)
+        lg = T(r"Hình chiếu của bóng đèn xuống sàn là tâm $O$ của sàn, $O$ cách góc sàn $\sqrt{@{x}^2+@{y}^2}$. Khoảng cách cần tìm: $\sqrt{@{x}^2+@{y}^2+@{c}^2}=@d$ (m).",
+               x=a // 2, y=b // 2, c=c, d=d)
     return TLN(de, d, lg)
 
 
 # ================================================================ BÀI 6
 @dang("1H8-6-1", muc="H", loai="tn")
 def goc_dt_mp(r):
-    x = r.chon(GOC_DT)
-    return _goc(r, *x)
+    return _goc_hinh(r, "dt")
 
 
 @dang("1H8-6-2", muc="H", loai="tn")
 def goc_nhi_dien(r):
-    x = r.chon(GOC_MP)
-    return _goc(r, x[0], "số đo của " + x[2], x[3], x[4])
+    return _goc_hinh(r, "nd")
 
 
 @dang("1H8-6-3", muc="V", loai="tn")
@@ -916,3 +979,96 @@ for _k, _t in [
     for _c in DANG.get(_k, []):
         if _c["ten"] == _c["fn"].__name__:
             _c["ten"] = _t + {"tn": "", "tln": " (trả lời ngắn)", "ds": " (đúng/sai)"}.get(_c["loai"], "")
+
+
+CHOP_GOC = [
+    ("SA", "CD", 60, "$CD\\parallel AB$ và tam giác $SAB$ đều"), ("SA", "BC", 60, "$BC\\parallel AD$ và tam giác $SAD$ đều"),
+    ("SC", "AB", 60, "$AB\\parallel CD$ và tam giác $SCD$ đều"), ("SD", "AB", 60, "$AB\\parallel CD$ và tam giác $SCD$ đều"),
+    ("SA", "SC", 90, "$SA^2+SC^2=2a^2=AC^2$ nên tam giác $SAC$ vuông tại $S$"), ("SB", "SD", 90, "$SB^2+SD^2=2a^2=BD^2$ nên tam giác $SBD$ vuông tại $S$"),
+    ("AC", "SB", 90, "$AC\\perp BD$, $AC\\perp SO$ nên $AC\\perp(SBD)$"), ("BD", "SA", 90, "$BD\\perp AC$, $BD\\perp SO$ nên $BD\\perp(SAC)$"),
+    ("SB", "AD", 60, "$AD\\parallel BC$ và tam giác $SBC$ đều"),
+]
+
+
+def _phong():
+    ds = []
+    for a in range(2, 21):
+        for b in range(2, a + 1):
+            for c in range(2, 7):
+                d2 = a * a + b * b + c * c
+                d = int(round(d2 ** 0.5))
+                if d * d == d2:
+                    ds.append(("goc", a, b, c, d))
+                if a % 2 == 0 and b % 2 == 0:
+                    e2 = (a // 2) ** 2 + (b // 2) ** 2 + c * c
+                    e = int(round(e2 ** 0.5))
+                    if e * e == e2:
+                        ds.append(("tam", a, b, c, e))
+    return ds
+
+
+PHONG = _phong()
+
+
+MO_HINH = {
+    "vuong": "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình vuông cạnh $@x$, $SA\\perp(ABCD)$ và $SA=@h$.",
+    "cn": "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình chữ nhật với $AB=@x$, $AD=@y$, $SA\\perp(ABCD)$ và $SA=@h$.",
+    "tgv": "Cho hình chóp $S.ABC$ có đáy $ABC$ là tam giác vuông tại $B$ với $AB=@x$, $BC=@y$, $SA\\perp(ABC)$ và $SA=@h$.",
+    "tgd": "Cho hình chóp $S.ABC$ có đáy $ABC$ là tam giác đều cạnh $@x$, $SA\\perp(ABC)$ và $SA=@h$.",
+    "deu4": "Cho hình chóp tứ giác đều $S.ABCD$ có cạnh đáy bằng $@x$, $O$ là tâm của đáy và chiều cao $SO=@h$.",
+    "deu3": "Cho hình chóp tam giác đều $S.ABC$ có cạnh đáy bằng $@x$, $O$ là tâm của đáy và chiều cao $SO=@h$.",
+}
+
+
+_CN = [
+    ("dt", "góc giữa đường thẳng $SB$ và mặt phẳng $(ABCD)$", None, lambda x, y: x, "SBA", "AB", "Hình chiếu vuông góc của $SB$ trên $(ABCD)$ là $AB$", "SA"),
+    ("dt", "góc giữa đường thẳng $SD$ và mặt phẳng $(ABCD)$", None, lambda x, y: y, "SDA", "AD", "Hình chiếu vuông góc của $SD$ trên $(ABCD)$ là $AD$", "SA"),
+    ("dt", "góc giữa đường thẳng $SC$ và mặt phẳng $(ABCD)$", None, lambda x, y: x + y, "SCA", "AC", "Hình chiếu vuông góc của $SC$ trên $(ABCD)$ là $AC$", "SA"),
+    ("mp", "góc giữa hai mặt phẳng $(SBC)$ và $(ABCD)$", "góc nhị diện $[S,BC,A]$", lambda x, y: x, "SBA", "AB", "$BC\\perp AB$, $BC\\perp SA$ nên $BC\\perp SB$", "SA"),
+    ("mp", "góc giữa hai mặt phẳng $(SCD)$ và $(ABCD)$", "góc nhị diện $[S,CD,A]$", lambda x, y: y, "SDA", "AD", "$CD\\perp AD$, $CD\\perp SA$ nên $CD\\perp SD$", "SA"),
+]
+
+
+GOC_HINH = {
+    "vuong": _CN + [("mp", "góc giữa hai mặt phẳng $(SBD)$ và $(ABCD)$", "góc nhị diện $[S,BD,A]$", lambda x, y: x / 2, "SOA", "AO",
+                     "Gọi $O$ là tâm hình vuông; $BD\\perp(SAC)$ nên $BD\\perp SO$, $BD\\perp AO$", "SA")],
+    "cn": _CN,
+    "tgv": [("dt", "góc giữa đường thẳng $SB$ và mặt phẳng $(ABC)$", None, lambda x, y: x, "SBA", "AB", "Hình chiếu vuông góc của $SB$ trên $(ABC)$ là $AB$", "SA"),
+            ("dt", "góc giữa đường thẳng $SC$ và mặt phẳng $(ABC)$", None, lambda x, y: x + y, "SCA", "AC", "Hình chiếu vuông góc của $SC$ trên $(ABC)$ là $AC$", "SA"),
+            ("mp", "góc giữa hai mặt phẳng $(SBC)$ và $(ABC)$", "góc nhị diện $[S,BC,A]$", lambda x, y: x, "SBA", "AB", "$BC\\perp AB$, $BC\\perp SA$ nên $BC\\perp SB$", "SA")],
+    "tgd": [("dt", "góc giữa đường thẳng $SB$ và mặt phẳng $(ABC)$", None, lambda x, y: x, "SBA", "AB", "Hình chiếu vuông góc của $SB$ trên $(ABC)$ là $AB$", "SA"),
+            ("dt", "góc giữa đường thẳng $SC$ và mặt phẳng $(ABC)$", None, lambda x, y: x, "SCA", "AC", "Hình chiếu vuông góc của $SC$ trên $(ABC)$ là $AC$", "SA"),
+            ("mp", "góc giữa hai mặt phẳng $(SBC)$ và $(ABC)$", "góc nhị diện $[S,BC,A]$", lambda x, y: x * F(3, 4), "SMA", "AM",
+             "Gọi $M$ là trung điểm $BC$; $BC\\perp AM$, $BC\\perp SA$ nên $BC\\perp SM$", "SA")],
+    "deu4": [("dt", "góc giữa cạnh bên $SA$ và mặt đáy", None, lambda x, y: x / 2, "SAO", "AO", "$SO\\perp(ABCD)$ nên hình chiếu của $SA$ trên mặt đáy là $AO$", "SO"),
+             ("mp", "góc giữa mặt bên $(SCD)$ và mặt đáy", "góc nhị diện $[S,CD,O]$", lambda x, y: x / 4, "SMO", "OM",
+              "Gọi $M$ là trung điểm $CD$; $CD\\perp OM$, $CD\\perp SO$ nên $CD\\perp SM$", "SO")],
+    "deu3": [("dt", "góc giữa cạnh bên $SA$ và mặt đáy", None, lambda x, y: x / 3, "SAO", "AO", "$SO\\perp(ABC)$ nên hình chiếu của $SA$ trên mặt đáy là $AO$", "SO"),
+             ("mp", "góc giữa mặt bên $(SBC)$ và mặt đáy", "góc nhị diện $[S,BC,O]$", lambda x, y: x / 12, "SMO", "OM",
+              "Gọi $M$ là trung điểm $BC$; $BC\\perp OM$, $BC\\perp SO$ nên $BC\\perp SM$", "SO")],
+}
+
+
+def _goc_hinh(r, loai):
+    VAL = [F(1), F(2), F(3), F(4), F(9)]
+    while True:
+        k = r.chon(list(GOC_HINH))
+        ds = [e for e in GOC_HINH[k] if (e[0] == loai if loai != "nd" else e[2])]
+        if ds:
+            break
+    if k == "cn":
+        x2, y2 = r.chon_k(VAL, 2)
+    elif k == "vuong":
+        x2 = y2 = r.chon(VAL)
+    else:
+        x2, y2 = r.chon(VAL), r.chon(VAL)
+    e = r.chon(ds)
+    _, hoi, nd, f, goc, canh, lydo, cao = e
+    l2 = Fraction(f(x2, y2))
+    phi = r.chon([30, 45, 60])
+    mo = T(MO_HINH[k], x=ka(x2), y=ka(y2), h=ka(l2 * TAN2[phi]))
+    cau = "số đo của " + nd if loai == "nd" else hoi
+    de = mo + " " + cau[0].upper() + cau[1:] + " bằng"
+    lg = T(r"@l nên góc cần tìm là $\widehat{@g}$, với $@c=@e$, $\tan\widehat{@g}=\dfrac{@s}{@c}=@t$. Vậy góc cần tìm bằng $@p^\circ$.",
+           l=lydo, g=goc, c=canh, e=ka(l2), s=cao, t=TANT[phi], p=phi)
+    return goc_tn(de, phi, lg)

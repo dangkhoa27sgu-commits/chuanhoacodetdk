@@ -167,7 +167,7 @@ def chon_sai(dung, ds):
 
 def ly_thuyet(r, bo):
     de, dung, sai, lg = r.chon(bo)
-    return TN(de, dung, sai, lg, bao=False)
+    return TN(de, dung, r.tron(sai), lg, bao=False)
 
 
 def ham_tex(ham, u):
@@ -187,17 +187,30 @@ def u_tex(a, b):
 @dang("1D1-1-1", muc="N", loai="tn", ten="Khái niệm góc lượng giác, radian")
 def lt_goc(r):
     bo = [
-        ("Trên đường tròn bán kính $R$, cung tròn có độ dài bằng $R$ thì có số đo bằng", "$1$ rad", ["$1^\\circ$", "$\\pi$ rad", "$180^\\circ$"],
+        ("Trên đường tròn bán kính $R$, cung tròn có độ dài bằng $R$ thì có số đo bằng", "$1$ rad",
+         ["$1^\\circ$", "$\\pi$ rad", "$180^\\circ$", "$2\\pi$ rad", "$R$ rad", "$\\dfrac{\\pi}{2}$ rad"],
          "Theo định nghĩa, cung có độ dài bằng bán kính có số đo $1$ radian."),
-        ("Khẳng định nào sau đây đúng?", "$\\pi\\text{ rad}=180^\\circ$", ["$\\pi\\text{ rad}=360^\\circ$", "$1\\text{ rad}=180^\\circ$", "$1^\\circ=\\pi\\text{ rad}$"],
+        ("Khẳng định nào sau đây đúng?", "$\\pi\\text{ rad}=180^\\circ$",
+         ["$\\pi\\text{ rad}=360^\\circ$", "$1\\text{ rad}=180^\\circ$", "$1^\\circ=\\pi\\text{ rad}$", "$2\\pi\\text{ rad}=180^\\circ$", "$1\\text{ rad}=1^\\circ$",
+          "$\\pi\\text{ rad}=90^\\circ$"],
          "Ta có $\\pi\\text{ rad}=180^\\circ$."),
         ("Nếu một góc lượng giác $(Ou,Ov)$ có số đo $\\alpha$ thì mọi góc lượng giác cùng tia đầu $Ou$, tia cuối $Ov$ có số đo là",
-         "$\\alpha+k2\\pi$ $(k\\in\\mathbb{Z})$", ["$\\alpha+k\\pi$ $(k\\in\\mathbb{Z})$", "$k\\alpha$ $(k\\in\\mathbb{Z})$", "$-\\alpha+k2\\pi$ $(k\\in\\mathbb{Z})$"],
+         "$\\alpha+k2\\pi$ $(k\\in\\mathbb{Z})$",
+         ["$\\alpha+k\\pi$ $(k\\in\\mathbb{Z})$", "$k\\alpha$ $(k\\in\\mathbb{Z})$", "$-\\alpha+k2\\pi$ $(k\\in\\mathbb{Z})$", "$\\alpha+\\dfrac{k\\pi}{2}$ $(k\\in\\mathbb{Z})$",
+          "$\\pi-\\alpha+k2\\pi$ $(k\\in\\mathbb{Z})$", "$2k\\alpha$ $(k\\in\\mathbb{Z})$"],
          "Các góc lượng giác cùng tia đầu, tia cuối sai khác nhau một bội của $2\\pi$."),
-        ("Trên đường tròn lượng giác, chiều dương là chiều", "ngược chiều quay của kim đồng hồ", ["cùng chiều quay của kim đồng hồ", "từ trên xuống dưới", "từ trái sang phải"],
+        ("Trên đường tròn lượng giác, chiều dương là chiều", "ngược chiều quay của kim đồng hồ",
+         ["cùng chiều quay của kim đồng hồ", "từ trên xuống dưới", "từ trái sang phải", "từ dưới lên trên", "từ phải sang trái"],
          "Quy ước chiều dương của đường tròn lượng giác là ngược chiều kim đồng hồ."),
         ("Với $\\alpha$ là số đo theo radian và $a$ là số đo theo độ của cùng một góc, ta có", "$\\alpha=\\dfrac{\\pi a}{180}$",
-         ["$\\alpha=\\dfrac{180a}{\\pi}$", "$a=\\dfrac{\\pi\\alpha}{180}$", "$\\alpha=\\dfrac{a}{180}$"], "Vì $180^\\circ=\\pi$ rad nên $\\alpha=\\dfrac{\\pi a}{180}$."),
+         ["$\\alpha=\\dfrac{180a}{\\pi}$", "$a=\\dfrac{\\pi\\alpha}{180}$", "$\\alpha=\\dfrac{a}{180}$", "$\\alpha=\\pi a$", "$a=\\dfrac{\\alpha}{180}$", "$\\alpha=\\dfrac{a}{\\pi}$"],
+         "Vì $180^\\circ=\\pi$ rad nên $\\alpha=\\dfrac{\\pi a}{180}$."),
+        ("Đường tròn lượng giác là đường tròn định hướng có tâm tại gốc tọa độ $O$ và bán kính bằng", "$1$",
+         ["$2$", "$\\pi$", "$2\\pi$", "$\\dfrac{1}{2}$", "$\\dfrac{\\pi}{2}$"], "Đường tròn lượng giác có bán kính $R=1$."),
+        ("Trên đường tròn bán kính $R$, độ dài $l$ của cung có số đo $\\alpha$ rad là", "$l=R\\alpha$",
+         ["$l=\\dfrac{\\alpha}{R}$", "$l=\\dfrac{R}{\\alpha}$", "$l=R\\alpha^2$", "$l=\\dfrac{\\pi R\\alpha}{180}$", "$l=2R\\alpha$"], "Độ dài cung: $l=R\\alpha$ ($\\alpha$ tính bằng radian)."),
+        ("Số đo theo độ của góc $1$ rad bằng", "$\\left(\\dfrac{180}{\\pi}\\right)^\\circ$",
+         ["$\\left(\\dfrac{\\pi}{180}\\right)^\\circ$", "$180^\\circ$", "$\\pi^\\circ$", "$1^\\circ$", "$60^\\circ$"], "$1\\text{ rad}=\\left(\\dfrac{180}{\\pi}\\right)^\\circ\\approx 57^\\circ17'$."),
     ]
     return ly_thuyet(r, bo)
 
@@ -234,11 +247,19 @@ def doi_rad_do(r):
 
 @dang("1D1-1-2", muc="H", loai="tln", ten="Đổi radian (không có π) sang độ")
 def doi_rad_tln(r):
-    a = r.chon([1, 2, 3, 4, F(1, 2), F(3, 2), F(5, 2)])
-    d = float(a) * 180 / math.pi
-    de = T(r"Góc có số đo $@a$ rad bằng bao nhiêu độ? (\textit{làm tròn kết quả đến hàng phần mười})", a=a)
-    lg = T(r"$@a\text{ rad}=@a\cdot\dfrac{180^\circ}{\pi}\approx @d^\circ$.", a=a, d=tp(d, 1))
-    return TLN(de, d, lg, n=1)
+    if r.dung(0.6):
+        a = r.chon([F(k, 2) for k in range(1, 13)] + [F(k, 4) for k in (1, 3, 5, 7)] + [F(k, 10) for k in (3, 7, 9, 11, 13)])
+        d = float(a) * 180 / math.pi
+        n = 1 if d < 100 else 0
+        de = T(r"Góc có số đo $@a$ rad bằng bao nhiêu độ? (\textit{làm tròn kết quả đến hàng @h})", a=tp(a) if a.denominator in (2, 4, 10) else a,
+               h="phần mười" if n else "đơn vị")
+        lg = T(r"$@a\text{ rad}=@a\cdot\dfrac{180^\circ}{\pi}\approx @d^\circ$.", a=tp(a), d=tp(d, n))
+        return TLN(de, d, lg, n=n)
+    g = r.chon([x for x in range(5, 181, 5) if x % 15 != 0] + [x for x in range(181, 360, 7)])
+    v = g * math.pi / 180
+    de = T(r"Góc có số đo $@g^\circ$ bằng bao nhiêu radian? (\textit{làm tròn kết quả đến hàng phần trăm})", g=g)
+    lg = T(r"$@g^\circ=@g\cdot\dfrac{\pi}{180}\text{ rad}\approx @v$ rad.", g=g, v=tp(v, 2))
+    return TLN(de, v, lg, n=2)
 
 
 @dang("1D1-1-3", muc="N", loai="tn", ten="Góc cùng tia đầu, tia cuối (độ)")
@@ -346,18 +367,29 @@ def so_diem(r):
 
 @dang("1D1-1-6", muc="H", loai="tn", ten="Góc quay của kim đồng hồ")
 def kim_dong_ho(r):
-    t = r.chon([10, 15, 20, 25, 30, 40, 45, 50])
-    gio = r.dung()
-    if gio:
-        h = r.so(1, 5)
-        a = -30 * h
-        de = T(r"Kim giờ của một chiếc đồng hồ quay từ lúc $@a$ giờ đến lúc $@b$ giờ. Số đo góc lượng giác mà kim giờ quét được là", a=12 if h < 12 else 1, b=h)
-        lg = T(r"Mỗi giờ kim giờ quay $\dfrac{360^\circ}{12}=30^\circ$ theo chiều kim đồng hồ (chiều âm) nên góc quét được là $-@h\cdot 30^\circ=@a$.", h=h, a=do(a))
-    else:
+    k = r.so(0, 2)
+    if k == 0:
+        h1 = r.so(1, 11)
+        d = r.so(1, 9)
+        h2 = (h1 + d - 1) % 12 + 1
+        a = -30 * d
+        de = T(r"Kim giờ của một chiếc đồng hồ quay từ lúc $@a$ giờ đến lúc $@b$ giờ cùng ngày (quay không quá một vòng). Số đo góc lượng giác mà kim giờ quét được là", a=h1, b=h2)
+        lg = T(r"Kim giờ quay $@d$ giờ, mỗi giờ quay $30^\circ$ theo chiều kim đồng hồ (chiều âm) nên góc quét được là $-@d\cdot 30^\circ=@a$.", d=d, a=do(a))
+        sai = [do(-a), do(a // 2), do(a - 90), do(-6 * d), pik(Fraction(-a, 360)), do(a + 360)]
+    elif k == 1:
+        t = r.chon(list(range(5, 120, 5)))
         a = -6 * t
         de = T(r"Kim phút của một chiếc đồng hồ quay trong $@t$ phút. Số đo góc lượng giác mà kim phút quét được là", t=t)
         lg = T(r"Mỗi phút kim phút quay $6^\circ$ theo chiều kim đồng hồ (chiều âm) nên góc quét được là $-@t\cdot 6^\circ=@a$.", t=t, a=do(a))
-    return TN(de, do(a), [do(-a), do(a // 2) if gio else do(-a * 2), do(a - 90), pik(Fraction(-a, 360))], lg)
+        sai = [do(-a), do(-a * 2), do(a * 2), do(a - 90), do(Fraction(a, 2)), do(-t)]
+    else:
+        t = r.chon(list(range(10, 300, 10)))
+        a = Fraction(-t, 2)
+        de = T(r"Trong $@t$ phút, kim giờ của một chiếc đồng hồ quét được một góc lượng giác có số đo là", t=t)
+        lg = T(r"Mỗi phút kim giờ quay $\dfrac{30^\circ}{60}=0{,}5^\circ$ theo chiều âm nên góc quét được là $-@t\cdot 0{,}5^\circ=@a$.", t=t, a=do(a))
+        sai = [do(-a), do(-6 * t), do(6 * t), do(a * 2), do(-t), do(a / 2)]
+    sai = r.tron(sai)
+    return TN(de, do(a), sai, lg)
 
 
 @dang("1D1-1-6", muc="V", loai="tln", ten="Quãng đường bánh xe lăn")
@@ -395,12 +427,19 @@ def xet_dau(r):
     q = r.so(1, 4)
     s, c = DAU[q]
     dau = {"\\sin": s, "\\cos": c, "\\tan": s * c, "\\cot": s * c}
-    f = r.chon(list(dau))
-    dung = "$%s\\alpha%s 0$" % (f, ">" if dau[f] > 0 else "<")
-    sai = ["$%s\\alpha%s 0$" % (g, "<" if dau[g] > 0 else ">") for g in dau if g != f]
-    de = T(r"Cho $@a<\alpha<@b$. Khẳng định nào sau đây đúng?", a=GPT[q][0], b=GPT[q][1])
+    k = r.chon([0, 0, 1, -1, 2])
+    lo, hi = F(q - 1, 2) + 2 * k, F(q, 2) + 2 * k
+    a_, b_ = pik(lo), pik(hi)
+    hoi_sai = r.dung(0.4)
+    ds_dung = ["$%s\\alpha%s 0$" % (f, ">" if dau[f] > 0 else "<") for f in dau]
+    ds_sai = ["$%s\\alpha%s 0$" % (f, "<" if dau[f] > 0 else ">") for f in dau]
+    if hoi_sai:
+        dung, sai = r.chon(ds_sai), r.tron(ds_dung)
+    else:
+        dung, sai = r.chon(ds_dung), r.tron(ds_sai)
+    de = "Cho $" + a_ + "<\\alpha<" + b_ + "$. Khẳng định nào sau đây " + ("sai" if hoi_sai else "đúng") + "?"
     lg = T(r"Với $@a<\alpha<@b$, điểm biểu diễn $\alpha$ thuộc góc phần tư thứ @q nên $\sin\alpha@s 0$, $\cos\alpha@c 0$, $\tan\alpha@t 0$, $\cot\alpha@t 0$.",
-           a=GPT[q][0], b=GPT[q][1], q=["I", "II", "III", "IV"][q - 1], s=">" if s > 0 else "<", c=">" if c > 0 else "<", t=">" if s * c > 0 else "<")
+           a=a_, b=b_, q=["I", "II", "III", "IV"][q - 1], s=">" if s > 0 else "<", c=">" if c > 0 else "<", t=">" if s * c > 0 else "<")
     return TN(de, dung, sai, lg, bao=False)
 
 
@@ -662,23 +701,36 @@ def nhan_doi(r):
 
 @dang("1D1-3-3", muc="N", loai="tn", ten="Thu gọn bằng công thức nhân đôi")
 def thu_gon_nhan_doi(r):
-    g = r.chon([15, 22.5, 30, 60, 75, 67.5])
-    hai = g * 2
-    kieu = r.chon([0, 1, 2])
-    gt = lambda x: L(x) if isinstance(x, int) or float(x).is_integer() else tp(x)
+    g = r.chon([15, 22.5, 30, 45, 60, 67.5, 75])
+    hai = int(g * 2)
+    kieu = r.chon([0, 1, 2, 3, 4, 5])
     gs = "%s^\\circ" % (tp(g) if not float(g).is_integer() else int(g))
-    hs = "%d^\\circ" % int(hai)
+    hs = "%d^\\circ" % hai
+    s2, c2 = sin_d(hai), cos_d(hai)
     if kieu == 0:
-        P, kq, lg = "2\\sin %s\\cos %s" % (gs, gs), sin_d(int(hai)), "$P=\\sin %s" % hs
-        sai = [cos_d(int(hai)), -sin_d(int(hai)), 2 * sin_d(int(hai))]
+        P, kq, lg = "2\\sin %s\\cos %s" % (gs, gs), s2, "$P=\\sin %s" % hs
+        sai = [c2, -s2, 2 * s2, s2 / 2]
     elif kieu == 1:
-        P, kq, lg = "\\cos^2%s-\\sin^2%s" % (gs, gs), cos_d(int(hai)), "$P=\\cos %s" % hs
-        sai = [sin_d(int(hai)), -cos_d(int(hai)), F(1)]
+        P, kq, lg = "\\cos^2%s-\\sin^2%s" % (gs, gs), c2, "$P=\\cos %s" % hs
+        sai = [s2, -c2, F(1), 2 * c2]
+    elif kieu == 2:
+        P, kq, lg = "1-2\\sin^2%s" % gs, c2, "$P=\\cos %s" % hs
+        sai = [s2, -c2, 2 * c2, c2 / 2]
+    elif kieu == 3:
+        P, kq, lg = "2\\cos^2%s-1" % gs, c2, "$P=\\cos %s" % hs
+        sai = [s2, -c2, 2 * c2, c2 / 2]
+    elif kieu == 4:
+        P, kq, lg = "\\sin %s\\cos %s" % (gs, gs), s2 / 2, "$P=\\dfrac{1}{2}\\sin %s" % hs
+        sai = [s2, c2 / 2, -s2 / 2, 2 * s2]
     else:
-        P, kq, lg = "1-2\\sin^2%s" % gs, cos_d(int(hai)), "$P=\\cos %s" % hs
-        sai = [sin_d(int(hai)), -cos_d(int(hai)), 2 * cos_d(int(hai))]
+        if hai == 90:
+            raise Lai()
+        t2 = tan_d(hai)
+        P, kq, lg = "\\dfrac{2\\tan %s}{1-\\tan^2%s}" % (gs, gs), t2, "$P=\\tan %s" % hs
+        sai = [-t2, 2 * t2, s2, c2] if t2 != 0 else [F(1), F(-1), s2]
+    sai = [x for x in sai if x != kq]
     de = T(r"Giá trị của biểu thức $P=@P$ bằng", P=P)
-    return TN(de, kq, sai, lg + "=" + L(kq) + "$.")
+    return TN(de, kq, r.tron(sai), lg + "=" + L(kq) + "$.")
 
 
 @dang("1D1-3-3", muc="H", loai="tln", ten="Hạ bậc: tính sin²a, cos²a khi biết cos 2a")
@@ -721,23 +773,27 @@ def tong_thanh_tich(r):
 
 @dang("1D1-3-4", muc="V", loai="tn", ten="Biến đổi tích thành tổng, tính giá trị")
 def tich_thanh_tong(r):
-    a, b = r.chon([(75, 15), (105, 15), (75, 45), (105, 45), (165, 15), (165, 45), (105, 75), (135, 15), (150, 30), (120, 60)])
-    kieu = r.chon(["cc", "ss", "sc"])
+    a, b = r.chon(CAP_TT)
+    if r.dung(0.3):
+        a, b = b, a
+    kieu = r.chon(["cc", "ss", "sc", "cs"])
+    h, t = abs(a - b), a + b
     if kieu == "cc":
-        kq = cong(cos_d(a - b), cos_d(a + b)) / 2
+        kq = cong(cos_d(h), cos_d(t)) / 2
         P = "\\cos %s\\cos %s" % (do(a), do(b))
-        lg = T(r"$P=\dfrac{1}{2}\left[\cos @h+\cos @t\right]=@k$.", h=do(a - b), t=do(a + b), k=kq)
+        lg = T(r"$P=\dfrac{1}{2}\left[\cos @h+\cos @t\right]=@k$.", h=do(h), t=do(t), k=kq)
     elif kieu == "ss":
-        kq = cong(cos_d(a - b), -cos_d(a + b)) / 2
+        kq = cong(cos_d(h), -cos_d(t)) / 2
         P = "\\sin %s\\sin %s" % (do(a), do(b))
-        lg = T(r"$P=\dfrac{1}{2}\left[\cos @h-\cos @t\right]=@k$.", h=do(a - b), t=do(a + b), k=kq)
+        lg = T(r"$P=\dfrac{1}{2}\left[\cos @h-\cos @t\right]=@k$.", h=do(h), t=do(t), k=kq)
     else:
-        kq = cong(sin_d(a + b), sin_d(a - b)) / 2
-        P = "\\sin %s\\cos %s" % (do(a), do(b))
-        lg = T(r"$P=\dfrac{1}{2}\left[\sin @t+\sin @h\right]=@k$.", h=do(a - b), t=do(a + b), k=kq)
+        x, y = (a, b) if kieu == "sc" else (b, a)
+        kq = cong(sin_d(x + y), sin_d(x - y)) / 2
+        P = "\\sin %s\\cos %s" % (do(x), do(y))
+        lg = T(r"$P=\dfrac{1}{2}\left[\sin @t+\sin\left(@h\right)\right]=@k$.", h=do(x - y), t=do(x + y), k=kq)
     de = T(r"Giá trị của biểu thức $P=@P$ bằng", P=P)
-    sai = [-kq, kq * 2, kq / 2 if kq != 0 else F(1, 2), F(1, 4) if kq != F(1, 4) else F(1, 2)]
-    return TN(de, kq, sai, lg)
+    sai = [-kq, kq * 2, kq / 2 if kq != 0 else F(1, 2), F(1, 4), F(1, 2), F(-1, 4)]
+    return TN(de, kq, r.tron([x for x in sai if x != kq]), lg)
 
 
 @dang("1D1-3-5", muc="V", loai="tn", ten="sin 2a, cos 2a, tan 2a theo tan a")
@@ -778,19 +834,33 @@ def ds_cong_thuc(r):
 
 @dang("1D1-3-6", muc="V", loai="tn", ten="Nhận dạng tam giác")
 def nhan_dang_tg(r):
+    LOAI = ["tam giác đều", "tam giác vuông", "tam giác cân", "tam giác tù", "tam giác vuông cân", "tam giác nhọn"]
+    DINH = ["vuông tại $A$", "vuông tại $B$", "vuông tại $C$", "cân tại $C$", "cân tại $A$", "đều"]
     bo = [
-        ("Tam giác $ABC$ có $\\sin A=2\\sin B\\cos C$. Khi đó tam giác $ABC$ là", "tam giác cân", ["tam giác đều", "tam giác vuông", "tam giác tù"],
+        ("Tam giác $ABC$ có $\\sin A=2\\sin B\\cos C$. Khi đó tam giác $ABC$ là", "tam giác cân", LOAI,
          "$\\sin A=\\sin(B+C)=\\sin B\\cos C+\\cos B\\sin C$. Từ giả thiết suy ra $\\sin(B-C)=0\\Rightarrow B=C$: tam giác cân."),
-        ("Tam giác $ABC$ có $\\cos(A+B)=0$. Khi đó tam giác $ABC$ là", "tam giác vuông", ["tam giác đều", "tam giác cân", "tam giác tù"],
-         "$\\cos(A+B)=-\\cos C=0\\Rightarrow C=90^\\circ$."),
-        ("Tam giác $ABC$ có $\\sin^2A+\\sin^2B+\\sin^2C=2$. Khi đó tam giác $ABC$ là", "tam giác vuông", ["tam giác đều", "tam giác cân", "tam giác nhọn"],
+        ("Tam giác $ABC$ có $\\cos(A+B)=0$. Khi đó tam giác $ABC$", "vuông tại $C$", DINH, "$\\cos(A+B)=-\\cos C=0\\Rightarrow C=90^\\circ$."),
+        ("Tam giác $ABC$ có $\\sin^2A+\\sin^2B+\\sin^2C=2$. Khi đó tam giác $ABC$ là", "tam giác vuông", LOAI,
          "Biến đổi được $\\cos A\\cos B\\cos C=0$ nên tam giác có một góc vuông."),
-        ("Tam giác $ABC$ có $\\sin(A-B)=0$ và $\\cos C=\\dfrac{1}{2}$. Khi đó tam giác $ABC$ là", "tam giác đều", ["tam giác vuông", "tam giác vuông cân", "tam giác tù"],
+        ("Tam giác $ABC$ có $\\sin(A-B)=0$ và $\\cos C=\\dfrac{1}{2}$. Khi đó tam giác $ABC$ là", "tam giác đều", LOAI,
          "$A=B$ và $C=60^\\circ$ nên $A=B=C=60^\\circ$."),
-        ("Tam giác $ABC$ có $\\cos A+\\cos B=\\sin C$ và $A\\ne B$. Khi đó tam giác $ABC$", "vuông tại $C$", ["vuông tại $A$", "cân tại $C$", "đều"],
+        ("Tam giác $ABC$ có $\\cos A+\\cos B=\\sin C$ và $A\\ne B$. Khi đó tam giác $ABC$", "vuông tại $C$", DINH,
          "Biến đổi được $\\cos\\dfrac{A-B}{2}=\\sin\\dfrac{C}{2}\\cdot\\dfrac{\\cos\\frac{A-B}{2}}{\\cos\\frac{C}{2}}$, suy ra $\\tan\\dfrac{C}{2}=1$, $C=90^\\circ$."),
+        ("Tam giác $ABC$ có $\\cos A\\cos B-\\sin A\\sin B=0$. Khi đó tam giác $ABC$", "vuông tại $C$", DINH,
+         "$\\cos(A+B)=0\\Rightarrow A+B=90^\\circ\\Rightarrow C=90^\\circ$."),
+        ("Tam giác $ABC$ có $\\sin A\\cos B+\\cos A\\sin B=1$. Khi đó tam giác $ABC$", "vuông tại $C$", DINH,
+         "$\\sin(A+B)=1\\Rightarrow A+B=90^\\circ\\Rightarrow C=90^\\circ$."),
+        ("Tam giác $ABC$ có $\\tan A\\tan B=1$. Khi đó tam giác $ABC$", "vuông tại $C$", DINH,
+         "$\\tan A=\\cot B=\\tan(90^\\circ-B)\\Rightarrow A+B=90^\\circ\\Rightarrow C=90^\\circ$."),
+        ("Tam giác $ABC$ có $\\cos(A-B)=1$. Khi đó tam giác $ABC$", "cân tại $C$", DINH, "$\\cos(A-B)=1\\Rightarrow A=B$ nên tam giác cân tại $C$."),
+        ("Tam giác $ABC$ có $\\sin(A-B)=0$ và $\\sin(B-C)=0$. Khi đó tam giác $ABC$ là", "tam giác đều", LOAI, "$A=B$ và $B=C$ nên tam giác đều."),
+        ("Tam giác $ABC$ có $\\cos A+\\cos B=2\\sin\\dfrac{C}{2}$. Khi đó tam giác $ABC$", "cân tại $C$", DINH,
+         "$\\cos A+\\cos B=2\\cos\\dfrac{A+B}{2}\\cos\\dfrac{A-B}{2}=2\\sin\\dfrac{C}{2}\\cos\\dfrac{A-B}{2}$ nên $\\cos\\dfrac{A-B}{2}=1$, $A=B$."),
+        ("Tam giác $ABC$ có $\\sin A+\\sin B=2\\cos\\dfrac{C}{2}$. Khi đó tam giác $ABC$", "cân tại $C$", DINH,
+         "$\\sin A+\\sin B=2\\sin\\dfrac{A+B}{2}\\cos\\dfrac{A-B}{2}=2\\cos\\dfrac{C}{2}\\cos\\dfrac{A-B}{2}$ nên $\\cos\\dfrac{A-B}{2}=1$, $A=B$."),
     ]
-    return ly_thuyet(r, bo)
+    de, d, nhieu, lg = r.chon(bo)
+    return TN(de, d, r.tron([x for x in nhieu if x != d]), lg, bao=False)
 
 
 @dang("1D1-3-7", muc="V", loai="tln", ten="Tầm xa của vật ném xiên")
@@ -1011,18 +1081,30 @@ def muc_nuoc(r):
 # ================================================================ BÀI 5 — PHƯƠNG TRÌNH CƠ BẢN
 @dang("1D1-5-1", muc="N", loai="tn", ten="Công thức nghiệm phương trình lượng giác cơ bản")
 def lt_pt_co_ban(r):
+    k = KZ
     bo = [
-        ("Phương trình $\\sin x=\\sin\\alpha$ có các nghiệm là", "$x=\\alpha+k2\\pi$, $x=\\pi-\\alpha+k2\\pi$ $(k\\in\\mathbb{Z})$",
-         ["$x=\\pm\\alpha+k2\\pi$ $(k\\in\\mathbb{Z})$", "$x=\\alpha+k\\pi$ $(k\\in\\mathbb{Z})$", "$x=\\alpha+k2\\pi$, $x=-\\alpha+k\\pi$ $(k\\in\\mathbb{Z})$"]),
-        ("Phương trình $\\cos x=\\cos\\alpha$ có các nghiệm là", "$x=\\pm\\alpha+k2\\pi$ $(k\\in\\mathbb{Z})$",
-         ["$x=\\alpha+k2\\pi$, $x=\\pi-\\alpha+k2\\pi$ $(k\\in\\mathbb{Z})$", "$x=\\alpha+k\\pi$ $(k\\in\\mathbb{Z})$", "$x=\\pm\\alpha+k\\pi$ $(k\\in\\mathbb{Z})$"]),
-        ("Phương trình $\\tan x=\\tan\\alpha$ có các nghiệm là", "$x=\\alpha+k\\pi$ $(k\\in\\mathbb{Z})$",
-         ["$x=\\alpha+k2\\pi$ $(k\\in\\mathbb{Z})$", "$x=\\pm\\alpha+k\\pi$ $(k\\in\\mathbb{Z})$", "$x=\\pi-\\alpha+k\\pi$ $(k\\in\\mathbb{Z})$"]),
-        ("Phương trình $\\sin x=m$ có nghiệm khi và chỉ khi", "$-1\\le m\\le 1$", ["$m\\le 1$", "$m\\ge -1$", "$-1<m<1$"]),
-        ("Phương trình nào sau đây vô nghiệm?", "$\\sin x=\\dfrac{3}{2}$", ["$\\cos x=\\dfrac{1}{2}$", "$\\tan x=2$", "$\\cot x=-3$"]),
+        ("Phương trình $\\sin x=\\sin\\alpha$ có các nghiệm là", "$x=\\alpha+k2\\pi$, $x=\\pi-\\alpha+k2\\pi$ " + k,
+         ["$x=\\pm\\alpha+k2\\pi$ " + k, "$x=\\alpha+k\\pi$ " + k, "$x=\\alpha+k2\\pi$, $x=-\\alpha+k\\pi$ " + k, "$x=\\alpha+k2\\pi$, $x=-\\alpha+k2\\pi$ " + k,
+          "$x=\\alpha+k\\pi$, $x=\\pi-\\alpha+k\\pi$ " + k]),
+        ("Phương trình $\\cos x=\\cos\\alpha$ có các nghiệm là", "$x=\\pm\\alpha+k2\\pi$ " + k,
+         ["$x=\\alpha+k2\\pi$, $x=\\pi-\\alpha+k2\\pi$ " + k, "$x=\\alpha+k\\pi$ " + k, "$x=\\pm\\alpha+k\\pi$ " + k, "$x=\\alpha+k2\\pi$ " + k,
+          "$x=\\pi\\pm\\alpha+k2\\pi$ " + k]),
+        ("Phương trình $\\tan x=\\tan\\alpha$ có các nghiệm là", "$x=\\alpha+k\\pi$ " + k,
+         ["$x=\\alpha+k2\\pi$ " + k, "$x=\\pm\\alpha+k\\pi$ " + k, "$x=\\pi-\\alpha+k\\pi$ " + k, "$x=-\\alpha+k\\pi$ " + k, "$x=\\alpha+\\dfrac{k\\pi}{2}$ " + k]),
+        ("Phương trình $\\cot x=\\cot\\alpha$ có các nghiệm là", "$x=\\alpha+k\\pi$ " + k,
+         ["$x=\\alpha+k2\\pi$ " + k, "$x=\\pm\\alpha+k\\pi$ " + k, "$x=\\pi-\\alpha+k2\\pi$ " + k, "$x=-\\alpha+k\\pi$ " + k, "$x=\\dfrac{\\pi}{2}-\\alpha+k\\pi$ " + k]),
+        ("Phương trình $\\sin x=m$ có nghiệm khi và chỉ khi", "$-1\\le m\\le 1$", ["$m\\le 1$", "$m\\ge -1$", "$-1<m<1$", "$m\\in\\mathbb{R}$", "$0\\le m\\le 1$"]),
+        ("Phương trình $\\cos x=m$ có nghiệm khi và chỉ khi", "$|m|\\le 1$", ["$|m|<1$", "$m\\le 1$", "$m\\ge -1$", "$m\\in\\mathbb{R}$", "$0\\le m\\le 1$"]),
+        ("Phương trình $\\tan x=m$ có nghiệm khi và chỉ khi", "$m\\in\\mathbb{R}$", ["$-1\\le m\\le 1$", "$m\\ne 0$", "$m>0$", "$|m|<1$", "$m\\ge 0$"]),
+        ("Phương trình nào sau đây vô nghiệm?", "$\\sin x=\\dfrac{3}{2}$", ["$\\cos x=\\dfrac{1}{2}$", "$\\tan x=2$", "$\\cot x=-3$", "$\\sin x=-1$", "$\\tan x=-\\dfrac{3}{2}$"]),
+        ("Phương trình nào sau đây vô nghiệm?", "$\\cos x=-\\sqrt{2}$", ["$\\sin x=\\dfrac{\\sqrt{2}}{2}$", "$\\tan x=-\\sqrt{2}$", "$\\cot x=\\sqrt{2}$", "$\\cos x=-1$", "$\\sin x=0$"]),
+        ("Phương trình $\\sin x=0$ có các nghiệm là", "$x=k\\pi$ " + k, ["$x=k2\\pi$ " + k, "$x=\\dfrac{\\pi}{2}+k\\pi$ " + k, "$x=\\dfrac{\\pi}{2}+k2\\pi$ " + k, "$x=\\dfrac{k\\pi}{2}$ " + k]),
+        ("Phương trình $\\cos x=0$ có các nghiệm là", "$x=\\dfrac{\\pi}{2}+k\\pi$ " + k, ["$x=k\\pi$ " + k, "$x=k2\\pi$ " + k, "$x=\\dfrac{\\pi}{2}+k2\\pi$ " + k, "$x=\\dfrac{k\\pi}{2}$ " + k]),
+        ("Phương trình $\\sin x=1$ có các nghiệm là", "$x=\\dfrac{\\pi}{2}+k2\\pi$ " + k, ["$x=\\dfrac{\\pi}{2}+k\\pi$ " + k, "$x=k2\\pi$ " + k, "$x=-\\dfrac{\\pi}{2}+k2\\pi$ " + k, "$x=\\pi+k2\\pi$ " + k]),
+        ("Phương trình $\\cos x=-1$ có các nghiệm là", "$x=\\pi+k2\\pi$ " + k, ["$x=k2\\pi$ " + k, "$x=\\pi+k\\pi$ " + k, "$x=-\\dfrac{\\pi}{2}+k2\\pi$ " + k, "$x=\\dfrac{\\pi}{2}+k\\pi$ " + k]),
     ]
     de, d, sai = r.chon(bo)
-    return TN(de, d, sai, "Theo công thức nghiệm: " + d + ".", bao=False)
+    return TN(de, d, r.tron(sai), "Theo công thức nghiệm: " + d + ".", bao=False)
 
 
 @dang("1D1-5-2", muc="H", loai="tln", ten="Số giá trị nguyên của m để phương trình có nghiệm")
@@ -1159,23 +1241,26 @@ def dua_ve_co_ban(r):
 
 @dang("1D1-5-5", muc="V", loai="tn", ten="Phương trình sin ax = sin bx, cos ax = cos bx")
 def sin_bang_sin(r):
-    a = r.so(2, 6)
+    a = r.so(2, 9)
     b = r.so(1, a - 1)
     f = r.chon(["sin", "cos"])
     X = lambda k: "x" if k == 1 else "%dx" % k
     if f == "sin":
         dung = [(F(0), F(2, a - b)), (F(1, a + b), F(2, a + b))]
-        sai_ho = [[(F(0), F(2, a + b)), (F(1, a - b), F(2, a - b))], [(F(0), F(1, a - b)), (F(1, a + b), F(1, a + b))], [(F(0), F(2, a - b)), (F(0), F(2, a + b))]]
+        sai_ho = [[(F(0), F(2, a + b)), (F(1, a - b), F(2, a - b))], [(F(0), F(1, a - b)), (F(1, a + b), F(1, a + b))], [(F(0), F(2, a - b)), (F(0), F(2, a + b))],
+                  [(F(0), F(2, a - b))], [(F(1, a + b), F(2, a + b))]]
         lg = T(r"$\sin @A=\sin @B\Leftrightarrow\left[\begin{aligned}&@A=@B+k2\pi\\&@A=\pi-@B+k2\pi\end{aligned}\right.\Leftrightarrow$ ", A=X(a), B=X(b))
     else:
         dung = [(F(0), F(2, a - b)), (F(0), F(2, a + b))]
-        sai_ho = [[(F(0), F(2, a - b)), (F(1, a + b), F(2, a + b))], [(F(0), F(1, a - b)), (F(0), F(1, a + b))], [(F(0), F(2, a + b))]]
+        sai_ho = [[(F(0), F(2, a - b)), (F(1, a + b), F(2, a + b))], [(F(0), F(1, a - b)), (F(0), F(1, a + b))], [(F(0), F(2, a + b))], [(F(0), F(2, a - b))],
+                  [(F(1, a - b), F(2, a - b)), (F(0), F(2, a + b))]]
         lg = T(r"$\cos @A=\cos @B\Leftrightarrow\left[\begin{aligned}&@A=@B+k2\pi\\&@A=-@B+k2\pi\end{aligned}\right.\Leftrightarrow$ ", A=X(a), B=X(b))
     de = T(r"Nghiệm của phương trình $\@f @A=\@f @B$ là", f=f, A=X(a), B=X(b))
+
     def tx(h):
         return ", ".join("$x=%s$" % (chu_ky_tex(Tk) if al == 0 else "%s+%s" % (pik(al), chu_ky_tex(Tk))) for al, Tk in h) + " " + KZ
     t0 = tap(dung, F(-4), F(4))
-    sai = [tx(h) for h in sai_ho if tap(h, F(-4), F(4)) != t0]
+    sai = [tx(h) for h in r.tron(sai_ho) if tap(h, F(-4), F(4)) != t0]
     return TN(de, tx(dung), sai, lg + tx(dung) + ".", bao=False)
 
 
@@ -1318,22 +1403,29 @@ def doi_xung(r):
 
 @dang("1D1-6-5", muc="V", loai="tn", ten="Phương trình không mẫu mực (đánh giá)")
 def khong_mau_muc(r):
-    n = r.chon([4, 6, 8, 10, 2024, 2026])
-    kieu = r.dung()
-    if kieu:
+    n = r.chon([4, 6, 8, 10, 12, 100, 2024, 2026, 2028])
+    kieu = r.chon([0, 0, 1, 2, 3])
+    S = ["$x=k\\pi$ " + KZ, "$x=\\dfrac{\\pi}{4}+\\dfrac{k\\pi}{2}$ " + KZ, "$x=k2\\pi$ " + KZ, "$x=\\dfrac{\\pi}{2}+k\\pi$ " + KZ, "$x=\\dfrac{k\\pi}{2}$ " + KZ,
+         "$x=\\dfrac{\\pi}{2}+k2\\pi$ " + KZ, "Phương trình vô nghiệm"]
+    if kieu == 0:
         de = T(r"Nghiệm của phương trình $\sin^{@n}x+\cos^{@n}x=1$ là", n=n)
-        dung = "$x=\\dfrac{k\\pi}{2}$ " + KZ
-        sai = ["$x=k\\pi$ " + KZ, "$x=\\dfrac{\\pi}{4}+\\dfrac{k\\pi}{2}$ " + KZ, "$x=k2\\pi$ " + KZ, "$x=\\dfrac{\\pi}{2}+k\\pi$ " + KZ]
+        dung = S[4]
         lg = T(r"$\sin^{@n}x\le\sin^2x$, $\cos^{@n}x\le\cos^2x$ nên vế trái $\le 1$. Dấu bằng khi $\sin x\cos x=0\Leftrightarrow x=\dfrac{k\pi}{2}$.", n=n)
+    elif kieu == 1:
+        de = T(r"Nghiệm của phương trình $\cos^{@n}x-\sin^{@n}x=1$ là", n=n)
+        dung = S[0]
+        lg = T(r"$\cos^{@n}x\le 1$ và $\sin^{@n}x\ge 0$ nên vế trái $\le 1$. Dấu bằng khi $\sin x=0$, $\cos^{@n}x=1\Leftrightarrow x=k\pi$.", n=n)
+    elif kieu == 2:
+        de = T(r"Nghiệm của phương trình $\sin^{@n}x-\cos^{@n}x=1$ là", n=n)
+        dung = S[3]
+        lg = T(r"$\sin^{@n}x\le 1$ và $\cos^{@n}x\ge 0$ nên vế trái $\le 1$. Dấu bằng khi $\cos x=0\Leftrightarrow x=\dfrac{\pi}{2}+k\pi$.", n=n)
     else:
-        a = r.so(2, 5)
+        a = r.so(2, 9)
         de = T(r"Nghiệm của phương trình $\sin @{a}x+\cos x=2$ thỏa mãn", a=a)
-        if a % 4 == 1:
-            dung = "$x=k2\\pi$ với $k\\in\\mathbb{Z}$ tùy ý"
-        # sin ax = 1 và cos x = 1 ⇒ x = k2π ⇒ sin(a k 2π)=0 ≠ 1 : vô nghiệm
-        dung = "Phương trình vô nghiệm"
-        sai = ["$x=k2\\pi$ " + KZ, "$x=\\dfrac{\\pi}{2}+k2\\pi$ " + KZ, T(r"$x=\dfrac{\pi}{@{b}}+\dfrac{k2\pi}{@a}$ ", a=a, b=2 * a) + KZ]
-        lg = T(r"Vì $\sin @{a}x\le 1$, $\cos x\le 1$ nên phương trình $\Leftrightarrow\sin @{a}x=1$ và $\cos x=1$. Từ $\cos x=1$ có $x=k2\pi$, khi đó $\sin @{a}x=0\ne 1$. Vậy phương trình vô nghiệm.", a=a)
+        dung = S[6]
+        if True:
+            lg = T(r"Vì $\sin @{a}x\le 1$, $\cos x\le 1$ nên phương trình $\Leftrightarrow\sin @{a}x=1$ và $\cos x=1$. Từ $\cos x=1$ có $x=k2\pi$, khi đó $\sin @{a}x=0\ne 1$. Vậy phương trình vô nghiệm.", a=a)
+    sai = r.tron([x for x in S if x != dung])
     return TN(de, dung, sai, lg, bao=False)
 
 
@@ -1405,3 +1497,22 @@ for _k, _t in [
     ("1D1-6-5", "Phương trình lượng giác không mẫu mực"), ("1D1-6-6", "Phương trình lượng giác có chứa ẩn ở mẫu số"),
     ("1D1-6-7", "Phương trình lượng giác có chứa tham số"), ("1D1-6-8", "Toán thực tế áp dụng phương trình lượng giác thường gặp")]:
     ten_dang(_k, _t)
+
+
+def _cap_tt():
+    ds = []
+    for a in range(15, 180, 15):
+        for b in range(15, a, 15):
+            ok = True
+            for d in (a - b, a + b):
+                for f in (sin_d, cos_d):
+                    try:
+                        f(d)
+                    except KeyError:
+                        ok = False
+            if ok:
+                ds.append((a, b))
+    return ds
+
+
+CAP_TT = _cap_tt()

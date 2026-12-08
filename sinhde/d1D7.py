@@ -25,7 +25,7 @@ def pt_tt(k, b):
 
 def ly_thuyet(r, bo):
     de, dung, sai, lg = r.chon(bo)
-    return TN(de, dung, sai, lg, bao=False)
+    return TN(de, dung, r.tron(sai), lg, bao=False)
 
 
 # ================================================================ BÀI 1 — ĐẠO HÀM
@@ -33,11 +33,25 @@ def ly_thuyet(r, bo):
 def dinh_nghia(r):
     bo = [
         ("Cho hàm số $y=f(x)$ xác định trên khoảng $(a;b)$ chứa $x_0$. Đạo hàm của hàm số tại $x_0$ là", "$f'(x_0)=\\lim\\limits_{x\\to x_0}\\dfrac{f(x)-f(x_0)}{x-x_0}$",
-         ["$f'(x_0)=\\lim\\limits_{x\\to x_0}\\dfrac{f(x)+f(x_0)}{x-x_0}$", "$f'(x_0)=\\lim\\limits_{x\\to 0}\\dfrac{f(x)-f(x_0)}{x-x_0}$", "$f'(x_0)=\\dfrac{f(x)-f(x_0)}{x-x_0}$"],
+         ["$f'(x_0)=\\lim\\limits_{x\\to x_0}\\dfrac{f(x)+f(x_0)}{x-x_0}$", "$f'(x_0)=\\lim\\limits_{x\\to 0}\\dfrac{f(x)-f(x_0)}{x-x_0}$", "$f'(x_0)=\\dfrac{f(x)-f(x_0)}{x-x_0}$",
+          "$f'(x_0)=\\lim\\limits_{x\\to x_0}\\dfrac{f(x)-f(x_0)}{x+x_0}$", "$f'(x_0)=\\lim\\limits_{x\\to x_0}\\dfrac{x-x_0}{f(x)-f(x_0)}$"],
          "Theo định nghĩa đạo hàm tại một điểm."),
         ("Với $\\Delta x$ là số gia của biến số tại $x_0$, đạo hàm của hàm số $y=f(x)$ tại $x_0$ là", "$f'(x_0)=\\lim\\limits_{\\Delta x\\to 0}\\dfrac{f(x_0+\\Delta x)-f(x_0)}{\\Delta x}$",
          ["$f'(x_0)=\\lim\\limits_{\\Delta x\\to 0}\\dfrac{f(x_0+\\Delta x)-f(x_0)}{x_0}$", "$f'(x_0)=\\lim\\limits_{\\Delta x\\to 0}\\dfrac{f(\\Delta x)-f(x_0)}{\\Delta x}$",
-          "$f'(x_0)=\\lim\\limits_{\\Delta x\\to x_0}\\dfrac{f(x_0+\\Delta x)-f(x_0)}{\\Delta x}$"], "Theo định nghĩa với $\\Delta y=f(x_0+\\Delta x)-f(x_0)$."),
+          "$f'(x_0)=\\lim\\limits_{\\Delta x\\to x_0}\\dfrac{f(x_0+\\Delta x)-f(x_0)}{\\Delta x}$", "$f'(x_0)=\\lim\\limits_{\\Delta x\\to 0}\\dfrac{f(x_0+\\Delta x)+f(x_0)}{\\Delta x}$",
+          "$f'(x_0)=\\dfrac{f(x_0+\\Delta x)-f(x_0)}{\\Delta x}$"], "Theo định nghĩa với $\\Delta y=f(x_0+\\Delta x)-f(x_0)$."),
+        ("Hệ số góc của tiếp tuyến của đồ thị hàm số $y=f(x)$ tại điểm $M\\left(x_0;f(x_0)\\right)$ là", "$f'(x_0)$",
+         ["$f(x_0)$", "$x_0$", "$-f'(x_0)$", "$\\dfrac{1}{f'(x_0)}$", "$f''(x_0)$"], "Ý nghĩa hình học của đạo hàm: hệ số góc tiếp tuyến bằng $f'(x_0)$."),
+        ("Phương trình tiếp tuyến của đồ thị hàm số $y=f(x)$ tại điểm $M\\left(x_0;y_0\\right)$ là", "$y=f'(x_0)(x-x_0)+y_0$",
+         ["$y=f'(x_0)(x+x_0)+y_0$", "$y=f'(x_0)(x-x_0)-y_0$", "$y=f(x_0)(x-x_0)+y_0$", "$y=f'(x_0)x+y_0$", "$y=f'(x_0)(x_0-x)+y_0$"],
+         "Tiếp tuyến tại $M$ có hệ số góc $f'(x_0)$ và đi qua $M$."),
+        ("Một chất điểm chuyển động có phương trình $s=s(t)$. Vận tốc tức thời của chất điểm tại thời điểm $t_0$ là", "$v(t_0)=s'(t_0)$",
+         ["$v(t_0)=s(t_0)$", "$v(t_0)=\\dfrac{s(t_0)}{t_0}$", "$v(t_0)=s''(t_0)$", "$v(t_0)=t_0\\cdot s(t_0)$", "$v(t_0)=\\dfrac{1}{s'(t_0)}$"],
+         "Ý nghĩa vật lí của đạo hàm: $v(t_0)=s'(t_0)$."),
+        ("Khẳng định nào sau đây đúng?", "Nếu hàm số $y=f(x)$ có đạo hàm tại $x_0$ thì nó liên tục tại $x_0$",
+         ["Nếu hàm số $y=f(x)$ liên tục tại $x_0$ thì nó có đạo hàm tại $x_0$", "Hàm số $y=|x|$ có đạo hàm tại $x=0$", "Mọi hàm số xác định tại $x_0$ đều có đạo hàm tại $x_0$",
+          "Nếu $f(x_0)=0$ thì $f'(x_0)=0$", "Hàm số $y=\\sqrt{x}$ có đạo hàm tại $x=0$"],
+         "Hàm số có đạo hàm tại $x_0$ thì liên tục tại $x_0$; điều ngược lại không đúng (ví dụ $y=|x|$ tại $0$)."),
     ]
     return ly_thuyet(r, bo)
 
@@ -170,25 +184,38 @@ def dh_ham_hop(r):
 
 @dang("1D7-2-2", muc="V", loai="tn", ten="Hệ thức giữa y và y'")
 def he_thuc_y(r):
-    k = r.so(2, 5)
-    kieu = r.chon([0, 1, 2])
+    k = r.so(2, 9)
+    kieu = r.chon([0, 1, 2, 3, 4, 5])
     if kieu == 0:
         f = "y=e^{%dx}" % k
         dung = "y'-%dy=0" % k
-        sai = ["y'+%dy=0" % k, "y'-y=0", "%dy'-y=0" % k]
+        sai = ["y'+%dy=0" % k, "y'-y=0", "%dy'-y=0" % k, "y'-%dy=0" % (k + 1), "y''-%dy=0" % k]
         lg = T(r"$y'=@{k}e^{@{k}x}=@{k}y$ nên $y'-@{k}y=0$.", k=k)
     elif kieu == 1:
+        f = "y=e^{-%dx}" % k
+        dung = "y'+%dy=0" % k
+        sai = ["y'-%dy=0" % k, "y'+y=0", "%dy'+y=0" % k, "y'+%dy=0" % (k + 1), "y''+%dy=0" % k]
+        lg = T(r"$y'=-@{k}e^{-@{k}x}=-@{k}y$ nên $y'+@{k}y=0$.", k=k)
+    elif kieu == 2:
         f = "y=\\ln(%dx)" % k
         dung = "xy'=1"
-        sai = ["xy'=%d" % k, "y'=x", "xy'=y"]
+        sai = ["xy'=%d" % k, "y'=x", "xy'=y", "y'=%dx" % k, "xy'=-1"]
         lg = T(r"$y'=\dfrac{@k}{@{k}x}=\dfrac{1}{x}$ nên $xy'=1$.", k=k)
-    else:
+    elif kieu == 3:
         f = "y=x^{%d}" % k
         dung = "xy'-%dy=0" % k
-        sai = ["xy'+%dy=0" % k, "y'-%dy=0" % k, "xy'-%dy=0" % (k - 1)]
+        sai = ["xy'+%dy=0" % k, "y'-%dy=0" % k, "xy'-%dy=0" % (k - 1), "xy'-%dy=0" % (k + 1), "x^2y'-%dy=0" % k]
         lg = T(r"$y'=@{k}x^{@m}$ nên $xy'=@{k}x^{@k}=@{k}y$.", k=k, m=k - 1)
+    else:
+        if k > 6:
+            raise Lai()
+        h = "sin" if kieu == 4 else "cos"
+        f = "y=\\%s %dx" % (h, k)
+        dung = "y''+%dy=0" % (k * k)
+        sai = ["y''-%dy=0" % (k * k), "y''+%dy=0" % k, "y'+%dy=0" % (k * k), "y''+y=0", "y''+%dy=0" % (2 * k)]
+        lg = T(r"$y''=-@{q}\@h @{k}x=-@{q}y$ nên $y''+@{q}y=0$.", q=k * k, h=h, k=k)
     de = T(r"Cho hàm số $@f$. Hệ thức nào sau đây đúng?", f=f)
-    return TN(de, dung, sai, lg)
+    return TN(de, dung, r.tron(sai), lg)
 
 
 @dang("1D7-2-3", muc="H", loai="tn", ten="Phương trình tiếp tuyến tại một điểm")
@@ -257,29 +284,62 @@ def gh_dac_biet(r):
 
 @dang("1D7-2-7", muc="V", loai="tln", ten="Dùng đạo hàm tính tổng các hệ số nhị thức")
 def nhi_thuc(r):
-    n = r.so(4, 10)
-    kieu = r.chon([0, 1])
+    n = r.so(2, 10)
+    kieu = r.chon([0, 0, 1, 2, 3])
     if kieu == 0:
         kq = n * 2 ** (n - 1)
         de = T(r"Tính tổng $S=\mathrm{C}_{@n}^1+2\mathrm{C}_{@n}^2+3\mathrm{C}_{@n}^3+\cdots+@n\mathrm{C}_{@n}^{@n}$.", n=n)
         lg = T(r"Đạo hàm hai vế của $(1+x)^{@n}=\sum\limits_{k=0}^{@n}\mathrm{C}_{@n}^kx^k$: $@n(1+x)^{@m}=\sum\limits_{k=1}^{@n}k\mathrm{C}_{@n}^kx^{k-1}$. Thay $x=1$: $S=@n\cdot 2^{@m}=@k$.", n=n, m=n - 1, k=kq)
-    else:
+    elif kieu == 1:
         if n > 7:
             raise Lai()
         kq = n * 3 ** (n - 1)
         de = T(r"Tính tổng $S=\mathrm{C}_{@n}^1+2\cdot 2\mathrm{C}_{@n}^2+3\cdot 2^2\mathrm{C}_{@n}^3+\cdots+@n\cdot 2^{@m}\mathrm{C}_{@n}^{@n}$.", n=n, m=n - 1)
         lg = T(r"Đạo hàm hai vế của $(1+x)^{@n}=\sum\limits_{k=0}^{@n}\mathrm{C}_{@n}^kx^k$ rồi thay $x=2$: $S=@n\cdot 3^{@m}=@k$.", n=n, m=n - 1, k=kq)
+    elif kieu == 2:
+        if n > 6:
+            raise Lai()
+        kq = n * 4 ** (n - 1)
+        de = T(r"Tính tổng $S=\mathrm{C}_{@n}^1+2\cdot 3\mathrm{C}_{@n}^2+3\cdot 3^2\mathrm{C}_{@n}^3+\cdots+@n\cdot 3^{@m}\mathrm{C}_{@n}^{@n}$.", n=n, m=n - 1)
+        lg = T(r"Đạo hàm hai vế của $(1+x)^{@n}=\sum\limits_{k=0}^{@n}\mathrm{C}_{@n}^kx^k$ rồi thay $x=3$: $S=@n\cdot 4^{@m}=@k$.", n=n, m=n - 1, k=kq)
+    else:
+        kq = 2 ** n + n * 2 ** (n - 1)
+        de = T(r"Tính tổng $S=\mathrm{C}_{@n}^0+2\mathrm{C}_{@n}^1+3\mathrm{C}_{@n}^2+\cdots+@p\mathrm{C}_{@n}^{@n}$.", n=n, p=n + 1)
+        lg = T(r"Xét $x(1+x)^{@n}=\sum\limits_{k=0}^{@n}\mathrm{C}_{@n}^kx^{k+1}$. Đạo hàm hai vế: $(1+x)^{@n}+@n x(1+x)^{@m}=\sum\limits_{k=0}^{@n}(k+1)\mathrm{C}_{@n}^kx^{k}$. Thay $x=1$: $S=2^{@n}+@n\cdot 2^{@m}=@k$.",
+               n=n, m=n - 1, k=kq)
     return TLN(de, kq, lg)
 
 
 @dang("1D7-2-8", muc="V", loai="tln", ten="Thực tế: vận tốc rơi tự do, tốc độ thay đổi")
 def roi_tu_do(r):
-    h = r.chon([20, 45, 80, 125, 180, 245])
-    t = math.sqrt(2 * h / 10)
-    v = 10 * t
-    de = T(r"Một vật rơi tự do từ độ cao $@h$ m, quãng đường rơi được sau $t$ giây là $s(t)=5t^2$ (m). Tính vận tốc (m/s) của vật tại thời điểm chạm đất.", h=h)
-    lg = T(r"Vật chạm đất khi $5t^2=@h\Leftrightarrow t=@t$ (s). $v(t)=s'(t)=10t$ nên $v(@t)=@v$ (m/s).", h=h, t=round(t), v=round(v))
-    return TLN(de, round(v), lg)
+    k = r.so(0, 2)
+    if k == 0:
+        t = r.so(2, 9)
+        h = 5 * t * t
+        de = T(r"Một vật rơi tự do từ độ cao $@h$ m, quãng đường rơi được sau $t$ giây là $s(t)=5t^2$ (m). Tính vận tốc (m/s) của vật tại thời điểm chạm đất.", h=h)
+        lg = T(r"Vật chạm đất khi $5t^2=@h\Leftrightarrow t=@t$ (s). $v(t)=s'(t)=10t$ nên $v(@t)=@v$ (m/s).", h=h, t=t, v=10 * t)
+        return TLN(de, 10 * t, lg)
+    if k == 1:
+        g = r.chon([F(49, 5), 10])
+        t0 = r.chon([F(1, 2), 1, F(3, 2), 2, F(5, 2), 3, 4, 5])
+        v = g * t0
+        de = T(r"Một vật rơi tự do theo phương trình $s(t)=\dfrac{1}{2}gt^2$ (m), với $g=@g$ m/s$^2$. Tính vận tốc tức thời (m/s) của vật tại thời điểm $t=@t$ s.", g=tp(g), t=tp(t0))
+        lg = T(r"$v(t)=s'(t)=gt$ nên $v(@t)=@g\cdot @t=@v$ (m/s).", g=tp(g), t=tp(t0), v=tp(v))
+        return TLN(de, v, lg)
+    a, b, c = r.so(1, 3), r.so(-6, 6), r.so(0, 9)
+    t0 = r.so(1, 5)
+    hoi = r.chon(["vận tốc", "gia tốc"])
+    if hoi == "vận tốc":
+        kq = 3 * a * t0 * t0 + 2 * b * t0 + c
+        lg = T(r"$v(t)=s'(t)=@d$ nên $v(@t)=@k$ (m/s).", d=DT([c, 2 * b, 3 * a]).tex("t"), t=t0, k=kq)
+        dv = "(m/s)"
+    else:
+        kq = 6 * a * t0 + 2 * b
+        lg = T(r"$v(t)=s'(t)=@d$, $a(t)=v'(t)=@e$ nên $a(@t)=@k$ (m/s$^2$).", d=DT([c, 2 * b, 3 * a]).tex("t"), e=DT([2 * b, 6 * a]).tex("t"), t=t0, k=kq)
+        dv = "(m/s$^2$)"
+    de = T(r"Một chất điểm chuyển động theo phương trình $s(t)=@s$, trong đó $t$ tính bằng giây, $s$ tính bằng mét. Tính @h @v của chất điểm tại thời điểm $t=@t$ s.",
+           s=DT([0, c, b, a]).tex("t"), h=hoi, v=dv, t=t0)
+    return TLN(de, kq, lg)
 
 
 # ================================================================ BÀI 3 — ĐẠO HÀM CẤP HAI

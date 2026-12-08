@@ -8,7 +8,7 @@ import re
 from fractions import Fraction
 from kmath_sinh import dang, ten_dang, TN, DS, TLN, Lai, L, T, F, tp, dap_so
 
-_BO_TEN = ["SABCDOMNPQEGHK", "SMNPQOEFHKIGJL", "SABCDOIJKLEGFH"]
+_BO_TEN = ["SABCDOMNPQEGHK", "SMNPQOEFHKIGJL", "SABCDOIJKLEGFH", "SEFGHOMNPQIJKL", "SABCDIMNPQEGHK", "SMNPQIEFHKJGTL"]
 _DAU = re.compile(r"‹([^›]+)›")
 
 
@@ -133,26 +133,22 @@ def hinh_bieu_dien(r):
 
 @dang("1H4-1-3", muc="H", loai="tn", ten="Giao tuyến của hai mặt phẳng (hình chóp)")
 def giao_tuyen(r):
-    m = doi_ten(r)
-    if r.dung():
-        de = "Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là tứ giác lồi, $‹O›$ là giao điểm của $‹AC›$ và $‹BD›$. Giao tuyến của hai mặt phẳng $(‹SAC›)$ và $(‹SBD›)$ là"
-        dung, sai = "$‹SO›$", ["$‹SA›$", "$‹SB›$", "$‹AC›$", "$‹BD›$"]
-        lg = "$‹S›$ và $‹O›$ là hai điểm chung của $(‹SAC›)$ và $(‹SBD›)$ nên giao tuyến là $‹SO›$."
-    else:
-        de = "Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là hình thang với $‹AB›\\parallel ‹CD›$. Gọi $‹E›$ là giao điểm của $‹AD›$ và $‹BC›$. Giao tuyến của hai mặt phẳng $(‹SAD›)$ và $(‹SBC›)$ là"
-        dung, sai = "$‹SE›$", ["$‹SA›$", "$‹SC›$", "đường thẳng qua $‹S›$ song song với $‹AB›$", "$‹SO›$ với $‹O›$ là giao điểm của $‹AC›$ và $‹BD›$"]
-        lg = "$‹E›\\in ‹AD›\\subset(‹SAD›)$ và $‹E›\\in ‹BC›\\subset(‹SBC›)$ nên $‹S›$, $‹E›$ là hai điểm chung. Giao tuyến là $‹SE›$."
-    return TN(D(de, m), D(dung, m), [D(x, m) for x in r.chon_k(sai, 3)], D(lg, m), bao=False)
+    de, d, sai, lg = r.chon(GIAO_TUYEN)
+    return tn_d(r, de, d, sai, lg)
 
 
 @dang("1H4-1-4", muc="H", loai="tn", ten="Giao điểm của đường thẳng và mặt phẳng")
 def giao_diem(r):
-    m = doi_ten(r)
-    de = "Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là hình bình hành tâm $‹O›$, $‹M›$ là trung điểm của $‹SC›$. Gọi $‹G›$ là giao điểm của $‹AM›$ với mặt phẳng $(‹SBD›)$. Khẳng định nào sau đây đúng?"
-    dung = "$‹G›$ là giao điểm của $‹AM›$ và $‹SO›$, đồng thời $‹AG›=\\dfrac{2}{3}‹AM›$"
-    sai = ["$‹G›$ là giao điểm của $‹AM›$ và $‹SB›$", "$‹G›$ là trung điểm của $‹AM›$", "$‹G›$ là giao điểm của $‹AM›$ và $‹BD›$", "$‹G›$ là giao điểm của $‹AM›$ và $‹SO›$, đồng thời $‹AG›=\\dfrac{1}{3}‹AM›$"]
-    lg = "$‹AM›$ và $‹SO›$ cùng nằm trong $(‹SAC›)$, cắt nhau tại $‹G›$, mà $‹SO›\\subset(‹SBD›)$ nên $‹G›=‹AM›\\cap(‹SBD›)$. Trong tam giác $‹SAC›$, $‹G›$ là giao của hai trung tuyến $‹AM›$, $‹SO›$ nên là trọng tâm, $‹AG›=\\dfrac{2}{3}‹AM›$."
-    return TN(D(de, m), D(dung, m), [D(x, m) for x in r.chon_k(sai, 3)], D(lg, m), bao=False)
+    X, Y, U, V = r.chon([("A", "C", "B", "D"), ("C", "A", "B", "D"), ("B", "D", "A", "C"), ("D", "B", "A", "C")])
+    k = dict(X=X, Y=Y, U=U, V=V)
+    f = lambda s: s.replace("‹X", "‹" + X).replace("‹Y", "‹" + Y).replace("‹U", "‹" + U).replace("‹V", "‹" + V)
+    de = f("Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là hình bình hành tâm $‹O›$, $‹M›$ là trung điểm của $‹SY›$. Gọi $‹G›$ là giao điểm của $‹XM›$ với mặt phẳng $(‹SUV›)$. Khẳng định nào sau đây đúng?")
+    dung = f("$‹G›$ là giao điểm của $‹XM›$ và $‹SO›$, đồng thời $‹XG›=\\dfrac{2}{3}‹XM›$")
+    sai = [f(x) for x in ["$‹G›$ là giao điểm của $‹XM›$ và $‹SU›$", "$‹G›$ là trung điểm của $‹XM›$", "$‹G›$ là giao điểm của $‹XM›$ và $‹UV›$",
+                          "$‹G›$ là giao điểm của $‹XM›$ và $‹SO›$, đồng thời $‹XG›=\\dfrac{1}{3}‹XM›$", "$‹G›$ là giao điểm của $‹XM›$ và $‹SV›$",
+                          "$‹G›$ là giao điểm của $‹XM›$ và $‹SO›$, đồng thời $‹XG›=\\dfrac{1}{2}‹XM›$"]]
+    lg = f("$‹XM›$ và $‹SO›$ cùng nằm trong $(‹SXY›)$, cắt nhau tại $‹G›$, mà $‹SO›\\subset(‹SUV›)$ nên $‹G›=‹XM›\\cap(‹SUV›)$. Trong tam giác $‹SXY›$, $‹G›$ là giao của hai trung tuyến $‹XM›$, $‹SO›$ nên là trọng tâm, $‹XG›=\\dfrac{2}{3}‹XM›$.")
+    return tn_d(r, de, dung, sai, lg)
 
 
 THIET_DIEN = [
@@ -221,14 +217,8 @@ def hai_trong_tam(r):
 
 @dang("1H4-2-3", muc="H", loai="tn", ten="Giao tuyến bằng cách kẻ song song")
 def giao_tuyen_ss(r):
-    m = doi_ten(r)
-    cap = r.chon([("‹SAB›", "‹SCD›", "‹AB›", "‹AD›"), ("‹SAD›", "‹SBC›", "‹AD›", "‹AB›")])
-    de = T(r"Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là hình bình hành. Giao tuyến của hai mặt phẳng $(@p)$ và $(@q)$ là", p=cap[0], q=cap[1])
-    dung = T(r"đường thẳng đi qua $‹S›$ và song song với $@a$", a=cap[2])
-    sai = [T(r"đường thẳng đi qua $‹S›$ và song song với $@a$", a=cap[3]), "đường thẳng $‹SO›$ với $‹O›$ là tâm của đáy", "đường thẳng đi qua $‹S›$ và song song với $‹AC›$",
-           "đường thẳng đi qua $‹S›$ và song song với $‹BD›$"]
-    lg = T(r"Hai mặt phẳng có điểm chung $‹S›$ và lần lượt chứa hai đường thẳng song song nên giao tuyến đi qua $‹S›$ và song song với $@a$.", a=cap[2])
-    return TN(D(de, m), D(dung, m), [D(x, m) for x in r.chon_k(sai, 3)], D(lg, m), bao=False)
+    de, d, sai, lg = r.chon(GT_SS)
+    return tn_d(r, de, d, sai, lg)
 
 
 @dang("1H4-2-4", muc="H", loai="tn", ten="Giao điểm của đường thẳng và mặt phẳng (dùng song song)")
@@ -250,12 +240,8 @@ def thang_hang_ss(r):
 
 @dang("1H4-2-7", muc="V", loai="tn", ten="Quỹ tích, điểm cố định")
 def quy_tich(r):
-    m = doi_ten(r)
-    de = "Cho tứ diện $‹ABCD›$. Điểm $‹M›$ di động trên cạnh $‹AB›$. Mặt phẳng qua $‹M›$, song song với $‹BC›$ và $‹AD›$ cắt $‹CD›$ tại $‹N›$. Khi $‹M›$ di động thì trung điểm $‹K›$ của đoạn $‹MN›$ luôn thuộc"
-    dung = "đoạn thẳng nối trung điểm của $‹AC›$ và trung điểm của $‹BD›$"
-    sai = ["đoạn thẳng $‹BC›$", "đường tròn đường kính $‹AD›$", "đoạn thẳng nối trung điểm của $‹AB›$ và trung điểm của $‹CD›$", "mặt phẳng $(‹BCD›)$"]
-    lg = "Thiết diện là hình bình hành; trung điểm $‹K›$ của $‹MN›$ là tâm hình bình hành, di động trên đoạn nối trung điểm $‹AC›$ và trung điểm $‹BD›$."
-    return TN(D(de, m), D(dung, m), [D(x, m) for x in r.chon_k(sai, 3)], D(lg, m), bao=False)
+    de, d, sai, lg = r.chon(QUY_TICH)
+    return tn_d(r, de, d, sai, lg)
 
 
 @dang("1H4-2-8", muc="N", loai="tn", ten="Thực tế: hai đường thẳng song song")
@@ -333,12 +319,8 @@ def cm_dt_mp(r):
 
 @dang("1H4-4-4", muc="H", loai="tn", ten="Mặt phẳng qua một điểm, song song với mặt phẳng cho trước")
 def mp_qua_diem(r):
-    m = doi_ten(r)
-    de = "Cho hình chóp $‹S›.‹ABCD›$ có đáy là hình bình hành tâm $‹O›$, $‹M›$ là trung điểm của $‹SA›$. Mặt phẳng đi qua $‹M›$ và song song với $(‹SCD›)$ là"
-    dung = "$(‹MOK›)$ với $‹K›$ là trung điểm của $‹SB›$"
-    sai = ["$(‹MBC›)$", "$(‹MCD›)$", "$(‹MOB›)$", "$(‹MAC›)$"]
-    lg = "$‹OM›\\parallel ‹SC›$ (đường trung bình tam giác $‹SAC›$), $‹OK›\\parallel ‹SD›$ (đường trung bình tam giác $‹SBD›$) nên $(‹MOK›)\\parallel(‹SCD›)$."
-    return TN(D(de, m), D(dung, m), [D(x, m) for x in r.chon_k(sai, 3)], D(lg, m), bao=False)
+    de, d, sai, lg = r.chon(MP_SS)
+    return tn_d(r, de, d, sai, lg)
 
 
 @dang("1H4-4-5", muc="V", loai="tln", ten="Định lí Thalès trong không gian")
@@ -402,10 +384,24 @@ def hop_tn(r):
 
 @dang("1H4-5-4", muc="N", loai="tn", ten="Thực tế: hình lăng trụ, hình hộp")
 def thuc_te_5(r):
-    m = doi_ten(r)
-    de = r.chon([("Một viên gạch có dạng hình hộp. Số mặt, số cạnh, số đỉnh của viên gạch lần lượt là", "$6$; $12$; $8$", ["$6$; $8$; $12$", "$8$; $12$; $6$", "$4$; $12$; $8$"]),
-                 ("Một chiếc lều có dạng hình lăng trụ tam giác. Số mặt, số cạnh, số đỉnh của chiếc lều (kể cả mặt đáy) lần lượt là", "$5$; $9$; $6$", ["$6$; $9$; $5$", "$5$; $6$; $9$", "$6$; $12$; $8$"])])
-    return TN(de[0], de[1], de[2], "Đếm trực tiếp số mặt, số cạnh, số đỉnh.", bao=False)
+    TEN = {3: "tam giác", 4: "tứ giác", 5: "ngũ giác", 6: "lục giác", 7: "thất giác", 8: "bát giác", 9: "cửu giác", 10: "thập giác"}
+    n = r.so(3, 10)
+    if r.dung(0.6):
+        vat = r.chon(["Một chiếc hộp quà", "Một chiếc đèn lồng", "Một khối gỗ trang trí", "Một chiếc bút chì (chưa vót)", "Một chiếc lều", "Một bể cá"])
+        if n == 4:
+            raise Lai()
+        de = T(r"@v có dạng hình lăng trụ @t. Số mặt, số cạnh, số đỉnh của nó lần lượt là", v=vat, t=TEN[n])
+        m, c, d = n + 2, 3 * n, 2 * n
+        lg = T(r"Hình lăng trụ $@n$-giác có $@n$ mặt bên và $2$ đáy ($@m$ mặt), $3\cdot @n=@c$ cạnh, $2\cdot @n=@d$ đỉnh.", n=n, m=m, c=c, d=d)
+        sai = [(m, d, c), (d, c, m), (n + 1, 2 * n, n + 1), (m, 2 * n, 2 * n), (m + 1, c, d), (m, c + n, d)]
+    else:
+        vat = r.chon(["Một mái nhà", "Một khối kim tự tháp mô hình", "Một chiếc nón trang trí", "Một khối pha lê", "Một chiếc chặn giấy"])
+        de = T(r"@v có dạng hình chóp @t. Số mặt, số cạnh, số đỉnh của nó lần lượt là", v=vat, t=TEN[n])
+        m, c, d = n + 1, 2 * n, n + 1
+        lg = T(r"Hình chóp $@n$-giác có $@n$ mặt bên và $1$ đáy ($@m$ mặt), $2\cdot @n=@c$ cạnh, $@n+1=@d$ đỉnh.", n=n, m=m, c=c, d=d)
+        sai = [(m, d + 1, c), (n + 2, 3 * n, 2 * n), (m, c + 1, d), (n, c, d), (m, n, d), (m, c, d + 1)]
+    f = lambda t: "$%d$; $%d$; $%d$" % t
+    return TN(de, f((m, c, d)), [f(x) for x in r.tron(sai) if x != (m, c, d)], lg, bao=False)
 
 
 # ================================================================ BÀI 6
@@ -416,13 +412,15 @@ def lt_chieu(r):
 
 @dang("1H4-6-2", muc="N", loai="tn", ten="Hình biểu diễn qua phép chiếu song song")
 def bieu_dien_chieu(r):
-    hinh = r.chon([("hình vuông", "hình bình hành", ["hình thang không là hình bình hành", "tứ giác bất kì", "ngũ giác"]),
-                   ("hình thang", "hình thang", ["hình bình hành", "tam giác", "ngũ giác"]),
-                   ("tam giác đều", "tam giác", ["hình bình hành", "đoạn thẳng có độ dài bằng cạnh tam giác", "tứ giác"]),
-                   ("hình chữ nhật", "hình bình hành", ["hình thang không là hình bình hành", "tam giác", "ngũ giác"])])
-    de = T(r"Qua phép chiếu song song (phương chiếu không song song với mặt phẳng chứa hình), hình biểu diễn của một @h là một", h=hinh[0])
-    lg = T(r"Phép chiếu song song giữ nguyên tính song song và tỉ số độ dài trên các đường thẳng song song, nên hình biểu diễn của @h là @k.", h=hinh[0], k=hinh[1])
-    return TN(de, hinh[1], hinh[2], lg, bao=False)
+    BO = [("hình vuông", "hình bình hành"), ("hình chữ nhật", "hình bình hành"), ("hình thoi", "hình bình hành"), ("hình bình hành", "hình bình hành"),
+          ("hình thang", "hình thang"), ("tam giác đều", "tam giác"), ("tam giác vuông", "tam giác"), ("tam giác cân", "tam giác"),
+          ("lục giác đều", "lục giác có các cặp cạnh đối song song và bằng nhau"), ("đường tròn", "đường elip (hoặc đường tròn)")]
+    h, d = r.chon(BO)
+    nhieu = ["hình thang không là hình bình hành", "tứ giác bất kì", "ngũ giác", "tam giác", "đoạn thẳng có độ dài bằng cạnh hình ban đầu", "hình bình hành",
+             "lục giác bất kì", "hình thang", "đường parabol", "hình vuông"]
+    de = T(r"Qua phép chiếu song song (phương chiếu không song song với mặt phẳng chứa hình), hình biểu diễn của một @h là một", h=h)
+    lg = T(r"Phép chiếu song song giữ nguyên tính song song và tỉ số độ dài trên các đường thẳng song song, nên hình biểu diễn của @h là @k.", h=h, k=d)
+    return TN(de, d, r.tron([x for x in nhieu if x != d and not (d == "hình bình hành" and x == "hình thang")]), lg, bao=False)
 
 
 @dang("1H4-6-3", muc="H", loai="tn", ten="Xác định yếu tố song song qua phép chiếu")
@@ -432,11 +430,17 @@ def yeu_to_ss(r):
 
 @dang("1H4-6-4", muc="V", loai="tn", ten="Xác định phương chiếu")
 def phuong_chieu(r):
-    m = doi_ten(r)
-    de = "Cho hình hộp $‹ABCD›.‹A'B'C'D'›$. Phép chiếu song song lên mặt phẳng $(‹ABCD›)$ biến điểm $‹A'›$ thành điểm $‹A›$. Khi đó phép chiếu biến điểm $‹C'›$ thành điểm"
-    dung, sai = "$‹C›$", ["$‹A›$", "$‹B›$", "$‹D›$", "$‹B'›$"]
-    lg = "Phương chiếu là phương $‹AA'›$; vì $‹CC'›\\parallel ‹AA'›$ nên ảnh của $‹C'›$ là $‹C›$."
-    return TN(D(de, m), D(dung, m), [D(x, m) for x in r.chon_k(sai, 3)], D(lg, m), bao=False)
+    MAT = [("$(‹ABCD›)$", "‹A'›", "‹A›", "‹AA'›", {"‹B'›": "‹B›", "‹C'›": "‹C›", "‹D'›": "‹D›"}),
+           ("$(‹ABB'A'›)$", "‹D›", "‹A›", "‹AD›", {"‹C›": "‹B›", "‹C'›": "‹B'›", "‹D'›": "‹A'›"}),
+           ("$(‹ADD'A'›)$", "‹B›", "‹A›", "‹AB›", {"‹C›": "‹D›", "‹C'›": "‹D'›", "‹B'›": "‹A'›"}),
+           ("$(‹A'B'C'D'›)$", "‹A›", "‹A'›", "‹AA'›", {"‹B›": "‹B'›", "‹C›": "‹C'›", "‹D›": "‹D'›"})]
+    mp, P, P1, ph, anh = r.chon(MAT)
+    X = r.chon(list(anh))
+    Y = anh[X]
+    dinh = ["‹A›", "‹B›", "‹C›", "‹D›", "‹A'›", "‹B'›", "‹C'›", "‹D'›"]
+    de = T(r"Cho hình hộp $‹ABCD›.‹A'B'C'D'›$. Phép chiếu song song lên mặt phẳng @m biến điểm $@P$ thành điểm $@Q$. Khi đó phép chiếu biến điểm $@X$ thành điểm", m=mp, P=P, Q=P1, X=X)
+    lg = T(r"Phương chiếu là phương $@f$; vì đường thẳng qua $@X$ song song với $@f$ cắt @m tại $@Y$ nên ảnh của $@X$ là $@Y$.", f=ph, X=X, m=mp, Y=Y)
+    return tn_d(r, de, "$%s$" % Y, ["$%s$" % v for v in dinh if v not in (Y, X)], lg)
 
 
 @dang("1H4-6-5", muc="V", loai="tln", ten="Tỉ số đoạn thẳng qua phép chiếu song song")
@@ -470,3 +474,92 @@ for _k, _t in [
     ("1H4-6-2", "Hình biểu diễn của một hình không gian"), ("1H4-6-3", "Xác định yếu tố song song"), ("1H4-6-4", "Xác định phương chiếu"),
     ("1H4-6-5", "Tính tỉ số đoạn thẳng, diện tích qua phép chiếu")]:
     ten_dang(_k, _t)
+
+
+def tn_d(r, de, dung, sai, lg):
+    m = doi_ten(r)
+    return TN(D(de, m), D(dung, m), [D(x, m) for x in r.tron(sai)], D(lg, m), bao=False)
+
+
+GIAO_TUYEN = [
+    ("Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là tứ giác lồi, $‹O›$ là giao điểm của $‹AC›$ và $‹BD›$. Giao tuyến của hai mặt phẳng $(‹SAC›)$ và $(‹SBD›)$ là",
+     "$‹SO›$", ["$‹SA›$", "$‹SB›$", "$‹AC›$", "$‹BD›$", "$‹SC›$", "$‹SD›$"],
+     "$‹S›$ và $‹O›$ là hai điểm chung của $(‹SAC›)$ và $(‹SBD›)$ nên giao tuyến là $‹SO›$."),
+    ("Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là hình thang với $‹AB›\\parallel ‹CD›$. Gọi $‹E›$ là giao điểm của $‹AD›$ và $‹BC›$. Giao tuyến của hai mặt phẳng $(‹SAD›)$ và $(‹SBC›)$ là",
+     "$‹SE›$", ["$‹SA›$", "$‹SC›$", "đường thẳng qua $‹S›$ song song với $‹AB›$", "$‹SO›$ với $‹O›$ là giao điểm của $‹AC›$ và $‹BD›$", "$‹SB›$", "$‹SD›$"],
+     "$‹E›\\in ‹AD›\\subset(‹SAD›)$ và $‹E›\\in ‹BC›\\subset(‹SBC›)$ nên $‹S›$, $‹E›$ là hai điểm chung. Giao tuyến là $‹SE›$."),
+    ("Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là hình thang với $‹AB›\\parallel ‹CD›$. Giao tuyến của hai mặt phẳng $(‹SAB›)$ và $(‹SCD›)$ là",
+     "đường thẳng qua $‹S›$ song song với $‹AB›$",
+     ["$‹SE›$ với $‹E›$ là giao điểm của $‹AD›$ và $‹BC›$", "$‹SO›$ với $‹O›$ là giao điểm của $‹AC›$ và $‹BD›$", "đường thẳng qua $‹S›$ song song với $‹AD›$", "$‹SA›$", "$‹SC›$",
+      "đường thẳng qua $‹S›$ song song với $‹AC›$"],
+     "Hai mặt phẳng có điểm chung $‹S›$ và lần lượt chứa hai đường thẳng song song $‹AB›$, $‹CD›$ nên giao tuyến qua $‹S›$ và song song với $‹AB›$."),
+    ("Cho tứ diện $‹ABCD›$. Gọi $‹M›$, $‹N›$ lần lượt là trung điểm của $‹AB›$ và $‹CD›$. Giao tuyến của hai mặt phẳng $(‹MCD›)$ và $(‹NAB›)$ là",
+     "$‹MN›$", ["$‹MC›$", "$‹ND›$", "$‹AN›$", "$‹CD›$", "$‹AB›$", "$‹MD›$"],
+     "$‹M›\\in ‹AB›\\subset(‹NAB›)$ và $‹N›\\in ‹CD›\\subset(‹MCD›)$ nên $‹M›$, $‹N›$ là hai điểm chung. Giao tuyến là $‹MN›$."),
+    ("Cho tứ diện $‹ABCD›$. Các điểm $‹M›$, $‹N›$ lần lượt thuộc các cạnh $‹AB›$, $‹AC›$ sao cho $‹MN›$ cắt $‹BC›$ tại $‹E›$. Giao tuyến của hai mặt phẳng $(‹DMN›)$ và $(‹BCD›)$ là",
+     "$‹DE›$", ["$‹DM›$", "$‹DN›$", "$‹BC›$", "đường thẳng qua $‹D›$ song song với $‹BC›$", "$‹DB›$", "$‹MN›$"],
+     "$‹D›$ là điểm chung; $‹E›\\in ‹MN›\\subset(‹DMN›)$ và $‹E›\\in ‹BC›\\subset(‹BCD›)$. Giao tuyến là $‹DE›$."),
+    ("Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là hình bình hành tâm $‹O›$, $‹M›$ là trung điểm của $‹SC›$. Giao tuyến của hai mặt phẳng $(‹MBD›)$ và $(‹SAC›)$ là",
+     "$‹OM›$", ["$‹SO›$", "$‹AM›$", "$‹BD›$", "$‹AC›$", "$‹SM›$", "$‹OB›$"],
+     "$‹O›\\in ‹BD›$, $‹O›\\in ‹AC›$ và $‹M›\\in ‹SC›$ nên $‹O›$, $‹M›$ là hai điểm chung. Giao tuyến là $‹OM›$."),
+]
+
+
+GT_SS = [
+    ("Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là hình bình hành. Giao tuyến của hai mặt phẳng $(‹SAB›)$ và $(‹SCD›)$ là", "đường thẳng đi qua $‹S›$ và song song với $‹AB›$",
+     ["đường thẳng đi qua $‹S›$ và song song với $‹AD›$", "đường thẳng $‹SO›$ với $‹O›$ là tâm của đáy", "đường thẳng đi qua $‹S›$ và song song với $‹AC›$",
+      "đường thẳng đi qua $‹S›$ và song song với $‹BD›$", "đường thẳng $‹SA›$"],
+     "Hai mặt phẳng có điểm chung $‹S›$ và lần lượt chứa hai đường thẳng song song $‹AB›$, $‹CD›$ nên giao tuyến đi qua $‹S›$ và song song với $‹AB›$."),
+    ("Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là hình bình hành. Giao tuyến của hai mặt phẳng $(‹SAD›)$ và $(‹SBC›)$ là", "đường thẳng đi qua $‹S›$ và song song với $‹AD›$",
+     ["đường thẳng đi qua $‹S›$ và song song với $‹AB›$", "đường thẳng $‹SO›$ với $‹O›$ là tâm của đáy", "đường thẳng đi qua $‹S›$ và song song với $‹AC›$",
+      "đường thẳng đi qua $‹S›$ và song song với $‹BD›$", "đường thẳng $‹SB›$"],
+     "Hai mặt phẳng có điểm chung $‹S›$ và lần lượt chứa hai đường thẳng song song $‹AD›$, $‹BC›$ nên giao tuyến đi qua $‹S›$ và song song với $‹AD›$."),
+    ("Cho tứ diện $‹ABCD›$. Gọi $‹M›$, $‹N›$ lần lượt là trung điểm của $‹AB›$, $‹AC›$. Giao tuyến của hai mặt phẳng $(‹DMN›)$ và $(‹BCD›)$ là", "đường thẳng đi qua $‹D›$ và song song với $‹BC›$",
+     ["đường thẳng $‹DB›$", "đường thẳng $‹DC›$", "đường thẳng đi qua $‹D›$ và song song với $‹AB›$", "đường thẳng $‹MN›$", "đường thẳng $‹DM›$"],
+     "$‹MN›\\parallel ‹BC›$ (đường trung bình). Hai mặt phẳng có điểm chung $‹D›$, lần lượt chứa $‹MN›$, $‹BC›$ song song nên giao tuyến qua $‹D›$ và song song với $‹BC›$."),
+    ("Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là hình bình hành, $‹M›$ là trung điểm của $‹SA›$. Giao tuyến của hai mặt phẳng $(‹MCD›)$ và $(‹SAB›)$ là", "đường thẳng đi qua $‹M›$ và song song với $‹AB›$",
+     ["đường thẳng $‹MB›$", "đường thẳng đi qua $‹M›$ và song song với $‹AD›$", "đường thẳng $‹SB›$", "đường thẳng $‹MC›$", "đường thẳng đi qua $‹M›$ và song song với $‹AC›$"],
+     "Hai mặt phẳng có điểm chung $‹M›$ và lần lượt chứa $‹CD›$, $‹AB›$ song song nên giao tuyến qua $‹M›$ và song song với $‹AB›$."),
+    ("Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là hình bình hành, $‹M›$ là điểm thuộc cạnh $‹SA›$ ($‹M›$ khác $‹S›$, $‹A›$). Giao tuyến của hai mặt phẳng $(‹MBC›)$ và $(‹SAD›)$ là",
+     "đường thẳng đi qua $‹M›$ và song song với $‹AD›$",
+     ["đường thẳng $‹MD›$", "đường thẳng đi qua $‹M›$ và song song với $‹AB›$", "đường thẳng $‹SD›$", "đường thẳng $‹MB›$", "đường thẳng đi qua $‹M›$ và song song với $‹BD›$"],
+     "Hai mặt phẳng có điểm chung $‹M›$ và lần lượt chứa $‹BC›$, $‹AD›$ song song nên giao tuyến qua $‹M›$ và song song với $‹AD›$."),
+]
+
+
+QUY_TICH = [
+    ("Cho tứ diện $‹ABCD›$. Điểm $‹M›$ di động trên cạnh $‹AB›$. Mặt phẳng qua $‹M›$, song song với $‹BC›$ và $‹AD›$ cắt $‹CD›$ tại $‹N›$. Khi $‹M›$ di động thì trung điểm $‹K›$ của đoạn $‹MN›$ luôn thuộc",
+     "đoạn thẳng nối trung điểm của $‹AC›$ và trung điểm của $‹BD›$",
+     ["đoạn thẳng $‹BC›$", "đường tròn đường kính $‹AD›$", "đoạn thẳng nối trung điểm của $‹AB›$ và trung điểm của $‹CD›$", "mặt phẳng $(‹BCD›)$", "đoạn thẳng $‹AD›$"],
+     "Thiết diện là hình bình hành; trung điểm $‹K›$ của $‹MN›$ là tâm hình bình hành, di động trên đoạn nối trung điểm $‹AC›$ và trung điểm $‹BD›$."),
+    ("Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là hình bình hành. Điểm $‹M›$ di động trên cạnh $‹SC›$ ($‹M›$ khác $‹S›$, $‹C›$). Giao tuyến của hai mặt phẳng $(‹ABM›)$ và $(‹SCD›)$ luôn song song với đường thẳng cố định",
+     "$‹CD›$", ["$‹SC›$", "$‹AC›$", "$‹SD›$", "$‹BD›$", "$‹SA›$"],
+     "$‹AB›\\parallel ‹CD›$ nên giao tuyến của $(‹ABM›)$ và $(‹SCD›)$ đi qua $‹M›$ và song song với $‹CD›$."),
+    ("Cho tứ diện $‹ABCD›$. Điểm $‹M›$ di động trên cạnh $‹AD›$. Mặt phẳng $(‹MBC›)$ luôn chứa đường thẳng cố định", "$‹BC›$",
+     ["$‹AD›$", "$‹AB›$", "$‹CD›$", "$‹BD›$", "$‹AC›$"], "$‹B›$, $‹C›$ cố định và luôn thuộc $(‹MBC›)$ nên mặt phẳng luôn chứa $‹BC›$."),
+    ("Cho hình chóp $‹S›.‹ABCD›$ có đáy $‹ABCD›$ là hình bình hành. Điểm $‹M›$ di động trên cạnh $‹SA›$ ($‹M›$ khác $‹S›$, $‹A›$). Giao tuyến của hai mặt phẳng $(‹MBC›)$ và $(‹SAD›)$ luôn song song với đường thẳng cố định",
+     "$‹AD›$", ["$‹SA›$", "$‹AB›$", "$‹SD›$", "$‹AC›$", "$‹SB›$"],
+     "$‹BC›\\parallel ‹AD›$ nên giao tuyến của $(‹MBC›)$ và $(‹SAD›)$ đi qua $‹M›$ và song song với $‹AD›$."),
+]
+
+
+MP_SS = [
+    ("Cho hình chóp $‹S›.‹ABCD›$ có đáy là hình bình hành tâm $‹O›$, $‹M›$ là trung điểm của $‹SA›$. Mặt phẳng đi qua $‹M›$ và song song với $(‹SCD›)$ là",
+     "$(‹MOK›)$ với $‹K›$ là trung điểm của $‹SB›$", ["$(‹MBC›)$", "$(‹MCD›)$", "$(‹MOB›)$", "$(‹MAC›)$", "$(‹MOD›)$"],
+     "$‹OM›\\parallel ‹SC›$ (đường trung bình tam giác $‹SAC›$), $‹OK›\\parallel ‹SD›$ (đường trung bình tam giác $‹SBD›$) nên $(‹MOK›)\\parallel(‹SCD›)$."),
+    ("Cho hình chóp $‹S›.‹ABCD›$ có đáy là hình bình hành tâm $‹O›$. Gọi $‹M›$, $‹N›$ lần lượt là trung điểm của $‹SB›$, $‹SC›$. Mặt phẳng nào sau đây song song với $(‹SAD›)$?",
+     "$(‹OMN›)$", ["$(‹MNA›)$", "$(‹MND›)$", "$(‹OMC›)$", "$(‹OND›)$", "$(‹MAD›)$"],
+     "$‹MN›\\parallel ‹BC›\\parallel ‹AD›$ và $‹OM›\\parallel ‹SD›$ (đường trung bình tam giác $‹SBD›$) nên $(‹OMN›)\\parallel(‹SAD›)$."),
+    ("Cho tứ diện $‹ABCD›$. Gọi $‹M›$, $‹N›$, $‹P›$ lần lượt là trung điểm của $‹AB›$, $‹AC›$, $‹AD›$. Mặt phẳng đi qua $‹M›$ và song song với $(‹BCD›)$ là",
+     "$(‹MNP›)$", ["$(‹MCD›)$", "$(‹NBD›)$", "$(‹PBC›)$", "$(‹MND›)$", "$(‹MPC›)$"],
+     "$‹MN›\\parallel ‹BC›$, $‹MP›\\parallel ‹BD›$ (các đường trung bình) nên $(‹MNP›)\\parallel(‹BCD›)$."),
+    ("Cho hình hộp $‹ABCD›.‹A'B'C'D'›$. Mặt phẳng đi qua $‹C›$ và song song với $(‹A'BD›)$ là",
+     "$(‹CB'D'›)$", ["$(‹CA'B'›)$", "$(‹CBD'›)$", "$(‹CC'A'›)$", "$(‹CB'D›)$", "$(‹CA'D'›)$"],
+     "$‹B'D'›\\parallel ‹BD›$ và $‹CD'›\\parallel ‹BA'›$ nên $(‹CB'D'›)\\parallel(‹A'BD›)$."),
+    ("Cho hình lăng trụ $‹ABC›.‹A'B'C'›$. Gọi $‹M›$, $‹N›$, $‹P›$ lần lượt là trung điểm của $‹AA'›$, $‹BB'›$, $‹CC'›$. Mặt phẳng đi qua $‹M›$ và song song với $(‹ABC›)$ là",
+     "$(‹MNP›)$", ["$(‹MNC›)$", "$(‹MBC›)$", "$(‹A'BC›)$", "$(‹MB'C'›)$", "$(‹MNC'›)$"],
+     "$‹MN›\\parallel ‹AB›$, $‹MP›\\parallel ‹AC›$ nên $(‹MNP›)\\parallel(‹ABC›)$."),
+    ("Cho hình hộp $‹ABCD›.‹A'B'C'D'›$. Mặt phẳng đi qua $‹A'›$ và song song với $(‹ACD'›)$ là",
+     "$(‹A'C'B›)$", ["$(‹A'CD›)$", "$(‹A'BD›)$", "$(‹A'B'C›)$", "$(‹A'C'D›)$", "$(‹A'AC›)$"],
+     "$‹A'C'›\\parallel ‹AC›$ và $‹BC'›\\parallel ‹AD'›$ nên $(‹A'C'B›)\\parallel(‹ACD'›)$."),
+]

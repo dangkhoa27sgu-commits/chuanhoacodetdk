@@ -34,7 +34,7 @@ def C(n, k):
 
 def ly_thuyet(r, bo):
     de, dung, sai, lg = r.chon(bo)
-    return TN(de, dung, sai, lg, bao=False)
+    return TN(de, dung, r.tron(sai), lg, bao=False)
 
 
 # ================================================================ BÀI 1 — BIẾN CỐ GIAO, QUY TẮC NHÂN
@@ -42,14 +42,23 @@ def ly_thuyet(r, bo):
 def lt_giao(r):
     bo = [
         ("Cho $A$, $B$ là hai biến cố độc lập. Khẳng định nào sau đây đúng?", "$P(AB)=P(A)\\cdot P(B)$",
-         ["$P(AB)=P(A)+P(B)$", "$P(A\\cup B)=P(A)\\cdot P(B)$", "$P(AB)=P(A)+P(B)-1$"], "Quy tắc nhân cho hai biến cố độc lập: $P(AB)=P(A)P(B)$."),
-        ("Biến cố giao của hai biến cố $A$ và $B$ là biến cố", "“Cả $A$ và $B$ đều xảy ra”", ["“$A$ hoặc $B$ xảy ra”", "“$A$ xảy ra nhưng $B$ không xảy ra”", "“Không biến cố nào xảy ra”"],
+         ["$P(AB)=P(A)+P(B)$", "$P(A\\cup B)=P(A)\\cdot P(B)$", "$P(AB)=P(A)+P(B)-1$", "$P(AB)=0$", "$P(AB)=\\dfrac{P(A)}{P(B)}$"],
+         "Quy tắc nhân cho hai biến cố độc lập: $P(AB)=P(A)P(B)$."),
+        ("Biến cố giao của hai biến cố $A$ và $B$ là biến cố", "“Cả $A$ và $B$ đều xảy ra”",
+         ["“$A$ hoặc $B$ xảy ra”", "“$A$ xảy ra nhưng $B$ không xảy ra”", "“Không biến cố nào xảy ra”", "“Có đúng một trong hai biến cố xảy ra”", "“$B$ xảy ra nhưng $A$ không xảy ra”"],
          "Biến cố giao $AB$ xảy ra khi và chỉ khi cả $A$ và $B$ cùng xảy ra."),
         ("Hai biến cố $A$ và $B$ được gọi là độc lập nếu", "việc xảy ra hay không xảy ra của biến cố này không làm ảnh hưởng tới xác suất xảy ra của biến cố kia",
-         ["$A$ và $B$ không đồng thời xảy ra", "$P(A)+P(B)=1$", "$A\\cup B$ là biến cố chắc chắn"], "Theo định nghĩa hai biến cố độc lập."),
+         ["$A$ và $B$ không đồng thời xảy ra", "$P(A)+P(B)=1$", "$A\\cup B$ là biến cố chắc chắn", "$A$ xảy ra thì $B$ không xảy ra", "$P(A)=P(B)$"],
+         "Theo định nghĩa hai biến cố độc lập."),
         ("Cho $A$, $B$ là hai biến cố độc lập. Khẳng định nào sau đây sai?", "$A$ và $\\overline{A}$ độc lập",
-         ["$A$ và $\\overline{B}$ độc lập", "$\\overline{A}$ và $B$ độc lập", "$\\overline{A}$ và $\\overline{B}$ độc lập"],
+         ["$A$ và $\\overline{B}$ độc lập", "$\\overline{A}$ và $B$ độc lập", "$\\overline{A}$ và $\\overline{B}$ độc lập", "$P(AB)=P(A)P(B)$", "$P\\left(A\\overline{B}\\right)=P(A)P\\left(\\overline{B}\\right)$"],
          "Nếu $A$, $B$ độc lập thì các cặp $A$ và $\\overline{B}$, $\\overline{A}$ và $B$, $\\overline{A}$ và $\\overline{B}$ cũng độc lập; còn $A$ và $\\overline{A}$ nói chung không độc lập."),
+        ("Cho $A$, $B$ là hai biến cố độc lập. Xác suất để cả $A$ và $B$ đều không xảy ra là", "$\\left[1-P(A)\\right]\\left[1-P(B)\\right]$",
+         ["$1-P(A)P(B)$", "$1-P(A)-P(B)$", "$P(A)P(B)$", "$\\left[1-P(A)\\right]+\\left[1-P(B)\\right]$", "$1-\\left[P(A)+P(B)\\right]P(A)P(B)$"],
+         "$\\overline{A}$, $\\overline{B}$ độc lập nên $P\\left(\\overline{A}\\,\\overline{B}\\right)=P\\left(\\overline{A}\\right)P\\left(\\overline{B}\\right)$."),
+        ("Cho $A$, $B$ là hai biến cố độc lập. Xác suất để có ít nhất một trong hai biến cố xảy ra là", "$1-\\left[1-P(A)\\right]\\left[1-P(B)\\right]$",
+         ["$P(A)P(B)$", "$P(A)+P(B)$", "$\\left[1-P(A)\\right]\\left[1-P(B)\\right]$", "$1-P(A)P(B)$", "$P(A)+P(B)+P(A)P(B)$"],
+         "Biến cố đối của “ít nhất một xảy ra” là “cả hai không xảy ra”."),
     ]
     return ly_thuyet(r, bo)
 
@@ -147,13 +156,23 @@ def so_do_cay(r):
 def lt_hop(r):
     bo = [
         ("Cho $A$, $B$ là hai biến cố xung khắc. Khẳng định nào sau đây đúng?", "$P(A\\cup B)=P(A)+P(B)$",
-         ["$P(A\\cup B)=P(A)\\cdot P(B)$", "$P(A\\cup B)=P(A)+P(B)-P(A)P(B)$", "$P(A\\cup B)=1$"], "Quy tắc cộng cho hai biến cố xung khắc."),
+         ["$P(A\\cup B)=P(A)\\cdot P(B)$", "$P(A\\cup B)=P(A)+P(B)-P(A)P(B)$", "$P(A\\cup B)=1$", "$P(A\\cup B)=P(A)-P(B)$", "$P(AB)=P(A)P(B)$"],
+         "Quy tắc cộng cho hai biến cố xung khắc."),
         ("Cho $A$, $B$ là hai biến cố bất kì. Khẳng định nào sau đây đúng?", "$P(A\\cup B)=P(A)+P(B)-P(AB)$",
-         ["$P(A\\cup B)=P(A)+P(B)$", "$P(A\\cup B)=P(A)+P(B)+P(AB)$", "$P(A\\cup B)=P(A)P(B)$"], "Công thức cộng xác suất."),
-        ("Hai biến cố $A$ và $B$ được gọi là xung khắc nếu", "$A$ và $B$ không đồng thời xảy ra", ["$A$ và $B$ độc lập", "$P(A)+P(B)=1$", "$A$ xảy ra thì $B$ xảy ra"],
+         ["$P(A\\cup B)=P(A)+P(B)$", "$P(A\\cup B)=P(A)+P(B)+P(AB)$", "$P(A\\cup B)=P(A)P(B)$", "$P(A\\cup B)=1-P(AB)$", "$P(A\\cup B)=P(A)+P(B)-2P(AB)$"],
+         "Công thức cộng xác suất."),
+        ("Hai biến cố $A$ và $B$ được gọi là xung khắc nếu", "$A$ và $B$ không đồng thời xảy ra",
+         ["$A$ và $B$ độc lập", "$P(A)+P(B)=1$", "$A$ xảy ra thì $B$ xảy ra", "$P(A)=P(B)$", "$A\\cup B$ là biến cố chắc chắn"],
          "Theo định nghĩa hai biến cố xung khắc."),
-        ("Biến cố hợp của hai biến cố $A$ và $B$ là biến cố", "“$A$ hoặc $B$ xảy ra”", ["“Cả $A$ và $B$ đều xảy ra”", "“Chỉ $A$ xảy ra”", "“Cả $A$ và $B$ đều không xảy ra”"],
+        ("Biến cố hợp của hai biến cố $A$ và $B$ là biến cố", "“$A$ hoặc $B$ xảy ra”",
+         ["“Cả $A$ và $B$ đều xảy ra”", "“Chỉ $A$ xảy ra”", "“Cả $A$ và $B$ đều không xảy ra”", "“Chỉ $B$ xảy ra”", "“$A$ xảy ra thì $B$ xảy ra”"],
          "Biến cố hợp $A\\cup B$ xảy ra khi có ít nhất một trong hai biến cố xảy ra."),
+        ("Cho biến cố $A$ và biến cố đối $\\overline{A}$. Khẳng định nào sau đây đúng?", "$P\\left(\\overline{A}\\right)=1-P(A)$",
+         ["$P\\left(\\overline{A}\\right)=P(A)$", "$P\\left(\\overline{A}\\right)=1+P(A)$", "$P\\left(\\overline{A}\\right)=-P(A)$", "$P\\left(\\overline{A}\\right)=\\dfrac{1}{P(A)}$",
+          "$P(A)+P\\left(\\overline{A}\\right)=0$"], "$A$ và $\\overline{A}$ xung khắc, hợp là biến cố chắc chắn nên $P(A)+P(\\overline{A})=1$."),
+        ("Cho $A$, $B$, $C$ là ba biến cố đôi một xung khắc. Khẳng định nào sau đây đúng?", "$P(A\\cup B\\cup C)=P(A)+P(B)+P(C)$",
+         ["$P(A\\cup B\\cup C)=P(A)P(B)P(C)$", "$P(A\\cup B\\cup C)=1$", "$P(A\\cup B\\cup C)=P(A)+P(B)+P(C)-1$", "$P(ABC)=P(A)P(B)P(C)$", "$P(A\\cup B\\cup C)=0$"],
+         "Quy tắc cộng mở rộng cho các biến cố đôi một xung khắc."),
     ]
     return ly_thuyet(r, bo)
 

@@ -32,17 +32,27 @@ def gan(p, n):
 # ================================================================ BÀI 1
 @dang("2D6-1-1", muc="N", loai="tn", ten="Công thức xác suất có điều kiện")
 def ct_dieu_kien(r):
-    if r.dung():
-        de = r"Cho hai biến cố $A$ và $B$ với $P(B)>0$. Xác suất của biến cố $A$ với điều kiện biến cố $B$ đã xảy ra được tính theo công thức"
-        dung = "P(A|B)=\\dfrac{P(AB)}{P(B)}"
-        sai = ["P(A|B)=\\dfrac{P(AB)}{P(A)}", "P(A|B)=P(A)\\cdot P(B)", "P(A|B)=\\dfrac{P(A)}{P(B)}"]
-        lg = "Theo định nghĩa: $P(A|B)=\\dfrac{P(AB)}{P(B)}$."
-    else:
-        de = r"Cho hai biến cố $A$ và $B$ với $0<P(A)<1$. Công thức nhân xác suất nào sau đây đúng?"
-        dung = "P(AB)=P(A)\\cdot P(B|A)"
-        sai = ["P(AB)=P(A)\\cdot P(A|B)", "P(AB)=P(B)\\cdot P(B|A)", "P(AB)=P(A)+P(B|A)"]
-        lg = "Từ định nghĩa xác suất có điều kiện: $P(B|A)=\\dfrac{P(AB)}{P(A)}\\Rightarrow P(AB)=P(A)\\cdot P(B|A)$."
-    return TN(de, dung, sai, lg)
+    bo = [
+        (r"Cho hai biến cố $A$ và $B$ với $P(B)>0$. Xác suất của biến cố $A$ với điều kiện biến cố $B$ đã xảy ra được tính theo công thức",
+         "P(A|B)=\\dfrac{P(AB)}{P(B)}",
+         ["P(A|B)=\\dfrac{P(AB)}{P(A)}", "P(A|B)=P(A)\\cdot P(B)", "P(A|B)=\\dfrac{P(A)}{P(B)}", "P(A|B)=\\dfrac{P(B)}{P(AB)}", "P(A|B)=P(AB)\\cdot P(B)"],
+         "Theo định nghĩa: $P(A|B)=\\dfrac{P(AB)}{P(B)}$."),
+        (r"Cho hai biến cố $A$ và $B$ với $P(A)>0$. Xác suất của biến cố $B$ với điều kiện biến cố $A$ đã xảy ra được tính theo công thức",
+         "P(B|A)=\\dfrac{P(AB)}{P(A)}",
+         ["P(B|A)=\\dfrac{P(AB)}{P(B)}", "P(B|A)=P(A)\\cdot P(B)", "P(B|A)=\\dfrac{P(B)}{P(A)}", "P(B|A)=\\dfrac{P(A)}{P(AB)}", "P(B|A)=1-P(A|B)"],
+         "Theo định nghĩa: $P(B|A)=\\dfrac{P(AB)}{P(A)}$."),
+        (r"Cho hai biến cố $A$ và $B$ với $0<P(A)<1$. Công thức nhân xác suất nào sau đây đúng?", "P(AB)=P(A)\\cdot P(B|A)",
+         ["P(AB)=P(A)\\cdot P(A|B)", "P(AB)=P(B)\\cdot P(B|A)", "P(AB)=P(A)+P(B|A)", "P(AB)=\\dfrac{P(B|A)}{P(A)}", "P(AB)=P(A|B)\\cdot P(B|A)"],
+         "Từ định nghĩa: $P(B|A)=\\dfrac{P(AB)}{P(A)}\\Rightarrow P(AB)=P(A)\\cdot P(B|A)$."),
+        (r"Cho hai biến cố độc lập $A$, $B$ với $P(B)>0$. Khẳng định nào sau đây đúng?", "P(A|B)=P(A)",
+         ["P(A|B)=P(B)", "P(A|B)=P(A)P(B)", "P(A|B)=0", "P(A|B)=1", "P(A|B)=\\dfrac{P(A)}{P(B)}"],
+         "$A$, $B$ độc lập nên $P(AB)=P(A)P(B)$, do đó $P(A|B)=\\dfrac{P(A)P(B)}{P(B)}=P(A)$."),
+        (r"Cho hai biến cố $A$ và $B$ với $P(B)>0$. Khẳng định nào sau đây đúng?", "P(\\overline{A}|B)=1-P(A|B)",
+         ["P(\\overline{A}|B)=1-P(A)", "P(\\overline{A}|B)=P(A|\\overline{B})", "P(\\overline{A}|B)=1+P(A|B)", "P(\\overline{A}|B)=P(A|B)", "P(\\overline{A}|B)=1-P(B|A)"],
+         "Với điều kiện $B$ đã xảy ra, $A$ và $\\overline{A}$ là hai biến cố đối nên $P(A|B)+P(\\overline{A}|B)=1$."),
+    ]
+    de, dung, sai, lg = r.chon(bo)
+    return TN(de, dung, r.tron(sai), lg)
 
 
 @dang("2D6-1-2", muc="H", loai="tn", ten="Tính P(A|B) bằng công thức")
@@ -149,17 +159,26 @@ def ds_bang(r):
 # ================================================================ BÀI 2
 @dang("2D6-2-1", muc="N", loai="tn", ten="Công thức xác suất toàn phần, công thức Bayes")
 def ct_toan_phan(r):
-    if r.dung():
-        de = r"Cho hai biến cố $A$, $B$ với $0<P(B)<1$. Công thức xác suất toàn phần là"
-        dung = "P(A)=P(B)\\cdot P(A|B)+P(\\overline{B})\\cdot P(A|\\overline{B})"
-        sai = ["P(A)=P(B)\\cdot P(A|B)+P(\\overline{B})\\cdot P(A|B)", "P(A)=P(A|B)+P(A|\\overline{B})", "P(A)=P(B)\\cdot P(B|A)+P(\\overline{B})\\cdot P(\\overline{B}|A)"]
-        lg = "Công thức xác suất toàn phần: $" + dung + "$."
-    else:
-        de = r"Cho hai biến cố $A$, $B$ với $P(A)>0$, $P(B)>0$. Công thức Bayes là"
-        dung = "P(B|A)=\\dfrac{P(B)\\cdot P(A|B)}{P(A)}"
-        sai = ["P(B|A)=\\dfrac{P(A)\\cdot P(A|B)}{P(B)}", "P(B|A)=\\dfrac{P(B)\\cdot P(A)}{P(A|B)}", "P(B|A)=P(B)\\cdot P(A|B)"]
-        lg = "Công thức Bayes: $" + dung + "$."
-    return TN(de, dung, sai, lg)
+    TP = "P(B)\\cdot P(A|B)+P(\\overline{B})\\cdot P(A|\\overline{B})"
+    bo = [
+        (r"Cho hai biến cố $A$, $B$ với $0<P(B)<1$. Công thức xác suất toàn phần là", "P(A)=" + TP,
+         ["P(A)=P(B)\\cdot P(A|B)+P(\\overline{B})\\cdot P(A|B)", "P(A)=P(A|B)+P(A|\\overline{B})", "P(A)=P(B)\\cdot P(B|A)+P(\\overline{B})\\cdot P(\\overline{B}|A)",
+          "P(A)=P(B)\\cdot P(A|B)-P(\\overline{B})\\cdot P(A|\\overline{B})", "P(A)=P(A|B)\\cdot P(A|\\overline{B})"],
+         "Công thức xác suất toàn phần: $P(A)=" + TP + "$."),
+        (r"Cho hai biến cố $A$, $B$ với $P(A)>0$, $P(B)>0$. Công thức Bayes là", "P(B|A)=\\dfrac{P(B)\\cdot P(A|B)}{P(A)}",
+         ["P(B|A)=\\dfrac{P(A)\\cdot P(A|B)}{P(B)}", "P(B|A)=\\dfrac{P(B)\\cdot P(A)}{P(A|B)}", "P(B|A)=P(B)\\cdot P(A|B)", "P(B|A)=\\dfrac{P(A|B)}{P(A)}",
+          "P(B|A)=\\dfrac{P(A)\\cdot P(B|A)}{P(B)}"],
+         "Công thức Bayes: $P(B|A)=\\dfrac{P(B)\\cdot P(A|B)}{P(A)}$."),
+        (r"Cho hai biến cố $A$, $B$ với $P(A)>0$ và $0<P(B)<1$. Công thức Bayes có thể viết dưới dạng", "P(B|A)=\\dfrac{P(B)\\cdot P(A|B)}{" + TP + "}",
+         ["P(B|A)=\\dfrac{P(A|B)}{" + TP + "}", "P(B|A)=\\dfrac{P(B)\\cdot P(A|B)}{P(A|B)+P(A|\\overline{B})}", "P(B|A)=\\dfrac{P(\\overline{B})\\cdot P(A|\\overline{B})}{" + TP + "}",
+          "P(B|A)=\\dfrac{" + TP + "}{P(B)\\cdot P(A|B)}", "P(B|A)=P(B)\\cdot P(A|B)+P(\\overline{B})"],
+         "Thay $P(A)$ trong công thức Bayes bởi công thức xác suất toàn phần."),
+        (r"Cho hai biến cố $A$, $B$ với $0<P(B)<1$, $P(A)>0$. Khẳng định nào sau đây đúng?", "P(B|A)+P(\\overline{B}|A)=1",
+         ["P(B|A)+P(B|\\overline{A})=1", "P(A|B)+P(A|\\overline{B})=1", "P(B|A)=P(A|B)", "P(B|A)+P(\\overline{B}|A)=P(A)", "P(B|A)\\cdot P(\\overline{B}|A)=1"],
+         "Khi $A$ đã xảy ra, $B$ và $\\overline{B}$ là hai biến cố đối nên $P(B|A)+P(\\overline{B}|A)=1$."),
+    ]
+    de, dung, sai, lg = r.chon(bo)
+    return TN(de, dung, r.tron(sai), lg)
 
 
 def hai_nguon(r):

@@ -70,11 +70,28 @@ ten_dang("2H5-1-7", "Toán thực tế áp dụng phương trình mặt phẳng"
 @dang("2H5-1-1", muc="N", loai="tn", ten="Phương trình mặt phẳng toạ độ")
 def mp_toa_do(r):
     k = r.chon(["Oxy", "Oyz", "Oxz"])
-    pt = {"Oxy": "z=0", "Oyz": "x=0", "Oxz": "y=0"}
-    sai = [pt[x] for x in pt if x != k] + ["x+y+z=0"]
-    de = OXYZ + T(r"mặt phẳng $(@k)$ có phương trình là", k=k)
-    lg = T(r"Mặt phẳng $(@k)$ gồm các điểm có @t bằng $0$ nên có phương trình $@p$.", k=k, t={"Oxy": "cao độ", "Oyz": "hoành độ", "Oxz": "tung độ"}[k], p=pt[k])
-    return TN(de, pt[k], sai, lg)
+    bien = {"Oxy": "z", "Oyz": "x", "Oxz": "y"}
+    tdo = {"Oxy": "cao độ", "Oyz": "hoành độ", "Oxz": "tung độ"}
+    kieu = r.chon([0, 1, 1, 2])
+    if kieu == 0:
+        pt = {x: "%s=0" % bien[x] for x in bien}
+        de = OXYZ + T(r"mặt phẳng $(@k)$ có phương trình là", k=k)
+        lg = T(r"Mặt phẳng $(@k)$ gồm các điểm có @t bằng $0$ nên có phương trình $@p$.", k=k, t=tdo[k], p=pt[k])
+        return TN(de, pt[k], r.tron([pt[x] for x in pt if x != k] + ["x+y+z=0", "x+y=0", "x=y=0"]), lg)
+    M = [r.so(-9, 9, khac0=True) for _ in range(3)]
+    i = "xyz".index(bien[k])
+    if kieu == 1:
+        dung = "%s=%d" % (bien[k], M[i])
+        sai = ["%s=%d" % (c, M[j]) for j, c in enumerate("xyz") if j != i] + ["%s=%d" % (bien[k], -M[i]), "%s=0" % bien[k], "x+y+z=%d" % sum(M)]
+        de = OXYZ + T(r"mặt phẳng đi qua điểm $M@m$ và song song với mặt phẳng $(@k)$ có phương trình là", m=td(M), k=k)
+        lg = T(r"Mặt phẳng song song với $(@k)$ có dạng $@b=c$; đi qua $M$ nên $@d$.", k=k, b=bien[k], d=dung)
+        return TN(de, dung, r.tron(sai), lg)
+    ten = {"x": "Ox", "y": "Oy", "z": "Oz"}[bien[k]]
+    dung = "%s=%d" % (bien[k], M[i])
+    sai = ["%s=%d" % (c, M[j]) for j, c in enumerate("xyz") if j != i] + ["%s=%d" % (bien[k], -M[i]), "%s=0" % bien[k], "x+y+z=%d" % sum(M)]
+    de = OXYZ + T(r"mặt phẳng đi qua điểm $M@m$ và vuông góc với trục $@t$ có phương trình là", m=td(M), t=ten)
+    lg = T(r"Mặt phẳng vuông góc với trục $@t$ nhận vectơ đơn vị của trục làm vectơ pháp tuyến nên có dạng $@b=c$; đi qua $M$ nên $@d$.", t=ten, b=bien[k], d=dung)
+    return TN(de, dung, r.tron(sai), lg)
 
 
 @dang("2H5-1-1", muc="N", loai="tn", ten="Nhận biết phương trình mặt phẳng")
@@ -365,17 +382,24 @@ def truc_toa_do(r):
     ten = ["Ox", "Oy", "Oz"][k]
     u = [0, 0, 0]
     u[k] = 1
-    dung = dt_tham_so((0, 0, 0), u)
+    if r.dung(0.4):
+        M = (0, 0, 0)
+        de = OXYZ + T(r"trục $@t$ có phương trình tham số là", t=ten)
+        lg = T(r"Trục $@t$ đi qua $O(0;0;0)$ và có vectơ chỉ phương $@u$.", t=ten, u=td(u))
+    else:
+        M = tuple(r.so(-9, 9, khac0=True) for _ in range(3))
+        de = OXYZ + T(r"đường thẳng đi qua điểm $M@m$ và song song với trục $@t$ có phương trình tham số là", m=td(M), t=ten)
+        lg = T(r"Đường thẳng song song với trục $@t$ nhận $@u$ làm vectơ chỉ phương, đi qua $M@m$.", t=ten, u=td(u), m=td(M))
+    dung = dt_tham_so(M, u)
     sai = []
     for j in range(3):
         if j != k:
             v = [0, 0, 0]
             v[j] = 1
-            sai.append(dt_tham_so((0, 0, 0), v))
-    sai.append(dt_tham_so((0, 0, 0), (1, 1, 1)))
-    de = OXYZ + T(r"trục $@t$ có phương trình tham số là", t=ten)
-    lg = T(r"Trục $@t$ đi qua $O(0;0;0)$ và có vectơ chỉ phương $@u$.", t=ten, u=td(u))
-    return TN(de, "$" + dung + "$", ["$" + s + "$" for s in sai], lg, bao=False)
+            sai.append(dt_tham_so(M, v))
+    sai += [dt_tham_so(M, (1, 1, 1)), dt_tham_so(tuple(-x for x in M), u) if any(M) else dt_tham_so((1, 1, 1), u), dt_tham_so(u, M) if any(M) else dt_tham_so((0, 0, 0), (1, 0, 1))]
+    sai = [s for s in sai if s != dung]
+    return TN(de, "$" + dung + "$", ["$" + s + "$" for s in r.tron(sai)], lg, bao=False)
 
 
 @dang("2H5-2-1", muc="N", loai="tn", ten="Điểm thuộc đường thẳng")
@@ -730,15 +754,28 @@ def phu_song(r):
 
 @dang("2H5-3-4", muc="H", loai="tln", ten="Quả bóng tiếp xúc mặt đất và tường")
 def bong_goc_phong(r):
-    R = r.so(1, 9)
+    R = r.chon([F(k, 2) for k in range(2, 31)])
+    dv = r.chon(["dm", "cm"])
     I = (R, R, R)
-    hoi = r.chon(["tong", "kc"])
+    hoi = r.chon(["tong", "kc", "goc", "gan"])
+    mo = T(r"Gắn hệ trục $Oxyz$ vào góc phòng (đơn vị: @d) sao cho sàn nhà là mặt phẳng $(Oxy)$, hai bức tường là $(Oxz)$ và $(Oyz)$. Một quả bóng hình cầu bán kính $@R$ @d nằm ở góc phòng, tiếp xúc với sàn và cả hai bức tường.",
+           d=dv, R=tp(R))
     if hoi == "tong":
-        de = T(r"Gắn hệ trục $Oxyz$ vào góc phòng (đơn vị: dm) sao cho sàn nhà là mặt phẳng $(Oxy)$, hai bức tường là $(Oxz)$ và $(Oyz)$. Một quả bóng hình cầu bán kính $@R$ dm nằm ở góc phòng, tiếp xúc với sàn và cả hai bức tường. Tâm quả bóng là $I(a;b;c)$. Tính $a+b+c$.", R=R)
         kq = 3 * R
-        lg = T(r"Quả bóng tiếp xúc với ba mặt phẳng toạ độ nên khoảng cách từ tâm đến mỗi mặt bằng $@R$, tâm nằm trong phòng nên $I@i$. Vậy $a+b+c=@kq$.", R=R, i=td(I), kq=kq)
+        de = mo + " Tâm quả bóng là $I(a;b;c)$. Tính $a+b+c$."
+        lg = T(r"Quả bóng tiếp xúc với ba mặt phẳng toạ độ nên khoảng cách từ tâm đến mỗi mặt bằng $@R$, tâm nằm trong phòng nên $I@i$. Vậy $a+b+c=@k$.", R=tp(R), i=td([tp(R)] * 3), k=tp(kq))
         return TLN(de, kq, lg)
-    kq = math.sqrt(3) * R
-    de = T(r"Gắn hệ trục $Oxyz$ vào góc phòng (đơn vị: dm) sao cho sàn nhà là mặt phẳng $(Oxy)$, hai bức tường là $(Oxz)$ và $(Oyz)$. Một quả bóng hình cầu bán kính $@R$ dm nằm ở góc phòng, tiếp xúc với sàn và cả hai bức tường. Tính khoảng cách từ góc phòng $O$ đến tâm quả bóng (đơn vị: dm, \textit{làm tròn kết quả đến hàng phần mười}).", R=R)
-    lg = T(r"Tâm quả bóng là $I@i$, nên $OI=@R\sqrt{3}\approx @kq$ (dm).", i=td(I), R=R, kq=tp(kq, 1))
+    if hoi == "kc":
+        kq = math.sqrt(3) * float(R)
+        de = mo + T(r" Tính khoảng cách từ góc phòng $O$ đến tâm quả bóng (đơn vị: @d, \textit{làm tròn kết quả đến hàng phần mười}).", d=dv)
+        lg = T(r"Tâm quả bóng là $I@i$, nên $OI=@R\sqrt{3}\approx @k$ (@d).", i=td([tp(R)] * 3), R=tp(R), k=tp(kq, 1), d=dv)
+        return TLN(de, kq, lg, n=1)
+    if hoi == "goc":
+        kq = math.sqrt(2) * float(R)
+        de = mo + T(r" Tính khoảng cách từ tâm quả bóng đến đường giao tuyến của hai bức tường (trục $Oz$) (đơn vị: @d, \textit{làm tròn kết quả đến hàng phần mười}).", d=dv)
+        lg = T(r"Tâm $I@i$, hình chiếu của $I$ trên $Oz$ là $H(0;0;@R)$ nên $IH=\sqrt{@{R}^2+@{R}^2}=@R\sqrt{2}\approx @k$ (@d).", i=td([tp(R)] * 3), R=tp(R), k=tp(kq, 1), d=dv)
+        return TLN(de, kq, lg, n=1)
+    kq = (math.sqrt(3) - 1) * float(R)
+    de = mo + T(r" Tính khoảng cách ngắn nhất từ góc phòng $O$ đến một điểm trên mặt quả bóng (đơn vị: @d, \textit{làm tròn kết quả đến hàng phần mười}).", d=dv)
+    lg = T(r"Khoảng cách ngắn nhất bằng $OI-R=@R\sqrt{3}-@R\approx @k$ (@d).", R=tp(R), k=tp(kq, 1), d=dv)
     return TLN(de, kq, lg, n=1)
