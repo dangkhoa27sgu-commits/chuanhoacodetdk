@@ -8,7 +8,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 <title>KMath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="style.css?v=20261208k">
+<link rel="stylesheet" href="style.css?v=20261208l">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap">
@@ -1511,22 +1511,22 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 	</div>
 </section>
 <section class="manTab" id="tabTaoDe" role="tabpanel" aria-labelledby="nutTabTaoDe" hidden>
-	<div class="td">
-		<header class="mdDau">
+	<div class="td" data-nguon="nh">
+		<header class="mdDau tdDau">
 			<div class="mdDauTen">
 				<span class="mdDauIco tdIco" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
-				<div><h2>Tạo đề thi</h2><p>Chọn cấu trúc → bốc câu từ Ngân hàng → tạo nhiều mã đề → xuất .tex / Word (MathType) / đáp án / phiếu tô.</p></div>
+				<div><h2>Tạo đề thi</h2></div>
+			</div>
+			<div class="tdNguon" role="tablist" aria-label="Cách tạo đề">
+				<button type="button" role="tab" data-nguon="nh" aria-selected="true"><span class="tdNguonIco" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6.5c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V5.5M4.5 12v6.5c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V12"/></svg></span><span><b>Từ Ngân hàng</b><small>chọn dạng × mức</small></span></button>
+				<button type="button" role="tab" data-nguon="mt" aria-selected="false"><span class="tdNguonIco" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9h17M3.5 14.5h17M9 3.5v17"/></svg></span><span><b>Từ ma trận</b><small>nạp file Word</small></span></button>
 			</div>
 			<div class="mdDauNut"><span class="mdChip" id="tdKho">Ngân hàng: 0 câu</span></div>
 		</header>
-		<details class="mdThe mtKhung" id="mtKhung">
-			<summary><b>📋 Tạo đề theo ma trận</b><span>nạp file Word ma trận + bản đặc tả → web tổng kết dạng toán, loại câu, mức độ cần chuẩn bị → lấy câu từ Ngân hàng / Sinh đề theo dạng</span></summary>
-			<div id="mtThan" class="mtThan"></div>
-		</details>
 		<div class="tdThan">
 			<section class="tdTrai">
-				<details class="mdThe tdKhoi" open>
-					<summary><b>① Thông tin đề</b><span>sửa trực tiếp trên khung tiêu đề</span></summary>
+				<details class="mdThe tdKhoi tdBuoc">
+					<summary><i class="tdSo">1</i><b>Thông tin đề</b><em id="tdTomTD"></em></summary>
 					<div class="tdTD" aria-label="Khung tiêu đề đề thi">
 						<div class="tdTDTren">
 							<div class="tdTDTrai"><textarea id="tdDonVi" rows="2" spellcheck="false" aria-label="Đơn vị">BỘ GIÁO DỤC VÀ ĐÀO TẠO
@@ -1536,14 +1536,18 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 						<div class="tdTDDuoi"><div><b>Họ, tên thí sinh:</b> <span class="tdCham"></span><br><b>Số báo danh:</b> <span class="tdCham"></span></div><div class="tdTDMa">Mã đề: <b id="tdTDMa">101</b></div></div>
 					</div>
 				</details>
-				<details class="mdThe tdKhoi" open>
-					<summary><b>② Cấu trúc đề</b><span id="tdTongCau">0 câu</span></summary>
-					<div class="tdMauHang"><select class="mdO" id="tdMauCT" aria-label="Cấu trúc đã lưu"></select><button class="gtXoa" type="button" id="tdMauXoa" title="Xoá cấu trúc đang chọn">×</button><input class="mdO" id="tdMauTen" placeholder="Tên cấu trúc, vd: Đề KSCL lớp 12"><button class="vdNutNho" type="button" id="tdMauLuu">💾 Lưu cấu trúc</button><button class="vdNutNho" type="button" id="tdMoRong" aria-pressed="false" title="Mở rộng bảng cấu trúc">⤢ Mở rộng</button></div><p class="vdGhi tdGoiY">Mỗi phần: lọc Lớp › Phân môn › Chương › Bài › Mức, rồi gõ số câu muốn lấy ở từng <b>Dạng</b> × <b>Mức</b>. Gợi ý cấu trúc Bộ: Phần I 12 · Phần II 4 · Phần III 6.</p>
+				<details class="mdThe tdKhoi tdBuoc" data-che="nh" open>
+					<summary><i class="tdSo">2</i><b>Cấu trúc đề</b><em id="tdTongCau">0 câu</em></summary>
+					<div class="tdMauHang"><select class="mdO" id="tdMauCT" aria-label="Cấu trúc đã lưu"></select><button class="gtXoa" type="button" id="tdMauXoa" title="Xoá cấu trúc đang chọn">×</button><input class="mdO" id="tdMauTen" placeholder="Tên cấu trúc mới"><button class="vdNutNho" type="button" id="tdMauLuu" title="Lưu cấu trúc">💾 Lưu</button><button class="vdNutNho" type="button" id="tdMoRong" aria-pressed="false" title="Mở rộng bảng cấu trúc">⤢</button></div>
 					<div id="tdPhan"></div>
-					<button class="vdNutNho tdGio" type="button" id="tdGio">🧺 Thêm các câu trong Giỏ đề (<span id="tdSoGio">0</span>)</button>
+					<button class="vdNutNho tdGio" type="button" id="tdGio">🧺 Giỏ đề (<span id="tdSoGio">0</span>)</button>
 				</details>
-				<details class="mdThe tdKhoi" open>
-					<summary><b>③ Mã đề</b><span>đảo câu, đảo phương án</span></summary>
+				<details class="mdThe tdKhoi tdBuoc" data-che="mt" open>
+					<summary><i class="tdSo">2</i><b>Ma trận đề</b><em id="mtTong"></em></summary>
+					<div id="mtThan" class="mtThan"></div>
+				</details>
+				<details class="mdThe tdKhoi tdBuoc" open>
+					<summary><i class="tdSo">3</i><b>Mã đề</b><em id="tdTomMa"></em></summary>
 					<div class="tdLuoi">
 						<label><span>Số mã đề</span><input class="mdO" type="number" id="tdSoMa" min="1" max="24" value="4"></label>
 						<label><span>Mã đầu tiên</span><input class="mdO" type="number" id="tdMaDau" min="1" value="101"></label>
@@ -1552,18 +1556,19 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 						<label class="vdCong"><input type="checkbox" id="tdDaoCau" checked><i aria-hidden="true"></i>Đảo thứ tự câu trong mỗi phần</label>
 						<label class="vdCong"><input type="checkbox" id="tdDaoPA" checked><i aria-hidden="true"></i>Đảo phương án A–D</label>
 						<label class="vdCong"><input type="checkbox" id="tdDaoY"><i aria-hidden="true"></i>Đảo ý a–d (Đúng/Sai)</label>
-						<label class="vdCong tdDoiSo" title="Câu có mẫu đổi số (lưu trong Ngân hàng) sẽ mang bộ số khác ở mỗi mã — mã đầu giữ số gốc"><input type="checkbox" id="tdDoiSo"><i aria-hidden="true"></i>🔁 Đổi số cho từng mã đề <small>(câu có mẫu)</small></label>
+						<label class="vdCong tdDoiSo" title="Câu có mẫu đổi số sẽ mang bộ số khác ở mỗi mã — mã đầu giữ số gốc"><input type="checkbox" id="tdDoiSo"><i aria-hidden="true"></i>🔁 Đổi số cho từng mã đề</label>
 					</div>
 				</details>
 				<button class="gtBatDau tdTao" type="button" id="tdTao">🎲 Bốc câu & tạo đề</button>
-				<p class="vdGhi" id="tdTT"></p>
+				<p class="vdGhi tdTT" id="tdTT" aria-live="polite"></p>
 			</section>
 			<section class="tdPhai">
 				<div class="tdPhaiDau">
-					<div class="vt3Che tdThe" role="tablist"><button type="button" role="tab" data-xem="de" aria-selected="true">Xem đề</button><button type="button" role="tab" data-xem="cau" aria-selected="false">Danh sách câu</button><button type="button" role="tab" data-xem="da" aria-selected="false">Đáp án</button><button type="button" role="tab" data-xem="xuat" aria-selected="false">⚙ Tuỳ chọn xuất</button></div>
+					<div class="vt3Che tdThe" role="tablist"><button type="button" role="tab" data-xem="mt" data-che="mt" aria-selected="false">📋 Ma trận</button><button type="button" role="tab" data-xem="de" aria-selected="true">Xem đề</button><button type="button" role="tab" data-xem="cau" aria-selected="false">Danh sách câu</button><button type="button" role="tab" data-xem="da" aria-selected="false">Đáp án</button><button type="button" role="tab" data-xem="xuat" aria-selected="false">⚙ Xuất file</button></div>
 					<label class="tdChonMa">Mã đề <select class="mdO" id="tdMaXem"></select></label>
 				</div>
-				<div class="tdXem" id="tdXemDe"><div class="toDe tdGiay" id="tdGiay"><p class="mdTrong">Chọn cấu trúc rồi bấm <b>Bốc câu & tạo đề</b>. Đề xem trước sẽ hiện ở đây đúng như bản in, có cả hình vẽ.</p></div></div>
+				<div class="tdXem" id="tdXemMT" data-che="mt" hidden><div id="mtPhai" class="mtPhai"></div></div>
+				<div class="tdXem" id="tdXemDe"><div class="toDe tdGiay" id="tdGiay"><div class="tdRong"><span aria-hidden="true">📄</span><b>Chưa có đề</b></div></div></div>
 				<div class="tdXem" id="tdXemCau" hidden><ol class="tdDsCau" id="tdDsCau"></ol></div>
 				<div class="tdXem" id="tdXemDA" hidden><div class="tdDA" id="tdDA"></div></div>
 				<div class="tdXem" id="tdXemXuat" hidden>
@@ -1573,11 +1578,10 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 							<div class="txChips"><label class="vdCong"><input type="checkbox" id="txLG"><i aria-hidden="true"></i>Kèm lời giải</label><label class="vdCong"><input type="checkbox" id="txBang"><i aria-hidden="true"></i>Bảng đáp án cuối đề</label></div>
 							<label class="txChon"><span>Phiếu tô trắc nghiệm <small>(trang cuối mỗi file .tex, tô sẵn mã đề)</small></span><select class="mdO" id="txPhieu"><option value="">Không xuất phiếu tô</option><option value="tnm">Phiếu TNMarker</option><option value="azota">Phiếu Azota</option><option value="bgd">Phiếu Bộ Giáo dục (đen trắng)</option></select></label>
 						</section>
-						<section class="txKhoi"><h3>Bảng đáp án Excel</h3><div class="txChips" id="txXls"></div><p class="vdGhi">Đúng định dạng nhập đáp án của từng app chấm — mọi mã đề trong một file.</p></section>
-						<section class="txKhoi"><h3>Mã QR đáp án</h3><div class="txChips" id="txQR"></div><p class="vdGhi">Quét bằng app chấm để nạp đáp án mọi mã đề. Nên quét thử một lần trước khi dùng thật.</p></section>
+						<section class="txKhoi"><h3>Bảng đáp án Excel</h3><div class="txChips" id="txXls"></div></section>
+						<section class="txKhoi"><h3>Mã QR đáp án</h3><div class="txChips" id="txQR"></div></section>
 						<section class="txKhoi"><h3>Ma trận đề (Excel)</h3><div class="txChips"><label class="vdCong"><input type="checkbox" id="txMT"><i aria-hidden="true"></i>Xuất ma trận đề <small>(bài × phần × mức độ)</small></label><label class="vdCong"><input type="checkbox" id="txDT"><i aria-hidden="true"></i>Kèm bản đặc tả kĩ thuật</label></div>
-							<div class="txDiem" id="txDiem"></div>
-							<p class="vdGhi">Nhập điểm cả phần — web chia đều cho số câu (Đúng/Sai chia theo ý). Mỗi dòng là một bài, lấy theo ID của câu; cột <i>Số tiết</i> và <i>Yêu cầu cần đạt</i> để trống cho thầy cô điền; sửa số câu trong Excel thì tổng và điểm tự tính lại.</p></section>
+							<div class="txDiem" id="txDiem"></div></section>
 					</div>
 				</div>
 				<div class="tdXuat">
@@ -2057,9 +2061,9 @@ Lớp: ...</textarea></div>
 <script src="prompt-ai.js?v=20261206c"></script>
 <script src="tai-lieu.js?v=20261202d"></script>
 <script src="doi-chieu.js?v=20261206c"></script>
-<script src="sinhde.js?v=20261208k"></script>
-<script src="matran.js?v=20261208k"></script>
-<script src="app.js?v=20261208k"></script>
+<script src="sinhde.js?v=20261208l"></script>
+<script src="matran.js?v=20261208l"></script>
+<script src="app.js?v=20261208l"></script>
 
 </body>
 </html>

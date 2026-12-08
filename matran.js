@@ -223,11 +223,14 @@
 	const tenMa = m => { const C = A.QB.phanCay(A.QB.docCay()); return C.ten(m) || m; };
 
 	// ================= 5. GIAO DIỆN =================
+	// Trái (#mtThan, bước ② của tab Tạo đề): nạp file · tóm tắt · các lựa chọn. Phải (#mtPhai, thẻ "Ma trận"): Tổng kết · Gắn mã dạng.
 	const $ = id => document.getElementById(id);
-	const luu = () => { try { if (M) localStorage.setItem(LS, JSON.stringify(Object.assign({}, M, { _kq: undefined }))); else localStorage.removeItem(LS); } catch (e) { } };
+	const luu = () => { try { if (M) localStorage.setItem(LS, JSON.stringify(M)); else localStorage.removeItem(LS); } catch (e) { } };
 	const ganDaLuu = () => { try { return JSON.parse(localStorage.getItem(LS_GAN) || "{}"); } catch (e) { return {}; } };
 	const ghiGan = () => { const g = ganDaLuu(); M.dong.forEach((d, i) => { if (M.gan[i] && M.ganTay && M.ganTay[i]) g[chuan(d.ten)] = M.gan[i]; }); try { localStorage.setItem(LS_GAN, JSON.stringify(g)); } catch (e) { } };
-	function tt(m, loi) { const e = $("mtTT"); if (e) { e.textContent = m || ""; e.classList.toggle("loi", !!loi); } }
+	function tt(m, loi) { const e = $("tdTT"); if (e) { e.textContent = m || ""; e.classList.toggle("loi", !!loi); } }
+	const cay = () => A.QB.phanCay(A.QB.docCay());
+	const boSo = s => String(s || "").replace(/^(Bài|Dạng|Chương)\s+\d+\.\s*/, "");
 	function ganTuDong() {
 		const g = ganDaLuu(); M.gan = M.gan || {}; M.ganTay = M.ganTay || {}; M.ganNguon = M.ganNguon || {};
 		M.dong.forEach((d, i) => { if (M.gan[i]) return; const k = chuan(d.ten); if (g[k]) { M.gan[i] = g[k]; M.ganNguon[i] = "nho"; return; } const r = goiYMa(d.ten); if (r.length) { M.gan[i] = r; M.ganNguon[i] = "luat"; } });
@@ -235,23 +238,23 @@
 	function moModel(mt, dt, tenMT, tenDT) {
 		const tatCa = mt.tieuDe.concat(mt.sau).join(" "), L = docLuat(mt.sau.concat(dt ? dt.sau : []));
 		M = { ten: (mt.tieuDe.join(" · ") || tenMT || "Ma trận").replace(/\s+/g, " ").slice(0, 160), tep: [tenMT, tenDT].filter(Boolean), lop: lopTu(tatCa + " " + tenMT),
-			dong: mt.dong, o: mt.o, kiem: mt.kiem, coLoai: mt.coLoai, luat: mt.coLoai ? {} : L.luat, luatNguon: mt.coLoai ? [] : L.nguon, ghiChu: mt.sau.slice(0, 8), diemTN: L.diemTN,
+			dong: mt.dong, o: mt.o, kiem: mt.kiem, coLoai: mt.coLoai, luat: mt.coLoai ? {} : L.luat, luatNguon: mt.coLoai ? [] : L.nguon, diemTN: L.diemTN,
 			dt: dt ? { dong: dt.dong, o: dt.o, coLoai: dt.coLoai, kiem: dt.kiem } : null, gan: {}, ganTay: {}, ganNguon: {}, dsMuc: {} };
 		const ds = M.o.filter(x => (x.loai || M.luat[x.muc]) === "ds"), tongDS = ds.reduce((s, x) => s + x.n, 0);
 		M.donViDS = ds.some(x => x.y) || (tongDS >= 8 && tongDS % 4 === 0) ? "y" : "cau";
 		if (!M.dong.some(d => d.chibao) && dt) M.dong.forEach(d => { const x = dt.dong.find(z => chuan(z.ten) === chuan(d.ten)); if (x) d.chibao = x.chibao; });
-		M.lech = soSanh(M); ganTuDong(); KQ = null; luu(); veTatCa(); napBank().then(veTatCa).catch(() => { }); napDM().catch(() => { });
+		M.lech = soSanh(M); ganTuDong(); KQ = null; luu(); veTatCa(); if (A.TD && A.TD.xem) A.TD.xem("mt");
+		napBank().then(veTatCa).catch(() => { }); napDM().catch(() => { });
 	}
 	async function napTep() {
 		const fM = $("mtTepMT").files[0], fD = $("mtTepDT").files[0];
-		$("mtTenMT").textContent = fM ? fM.name : "chưa chọn"; $("mtTenDT").textContent = fD ? fD.name : "chưa chọn (không bắt buộc)";
-		if (!fM) return;
-		tt("Đang đọc file Word…");
+		if (!fM) { veTep(); if (fD) tt("Chọn thêm file ma trận.", true); return; }
+		tt("Đang đọc file…");
 		try {
-			const mt = hieuTep(await docDocx(fM)); if (!mt) throw new Error("Không tìm thấy bảng ma trận trong " + fM.name + " (cần các cột Nhận biết / Thông hiểu / Vận dụng …)");
-			let dt = null; if (fD) { dt = hieuTep(await docDocx(fD)); if (!dt) tt("⚠ Không đọc được bảng trong file đặc tả — chỉ dùng ma trận.", true); }
+			const mt = hieuTep(await docDocx(fM)); if (!mt) throw new Error("không thấy bảng ma trận trong " + fM.name);
+			let dt = null; if (fD) dt = hieuTep(await docDocx(fD));
 			moModel(mt, dt, fM.name, fD && fD.name);
-			tt("✓ Đã đọc " + fM.name + (dt ? " + " + fD.name : "") + ". Kiểm tra mục ②, ③ rồi lấy câu ở mục ⑤.");
+			tt(fD && !dt ? "⚠ Không đọc được bảng trong file đặc tả." : "", fD && !dt);
 		} catch (e) { tt("Lỗi đọc file: " + (e.message || e), true); }
 	}
 	// mẫu có sẵn: Ma trận KTĐK cuối HK I Toán 12 — Sở GDĐT TP.HCM (2026–2027): 12 TN · 4 Đ/S · 6 TLN
@@ -264,133 +267,130 @@
 		c(0, "tn", "N", 2, ["C1", "C2"]); c(0, "tn", "H", 1, ["C11"]); c(1, "tn", "N", 1, ["C3"]); c(2, "tn", "N", 1, ["C4"]); c(3, "tn", "N", 1, ["C5"]); c(4, "tn", "N", 1, ["C6"]); c(5, "tn", "N", 1, ["C7"]); c(6, "tn", "H", 1, ["C12"]); c(7, "tn", "N", 2, ["C8", "C9"]); c(8, "tn", "N", 1, ["C10"]);
 		c(0, "ds", "N", 2, ["1a", "1b"]); c(0, "ds", "H", 2, ["1c", "1d"]); c(1, "ds", "N", 2, ["2a", "2b"]); c(1, "ds", "H", 1, ["2c"]); c(1, "ds", "V", 1, ["2d"]); c(4, "ds", "N", 2, ["3a", "3b"]); c(4, "ds", "H", 1, ["3c"]); c(4, "ds", "V", 1, ["3d"]); c(7, "ds", "N", 2, ["4a", "4b"]); c(7, "ds", "H", 2, ["4c", "4d"]);
 		c(0, "tln", "H", 1, ["C1"]); c(1, "tln", "V", 1, ["C2"]); c(1, "tln", "C", 1, ["C3"]); c(4, "tln", "H", 1, ["C4"]); c(4, "tln", "C", 1, ["C5"]); c(7, "tln", "H", 1, ["C6"]);
-		const mt = { dong, o, kiem: [], coLoai: true, tieuDe: ["MA TRẬN ĐỀ KIỂM TRA ĐỊNH KỲ CUỐI HỌC KỲ I – MÔN TOÁN 12 – SỞ GDĐT TP.HCM (2026–2027)"], sau: ["Phần I: 12 câu × 0,25 điểm; Phần II: 4 câu × 1 điểm; Phần III: 6 câu × 0,5 điểm."] };
-		moModel(mt, null, "Mẫu có sẵn: Ma tran Ho Chi Minh.pdf", null); M.diem = { I: 3, II: 4, III: 3 }; luu();
-		tt("✓ Đã mở mẫu ma trận TP.HCM: 12 TN · 4 Đ/S (16 ý) · 6 TLN, 3 chương, 9 đơn vị kiến thức.");
+		const mt = { dong, o, kiem: [], coLoai: true, tieuDe: ["Ma trận KTĐK cuối HK I – Toán 12 – Sở GDĐT TP.HCM (2026–2027)"], sau: [] };
+		moModel(mt, null, "Mẫu có sẵn", null); M.diem = { I: 3, II: 4, III: 3 }; luu(); tt("");
 	}
 
 	const chip = (t, cls, tit) => '<span class="mtChip ' + (cls || "") + '"' + (tit ? ' title="' + esc(tit) + '"' : "") + ">" + t + "</span>";
+	function veTep() {
+		const fM = $("mtTepMT").files[0], fD = $("mtTepDT").files[0], tenMT = fM ? fM.name : M && M.tep[0], tenDT = fD ? fD.name : M && M.tep[1];
+		$("mtTenMT").textContent = tenMT || "Chọn .docx"; $("mtTenDT").textContent = tenDT || (M && M.tep.length ? "Không có" : "Không bắt buộc");
+		$("mtOMT").classList.toggle("co", !!tenMT); $("mtODT").classList.toggle("co", !!tenDT);
+	}
+	// trái: tóm tắt + các lựa chọn cần thầy cô quyết
 	function veDoc() {
 		const el = $("mtDoc"); if (!M) { el.innerHTML = ""; return; }
 		const S = taoSlot(M), dem = {}; S.forEach(s => { const k = s.loai || "?"; dem[k] = (dem[k] || 0) + s.n; });
-		const demM = {}; oHieuLuc(M).forEach(x => { demM[x.muc] = (demM[x.muc] || 0) + x.n; });
-		const tong = Object.values(dem).reduce((a, b) => a + b, 0), chua = S.filter(s => !s.loai);
-		let h = '<div class="mtTom"><b>' + esc(M.ten) + "</b><span>" + esc(M.tep.join(" + ")) + "</span></div>";
-		h += '<div class="mtSoLieu">' + LOAI.filter(l => dem[l]).map(l => chip(dem[l] + " " + NG_LOAI[l], "l-" + l)).join("") + (dem["?"] ? chip(dem["?"] + " câu chưa rõ loại", "do") : "") + chip("= " + tong + " câu", "tong") + '<span class="mtGach"></span>' + MUC.filter(m => demM[m]).map(m => chip(NG_MUC[m] + " " + demM[m], "m-" + m)).join("") + (M.donViDS === "y" && S.some(s => s.loai === "ds") ? "<small class=\"mtGhiNho\">số theo mức tính cả ý Đ/S</small>" : "") + "</div>";
-		// kiểm dòng Tổng
-		const kiem = (M.kiem || []).filter(k => k.doc);
-		if (kiem.length) { const sai = kiem.filter(k => k.doc !== k.tinh); h += '<p class="mtKiem ' + (sai.length ? "do" : "xanh") + '">' + (sai.length ? "⚠ Dòng Tổng trong file lệch với số câu đếm được: " + sai.map(k => (k.loai ? NG_LOAI[k.loai] + " " : "") + NG_MUC[k.muc] + ": file ghi " + k.doc + ", đếm được " + k.tinh).join("; ") + ". Kiểm tra lại file." : "✓ Khớp dòng Tổng của file: " + kiem.map(k => (k.loai ? NG_LOAI[k.loai] + " " : "") + NG_MUC[k.muc] + " " + k.doc).join(" · ")) + "</p>"; }
-		// quy tắc loại câu (ma trận kiểu cũ không có cột loại)
-		if (!M.coLoai) {
-			h += '<div class="mtLuat"><b>Loại câu theo mức</b> <small>(file không có cột loại câu — lấy theo phần “Lưu ý”, thầy cô xác nhận)</small><div class="mtLuatO">' + MUC.filter(m => demM[m]).map(m => '<label>' + TEN_MUC[m] + ' <select class="mdO" data-luat="' + m + '"><option value="">— chọn —</option>' + LOAI.map(l => '<option value="' + l + '"' + (M.luat[m] === l ? " selected" : "") + ">" + TEN_LOAI[l] + "</option>").join("") + "</select></label>").join("") + "</div>" +
-				(M.luatNguon.length ? '<p class="mtTrich">Theo file: “' + M.luatNguon.map(esc).join("” · “") + "”</p>" : '<p class="mtKiem do">File không ghi loại câu cho từng mức — hãy chọn ở trên.</p>') + "</div>";
-		}
-		if (S.some(s => s.loai === "ds") || M.o.some(x => (x.loai || M.luat[x.muc]) === "ds")) h += '<div class="mtLuat"><b>Cột Đúng/Sai đếm theo</b> <select class="mdO" id="mtDonViDS"><option value="y"' + (M.donViDS === "y" ? " selected" : "") + '>ý (4 ý = 1 câu)</option><option value="cau"' + (M.donViDS === "cau" ? " selected" : "") + ">câu</option></select></div>";
-		if (chua.length) h += '<p class="mtKiem do">⚠ ' + chua.reduce((s, x) => s + x.n, 0) + " câu chưa xác định loại — chọn loại câu cho mức tương ứng.</p>";
-		(S.canhBao || []).forEach(c => { h += '<p class="mtKiem do">⚠ ' + esc(c) + "</p>"; });
-		// lệch ma trận ↔ đặc tả
-		if (M.dt) {
-			if (!M.lech.length) h += '<p class="mtKiem xanh">✓ Ma trận và bản đặc tả khớp nhau (cùng đơn vị kiến thức, cùng số câu từng mức).</p>';
-			else h += '<div class="mtLech"><b>⚠ Ma trận và bản đặc tả lệch nhau ở ' + M.lech.length + " chỗ — chọn theo file nào:</b>" + M.lech.map((L, i) => '<div class="mtLechO"><div><i>' + esc(nganTen(L.chuong) === L.chuong.slice(0, 28) ? L.chuong : L.chuong) + "</i> · " + (L.loai ? NG_LOAI[L.loai] + " · " : "") + TEN_MUC[L.muc] + '</div><label><input type="radio" name="mtL' + i + '" data-lech="' + i + '" value="mt"' + (L.chon !== "dt" ? " checked" : "") + "> Ma trận: " + esc(L.mt) + '</label><label><input type="radio" name="mtL' + i + '" data-lech="' + i + '" value="dt"' + (L.chon === "dt" ? " checked" : "") + "> Đặc tả: " + esc(L.dt) + "</label></div>").join("") + "</div>";
-		}
+		const tong = Object.values(dem).reduce((a, b) => a + b, 0), chua = S.filter(s => !s.loai), coDS = M.o.some(x => (x.loai || M.luat[x.muc]) === "ds");
+		const sai = (M.kiem || []).filter(k => k.doc && k.doc !== k.tinh);
+		let h = '<div class="mtTom"><b title="' + esc(M.ten) + '">' + esc(M.ten) + '</b><div class="mtSoLieu">' + LOAI.filter(l => dem[l]).map(l => chip(dem[l] + " " + NG_LOAI[l], "l-" + l)).join("") + (dem["?"] ? chip(dem["?"] + " ?", "do", "chưa rõ loại câu") : "") + chip(tong + " câu", "tong") +
+			((M.kiem || []).some(k => k.doc) ? (sai.length ? chip("⚠ lệch dòng Tổng", "do", sai.map(k => NG_MUC[k.muc] + ": file " + k.doc + ", đếm " + k.tinh).join("; ")) : chip("✓ khớp dòng Tổng", "xanh")) : "") + "</div></div>";
+		if (!M.coLoai) h += '<div class="mtChon"><span class="mtNhan" title="' + esc(M.luatNguon.join("\n")) + '">Loại câu</span><div class="mtLuatO">' + MUC.filter(m => M.o.some(x => x.muc === m)).map(m => '<label><i class="mtChip m-' + m + '">' + NG_MUC[m] + '</i><select class="mdO' + (M.luat[m] ? "" : " thieu") + '" data-luat="' + m + '"><option value="">—</option>' + LOAI.map(l => '<option value="' + l + '"' + (M.luat[m] === l ? " selected" : "") + ">" + NG_LOAI[l] + "</option>").join("") + "</select></label>").join("") + "</div></div>";
+		if (coDS) h += '<div class="mtChon"><span class="mtNhan">Đ/S tính theo</span><div class="mtHai"><button type="button" data-dsdv="y" aria-pressed="' + (M.donViDS === "y") + '">ý</button><button type="button" data-dsdv="cau" aria-pressed="' + (M.donViDS === "cau") + '">câu</button></div></div>';
+		if (chua.length) h += '<p class="mtBao do">Chọn loại câu cho mức còn trống.</p>';
+		(S.canhBao || []).forEach(c => { h += '<p class="mtBao do">⚠ ' + esc(c) + "</p>"; });
+		if (M.lech && M.lech.length) h += '<div class="mtLech"><span class="mtNhan do">Ma trận ≠ đặc tả</span>' + M.lech.map((L, i) => '<div class="mtLechO"><small>' + esc(L.chuong.length > 44 ? L.chuong.slice(0, 43) + "…" : L.chuong) + " · " + (L.loai ? NG_LOAI[L.loai] + " " : "") + NG_MUC[L.muc] + '</small><div class="mtHai rong"><button type="button" data-lech="' + i + '" data-v="mt" aria-pressed="' + (L.chon !== "dt") + '"><b>Ma trận</b> ' + esc(L.mt) + '</button><button type="button" data-lech="' + i + '" data-v="dt" aria-pressed="' + (L.chon === "dt") + '"><b>Đặc tả</b> ' + esc(L.dt) + "</button></div></div>").join("") + "</div>";
+		else if (M.dt) h += '<p class="mtBao xanh">✓ Ma trận khớp đặc tả</p>';
 		el.innerHTML = h;
-	}
-	function veGan() {
-		const el = $("mtGan"); if (!M) { el.innerHTML = ""; return; }
-		const C = A.QB.phanCay(A.QB.docCay()); let ch = null, h = '<div class="mtGanDau"><span>Đơn vị kiến thức (theo file)</span><span>Mã dạng / bài lấy câu</span><span>Ngân hàng</span></div>';
-		M.dong.forEach((d, i) => {
-			if (d.chuong !== ch) { ch = d.chuong; h += '<div class="mtGanCh">' + esc(ch) + "</div>"; }
-			const ma = M.gan[i] || [], n = BANK ? BANK.filter(c => khopMa(c._ma, ma)).length : null, ng = M.ganNguon[i], goi = ma.length ? [] : goiYMo(d.ten, C, M.lop);
-			h += '<div class="mtGanDong' + (ma.length ? "" : " trong") + '"><span class="mtGanTen">' + esc(d.ten) + (d.tuDacTa ? ' <small>(từ đặc tả)</small>' : "") + "</span><span class=\"mtGanMa\">" +
-				ma.map(m => '<span class="mtMa" title="' + esc(C.ten(m) || "") + '"><code>' + esc(m) + "</code> " + esc((C.ten(m) || "chưa có tên").replace(/^(Bài|Dạng|Chương)\s+\d+\.\s*/, "")) + '<button type="button" data-boma="' + i + "|" + esc(m) + '" aria-label="Bỏ">×</button></span>').join("") +
-				'<input class="mdO mtNhapMa" data-nhapma="' + i + '" placeholder="' + (ma.length ? "＋ mã" : "Gõ mã, vd 2D1-3 hoặc 2D1-3-2") + '" list="mtDsMa">' +
-				(goi.length ? '<span class="mtGoiY">gợi ý: ' + goi.map(m => '<button type="button" class="mtGoiNut" data-themma="' + i + "|" + m + '" title="' + esc(C.ten(m)) + '">' + m + " " + esc((C.ten(m) || "").replace(/^Bài\s+\d+\.\s*/, "").slice(0, 34)) + "</button>").join("") + "</span>" : "") +
-				(ng === "luat" ? '<small class="mtNguonGan">tự gắn theo tên bài — kiểm tra lại</small>' : ng === "nho" ? '<small class="mtNguonGan">theo lần gắn trước</small>' : "") +
-				(!ma.length ? '<small class="mtNguonGan do">chưa gắn — không lấy được câu cho đơn vị này</small>' : "") + '</span><span class="mtGanSo">' + (n == null ? "…" : n.toLocaleString("vi-VN")) + "</span></div>";
-		});
-		el.innerHTML = h + '<datalist id="mtDsMa">' + C.ds.filter(x => x.ma[1] !== "C" && x.ma.includes("-")).map(x => '<option value="' + esc(x.ma) + '">' + esc(x.ten) + "</option>").join("") + "</datalist>";
+		$("mtTong").textContent = tong + " câu";
 	}
 	function trangThai(s) {
 		const nh = demNH(s), sd = dangSinh(s), nguon = $("mtNguon") ? $("mtNguon").value : "nh-sinh";
-		const coNH = /nh/.test(nguon), coS = /sinh/.test(nguon), du = (coNH && nh != null && nh >= s.n) || (coS && sd && sd.length > 0), thieu = !du && !((coNH && nh == null) || (coS && sd == null));
-		return { nh, sd, du, thieu };
+		const coNH = /nh/.test(nguon), coS = /sinh/.test(nguon), du = (coNH && nh != null && nh >= s.n) || (coS && sd && sd.length > 0), cho = (coNH && nh == null) || (coS && sd == null);
+		return { nh, sd, du, thieu: !du && !cho };
 	}
+	// phải: bảng Tổng kết cần chuẩn bị
 	function veTK() {
 		const el = $("mtTK"); if (!M) { el.innerHTML = ""; return; }
-		const S = taoSlot(M), C = A.QB.phanCay(A.QB.docCay()), kq = KQ || [];
-		let ch = null, lo = null, h = '<div class="mtTKDau"><span>Đơn vị kiến thức</span><span>Loại</span><span>Mức</span><span>Số câu</span><span>Dạng toán cần chuẩn bị · chỉ báo (đặc tả)</span><span>Ngân hàng</span><span>Sinh đề</span><span>Đã lấy</span></div>';
+		const S = taoSlot(M), C = cay(), kq = KQ || [];
+		let ch = null, lo = null, h = '<div class="mtTKDau"><span>Đơn vị kiến thức</span><span>Mức</span><span>Câu</span><span>Dạng toán · chỉ báo</span><span title="Ngân hàng · Sinh đề">Nguồn</span><span>Lấy</span></div>';
 		S.forEach((s, si) => {
-			if (s.loai !== lo) { lo = s.loai; ch = null; const nP = S.filter(z => z.loai === lo).reduce((a, z) => a + z.n, 0); h += '<div class="mtTKPhan">' + (lo ? "PHẦN " + PH[lo] + " · " + TEN_LOAI[lo] : "Chưa rõ loại câu") + " — " + nP + " câu</div>"; }
-			const c0 = M.dong[s.dong[0]].chuong; if (c0 !== ch) { ch = c0; h += '<div class="mtGanCh">' + esc(ch) + "</div>"; }
+			if (s.loai !== lo) { lo = s.loai; ch = null; const nP = S.filter(z => z.loai === lo).reduce((a, z) => a + z.n, 0); h += '<div class="mtTKPhan l-' + (lo || "x") + '"><b>' + (lo ? "Phần " + PH[lo] : "?") + "</b> " + (lo ? TEN_LOAI[lo] : "Chưa rõ loại câu") + "<i>" + nP + " câu</i></div>"; }
+			const c0 = M.dong[s.dong[0]].chuong; if (c0 !== ch) { ch = c0; h += '<div class="mtTKCh">' + esc(ch) + "</div>"; }
 			const T = trangThai(s), cb = s.dong.flatMap(i => (chiBaoCua(M, i)[s.muc] || [])), lay = kq[si] ? kq[si].length : null;
-			const dangs = s.ma.map(m => { const nn = BANK ? BANK.filter(c => c.loai === s.loai && c._muc === s.muc && khopMa(c._ma, [m])).length : null; return '<span class="mtMa nho"><code>' + esc(m) + "</code> " + esc((C.ten(m) || "").replace(/^(Bài|Dạng)\s+\d+\.\s*/, "")) + (nn != null ? " <i>" + nn + "</i>" : "") + "</span>"; }).join("");
-			const sdT = T.sd == null ? "…" : T.sd.length ? T.sd.length + " dạng" : "—", trCls = !s.loai || !s.ma.length ? "do" : T.du ? "xanh" : T.thieu ? "do" : "";
-			h += '<div class="mtTKDong ' + trCls + '"><span class="mtTKDV">' + s.dong.map(i => esc(nganTen(M.dong[i].ten) === M.dong[i].ten.slice(0, 28) ? M.dong[i].ten : M.dong[i].ten)).join("<br>") + (s.dong.length > 1 ? "<small>(1 ô gộp chung cho " + s.dong.length + " đơn vị)</small>" : "") + "</span>" +
-				"<span>" + (s.loai ? chip(NG_LOAI[s.loai], "l-" + s.loai) : chip("?", "do")) + "</span><span>" +
-				(s.loai === "ds" && s.y ? '<select class="mdO mtMucDS" data-dsmuc="' + esc(s.khoa) + '" title="Ngân hàng xếp mức cho cả câu Đ/S — chọn mức để lấy câu">' + MUC.filter(m => s.y[m] || m === s.muc).map(m => '<option value="' + m + '"' + (m === s.muc ? " selected" : "") + ">" + NG_MUC[m] + "</option>").join("") + "</select><small>" + MUC.filter(m => s.y[m]).map(m => s.y[m] + " ý " + NG_MUC[m]).join(", ") + "</small>" : chip(NG_MUC[s.muc], "m-" + s.muc)) + "</span>" +
-				"<b>" + s.n + "</b><span class=\"mtTKDang\">" + (dangs || '<i class="do">chưa gắn mã dạng (mục ③)</i>') + (cb.length ? '<details><summary>' + cb.length + " chỉ báo " + NG_MUC[s.muc] + "</summary><ul>" + cb.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></details>" : "") + "</span>" +
-				"<span>" + (T.nh == null ? "…" : T.nh) + "</span><span>" + sdT + "</span><span>" + (lay == null ? "" : (lay >= s.n ? "✓ " : "⚠ ") + lay + "/" + s.n) + "</span></div>";
+			const dangs = s.ma.map(m => '<span class="mtMa nho" title="' + esc(C.ten(m)) + '"><code>' + esc(m) + "</code>" + esc(boSo(C.ten(m))) + "</span>").join("");
+			const cls = !s.loai || !s.ma.length ? "do" : T.du ? "" : T.thieu ? "do" : "";
+			h += '<div class="mtTKDong ' + cls + '"><span class="mtTKDV">' + s.dong.map(i => esc(M.dong[i].ten)).join("<br>") + (s.dong.length > 1 ? "<small>gộp " + s.dong.length + " đơn vị</small>" : "") + "</span><span>" +
+				(s.loai === "ds" && s.y ? '<select class="mdO mtMucDS" data-dsmuc="' + esc(s.khoa) + '" title="' + MUC.filter(m => s.y[m]).map(m => s.y[m] + " ý " + TEN_MUC[m]).join(", ") + '">' + MUC.filter(m => s.y[m] || m === s.muc).map(m => '<option value="' + m + '"' + (m === s.muc ? " selected" : "") + ">" + NG_MUC[m] + "</option>").join("") + "</select><small>" + MUC.filter(m => s.y[m]).map(m => s.y[m] + NG_MUC[m]).join("·") + "</small>" : chip(NG_MUC[s.muc], "m-" + s.muc)) + "</span>" +
+				"<b>" + s.n + '</b><span class="mtTKDang">' + (dangs || '<button type="button" class="mtLienKet do" data-xemgan="' + s.dong[0] + '">＋ gắn mã dạng</button>') + (cb.length ? "<details><summary>" + cb.length + " chỉ báo</summary><ul>" + cb.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></details>" : "") + "</span>" +
+				'<span class="mtNguon"><i title="Ngân hàng">🗂 ' + (T.nh == null ? "…" : T.nh) + '</i><i title="Sinh đề theo dạng">⚙ ' + (T.sd == null ? "…" : T.sd.length) + "</i></span><span>" + (lay == null ? "" : '<em class="' + (lay >= s.n ? "xanh" : "do") + '">' + lay + "/" + s.n + "</em>") + "</span></div>";
 		});
-		const tong = {}; S.forEach(s => { tong[s.loai || "?"] = (tong[s.loai || "?"] || 0) + s.n; });
-		h += '<p class="mtKiem">Tổng cần chuẩn bị: ' + Object.entries(tong).map(([l, n]) => n + " " + (NG_LOAI[l] || "chưa rõ loại")).join(" · ") + " — đúng như ma trận, không thêm, không bớt.</p>";
 		el.innerHTML = h;
 	}
-	function veLay() {
-		const el = $("mtKQ"); if (!el) return; if (!M || !KQ) { el.innerHTML = ""; $("mtSang").disabled = true; $("mtCSV").disabled = !M; return; }
-		const S = taoSlot(M), thieu = S.reduce((s, x, i) => s + Math.max(0, x.n - (KQ[i] || []).length), 0), tong = KQ.reduce((s, x) => s + x.length, 0), sinh = KQ.flat().filter(x => x.nguon === "sinh").length;
-		el.innerHTML = '<p class="mtKiem ' + (thieu ? "do" : "xanh") + '">' + (thieu ? "⚠ Lấy được " + tong + " câu, còn thiếu " + thieu + " câu (không đủ nguồn đúng đơn vị kiến thức + loại + mức — web không lấy câu khác bù vào). Bổ sung câu vào Ngân hàng hoặc gắn thêm mã dạng ở mục ③." : "✓ Đã lấy đủ " + tong + " câu đúng ma trận") + " · " + (tong - sinh) + " câu từ Ngân hàng, " + sinh + " câu sinh theo dạng.</p>";
-		$("mtSang").disabled = !tong; $("mtCSV").disabled = false;
+	// phải: bảng Gắn mã dạng
+	function veGan() {
+		const el = $("mtGan"); if (!M) { el.innerHTML = ""; return; }
+		const C = cay(); let ch = null, h = "", chua = 0;
+		M.dong.forEach((d, i) => {
+			if (d.chuong !== ch) { ch = d.chuong; h += '<div class="mtTKCh">' + esc(ch) + "</div>"; }
+			const ma = M.gan[i] || [], n = BANK ? BANK.filter(c => khopMa(c._ma, ma)).length : null, ng = M.ganNguon[i], goi = ma.length ? [] : goiYMo(d.ten, C, M.lop);
+			if (!ma.length) chua++;
+			h += '<div class="mtGanDong' + (ma.length ? "" : " trong") + '" id="mtGan' + i + '"><span class="mtGanTen">' + esc(d.ten) + "</span><span class=\"mtGanMa\">" +
+				ma.map(m => '<span class="mtMa" title="' + esc(C.ten(m)) + '"><code>' + esc(m) + "</code>" + esc(boSo(C.ten(m)) || "?") + '<button type="button" data-boma="' + i + "|" + esc(m) + '" aria-label="Bỏ mã ' + esc(m) + '">×</button></span>').join("") +
+				goi.map(m => '<button type="button" class="mtGoiNut" data-themma="' + i + "|" + m + '" title="' + esc(C.ten(m)) + '">＋ ' + m + " " + esc(boSo(C.ten(m)).slice(0, 30)) + "</button>").join("") +
+				'<input class="mdO mtNhapMa" data-nhapma="' + i + '" placeholder="＋ mã" list="mtDsMa" aria-label="Thêm mã dạng">' + (ng === "luat" ? '<i class="mtTu" title="Tự gắn theo tên bài">tự gắn</i>' : "") +
+				'</span><span class="mtGanSo" title="Số câu Ngân hàng">' + (n == null ? "…" : n.toLocaleString("vi-VN")) + "</span></div>";
+		});
+		el.innerHTML = '<div class="mtGanDau"><span>Đơn vị kiến thức</span><span>Mã bài / dạng lấy câu</span><span>Câu</span></div>' + h + '<datalist id="mtDsMa">' + C.ds.filter(x => x.ma[1] !== "C" && x.ma.includes("-")).map(x => '<option value="' + esc(x.ma) + '">' + esc(x.ten) + "</option>").join("") + "</datalist>";
+		const b = $("mtSoChua"); b.textContent = chua || ""; b.hidden = !chua;
 	}
-	function veTatCa() { if (!$("mtThan")) return; const co = !!M; ["mtBuoc2", "mtBuoc3", "mtBuoc4", "mtBuoc5"].forEach(id => { $(id).hidden = !co; }); $("mtXoa").hidden = !co; if (!co) return; veDoc(); veGan(); veTK(); veLay(); }
+	function chonThe(k) { document.querySelectorAll(".mtThe [data-mtxem]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mtxem === k))); $("mtTK").hidden = k !== "tk"; $("mtGan").hidden = k !== "gan"; }
+	function veTatCa() {
+		if (!$("mtThan")) return; const co = !!M;
+		$("mtXoa").hidden = !co; $("mtTuyChon").hidden = !co; $("mtPhaiCo").hidden = !co; $("mtPhaiTrong").hidden = co; veTep();
+		if (!co) { $("mtDoc").innerHTML = ""; $("mtTong").textContent = ""; return; }
+		veDoc(); veTK(); veGan();
+	}
 
-	// ---- lấy câu ----
+	// ---- lấy câu → tạo đề (nút chính của tab) ----
 	async function layCau() {
-		if (!M) return; const S = taoSlot(M), nguon = $("mtNguon").value, seed = Math.abs(parseInt($("mtSeed").value, 10) || 1), r = rng(seed);
-		if (S.some(s => !s.loai)) { tt("Còn câu chưa xác định loại — chọn ở mục ②.", true); return; }
-		const nut = $("mtLay"); nut.disabled = true; tt("Đang lấy câu…");
-		try {
-			await napBank(); if (/sinh/.test(nguon)) { tt("Đang chuẩn bị bộ sinh đề (Python)…"); try { await napDM(); } catch (e) { tt("⚠ Không tải được bộ sinh đề: " + e.message + " — chỉ lấy từ Ngân hàng.", true); } }
-			const dung = new Set(); KQ = S.map(() => []);
-			const layNH = (si, can) => {
-				const s = S[si], ung = BANK.filter(c => !dung.has(c.k) && c.loai === s.loai && c._muc === s.muc && khopMa(c._ma, s.ma) && !c.loiRender), g = new Map();
-				tron(ung, r).forEach(c => nhom(g, c._ma[2] || c._ma[1] || c._ma[0]).push(c));
-				const ds = tron([...g.values()], r); let i = 0, n = 0; while (n < can && ds.some(x => x.length)) { const x = ds[i++ % ds.length]; if (!x.length) continue; const c = x.pop(); dung.add(c.k); KQ[si].push({ nguon: "nh", rec: c }); n++; }
-			};
-			const laySinh = async (si, can) => {
-				const s = S[si], dsD = DM ? tron(dangSinh(s).map(d => d.khoa), r) : []; if (!dsD.length || can <= 0) return;
-				const so = {}; for (let i = 0; i < can; i++) { const k = dsD[i % dsD.length]; so[k] = so[k] || {}; so[k][s.loai] = (so[k][s.loai] || 0) + 1; }
-				const kq = await A.SinhDe.sinhCau({ dang: Object.keys(so), so, seed: seed * 101 + si, muc: [s.muc] });
-				(kq.cau || []).forEach(c => { if (KQ[si].length >= s.n) return; if (A.kiem && A.kiem(c.code, c.loai)) return; const x = A.QB.tachEx(c.code)[0]; if (!x) return; const rec = A.QB.taoBanGhi(x.raw, x.than, x.ids, "Sinh theo ma trận"); rec.loai = rec.loai || c.loai; if (!rec.muc) rec.muc = c.muc; if (dung.has(rec.k)) return; dung.add(rec.k); KQ[si].push({ nguon: "sinh", rec }); });
-			};
-			for (let si = 0; si < S.length; si++) {
-				const s = S[si];
-				if (nguon === "nh") layNH(si, s.n);
-				else if (nguon === "sinh") await laySinh(si, s.n);
-				else if (nguon === "nh-sinh") { layNH(si, s.n); await laySinh(si, s.n - KQ[si].length); }
-				else { await laySinh(si, s.n); layNH(si, s.n - KQ[si].length); }
-				tt("Đang lấy câu… " + (si + 1) + "/" + S.length);
-			}
-			const tong = KQ.reduce((s, x) => s + x.length, 0), can = S.reduce((s, x) => s + x.n, 0);
-			tt(tong === can ? "✓ Đã lấy đủ " + tong + " câu. Bấm “Tạo mã đề & xuất” để chuyển sang Tạo đề thi." : "⚠ Lấy được " + tong + "/" + can + " câu.", tong !== can);
-		} catch (e) { tt("Lỗi lấy câu: " + (e.message || e), true); }
-		finally { nut.disabled = false; veTK(); veLay(); }
+		const S = taoSlot(M), nguon = $("mtNguon").value, seed = Math.abs(parseInt($("mtSeed").value, 10) || 1), r = rng(seed);
+		await napBank(); if (/sinh/.test(nguon)) { tt("Đang chuẩn bị bộ sinh đề…"); try { await napDM(); } catch (e) { tt("⚠ Chưa tải được bộ sinh đề — chỉ lấy từ Ngân hàng.", true); } }
+		const dung = new Set(); KQ = S.map(() => []);
+		const layNH = (si, can) => {
+			const s = S[si], ung = BANK.filter(c => !dung.has(c.k) && c.loai === s.loai && c._muc === s.muc && khopMa(c._ma, s.ma) && !c.loiRender), g = new Map();
+			tron(ung, r).forEach(c => nhom(g, c._ma[2] || c._ma[1] || c._ma[0]).push(c));
+			const ds = tron([...g.values()], r); let i = 0, n = 0; while (n < can && ds.some(x => x.length)) { const x = ds[i++ % ds.length]; if (!x.length) continue; const c = x.pop(); dung.add(c.k); KQ[si].push({ nguon: "nh", rec: c }); n++; }
+		};
+		const laySinh = async (si, can) => {
+			const s = S[si], dsD = DM ? tron(dangSinh(s).map(d => d.khoa), r) : []; if (!dsD.length || can <= 0) return;
+			const so = {}; for (let i = 0; i < can; i++) { const k = dsD[i % dsD.length]; so[k] = so[k] || {}; so[k][s.loai] = (so[k][s.loai] || 0) + 1; }
+			const kq = await A.SinhDe.sinhCau({ dang: Object.keys(so), so, seed: seed * 101 + si, muc: [s.muc] });
+			(kq.cau || []).forEach(c => { if (KQ[si].length >= s.n) return; if (A.kiem && A.kiem(c.code, c.loai)) return; const x = A.QB.tachEx(c.code)[0]; if (!x) return; const rec = A.QB.taoBanGhi(x.raw, x.than, x.ids, "Sinh theo ma trận"); rec.loai = rec.loai || c.loai; if (!rec.muc) rec.muc = c.muc; if (dung.has(rec.k)) return; dung.add(rec.k); KQ[si].push({ nguon: "sinh", rec }); });
+		};
+		for (let si = 0; si < S.length; si++) {
+			const s = S[si];
+			if (nguon === "nh") layNH(si, s.n);
+			else if (nguon === "sinh") await laySinh(si, s.n);
+			else if (nguon === "nh-sinh") { layNH(si, s.n); await laySinh(si, s.n - KQ[si].length); }
+			else { await laySinh(si, s.n); layNH(si, s.n - KQ[si].length); }
+			tt("Đang lấy câu… " + (si + 1) + "/" + S.length);
+		}
+		return S;
 	}
-	async function sangTaoDe() {
-		if (!KQ || !A.TD || !A.TD.dungMaTran) return;
-		const S = taoSlot(M), thieu = S.reduce((s, x, i) => s + Math.max(0, x.n - (KQ[i] || []).length), 0);
-		if (thieu && !confirm("Đề còn thiếu " + thieu + " câu so với ma trận. Vẫn tạo mã đề với các câu đã lấy?")) return;
-		const chon = {}, them = [];
-		S.forEach((s, i) => (KQ[i] || []).forEach(x => { (chon[PH[s.loai]] = chon[PH[s.loai]] || []).push(x.rec); if (x.nguon === "sinh") them.push(x.rec); }));
-		let diem = M.diem || null; if (!diem && M.diemTN) { const nTN = S.filter(s => s.loai === "tn").reduce((a, s) => a + s.n, 0), I = +(M.diemTN * nTN).toFixed(2); diem = { I, II: 0, III: 0, IV: S.some(s => s.loai === "tl") ? +(Math.max(0, 10 - I)).toFixed(2) : 0 }; }
-		await A.TD.dungMaTran({ chon, them, diem, ten: M.ten });
-		const nut = document.getElementById("tdTao"); if (nut) nut.scrollIntoView({ behavior: "smooth", block: "center" });
-		A.toast && A.toast("Đã chuyển " + Object.values(chon).flat().length + " câu sang Tạo đề thi — xem đề, đổi câu, xuất file ở khung bên phải.");
+	async function taoDe() {
+		if (!M) { tt("Nạp file ma trận hoặc chọn mẫu ở bước 2.", true); return; }
+		const S0 = taoSlot(M);
+		if (S0.some(s => !s.loai)) { tt("Còn mức chưa chọn loại câu (bước 2).", true); return; }
+		if (S0.some(s => !s.ma.length)) { A.TD && A.TD.xem("mt"); chonThe("gan"); }
+		const nut = $("tdTao"); nut.disabled = true;
+		try {
+			const S = await layCau(); veTK();
+			const can = S.reduce((a, s) => a + s.n, 0), thieu = S.reduce((a, s, i) => a + Math.max(0, s.n - KQ[i].length), 0);
+			if (thieu === can) { tt("Không lấy được câu nào — gắn mã dạng cho các đơn vị kiến thức.", true); A.TD.xem("mt"); chonThe("gan"); return; }
+			if (thieu && !confirm("Thiếu " + thieu + "/" + can + " câu (không có nguồn đúng đơn vị + mức). Vẫn tạo đề với " + (can - thieu) + " câu?")) { tt("⚠ Thiếu " + thieu + " câu — xem thẻ Ma trận.", true); A.TD.xem("mt"); chonThe("tk"); return; }
+			const chon = {}, them = [];
+			S.forEach((s, i) => KQ[i].forEach(x => { (chon[PH[s.loai]] = chon[PH[s.loai]] || []).push(x.rec); if (x.nguon === "sinh") them.push(x.rec); }));
+			let diem = M.diem || null; if (!diem && M.diemTN) { const nTN = S.filter(s => s.loai === "tn").reduce((a, s) => a + s.n, 0), I = +(M.diemTN * nTN).toFixed(2); diem = { I, II: 0, III: 0, IV: S.some(s => s.loai === "tl") ? +(Math.max(0, 10 - I)).toFixed(2) : 0 }; }
+			await A.TD.dungMaTran({ chon, them, diem, ten: M.ten, thieu });
+		} catch (e) { tt("Lỗi: " + (e.message || e), true); }
+		finally { nut.disabled = false; }
 	}
 	function taiCSV() {
-		if (!M) return; const S = taoSlot(M), C = A.QB.phanCay(A.QB.docCay()), q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-		const dong = [["Chương", "Đơn vị kiến thức", "Loại câu", "Mức", "Số câu", "Ý Đ/S theo mức", "Mã dạng", "Tên bài/dạng", "Chỉ báo (đặc tả)", "Ngân hàng có", "Sinh đề (số dạng)", "Đã lấy", "Câu đã lấy (ID · nguồn)"]];
-		S.forEach((s, i) => { const T = trangThai(s); dong.push([M.dong[s.dong[0]].chuong, s.dong.map(j => M.dong[j].ten).join(" | "), TEN_LOAI[s.loai] || "?", TEN_MUC[s.muc], s.n, s.y ? MUC.filter(m => s.y[m]).map(m => s.y[m] + " " + NG_MUC[m]).join(", ") : "", s.ma.join(", "), s.ma.map(m => C.ten(m)).join(" | "), s.dong.flatMap(j => chiBaoCua(M, j)[s.muc] || []).join(" | "), T.nh == null ? "" : T.nh, T.sd ? T.sd.length : "", KQ ? (KQ[i] || []).length : "", KQ ? (KQ[i] || []).map(x => (x.rec.id || "?") + " · " + (x.nguon === "nh" ? "NH" : "sinh")).join(" | ") : ""]); });
-		A.taiVe(new Blob(["﻿" + dong.map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv" }), "bang-chuan-bi-theo-ma-tran.csv");
+		if (!M) return; const S = taoSlot(M), C = cay(), q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+		const dong = [["Phần", "Chương", "Đơn vị kiến thức", "Mức", "Số câu", "Ý Đ/S", "Mã dạng", "Tên bài/dạng", "Chỉ báo", "Ngân hàng", "Sinh đề (dạng)", "Đã lấy", "Câu đã lấy"]];
+		S.forEach((s, i) => { const T = trangThai(s); dong.push([s.loai ? "Phần " + PH[s.loai] + " – " + TEN_LOAI[s.loai] : "?", M.dong[s.dong[0]].chuong, s.dong.map(j => M.dong[j].ten).join(" | "), TEN_MUC[s.muc], s.n, s.y ? MUC.filter(m => s.y[m]).map(m => s.y[m] + " " + NG_MUC[m]).join(", ") : "", s.ma.join(", "), s.ma.map(m => C.ten(m)).join(" | "), s.dong.flatMap(j => chiBaoCua(M, j)[s.muc] || []).join(" | "), T.nh == null ? "" : T.nh, T.sd ? T.sd.length : "", KQ ? (KQ[i] || []).length : "", KQ ? (KQ[i] || []).map(x => (x.rec.id || "?") + (x.nguon === "nh" ? "" : " (sinh)")).join(" | ") : ""]); });
+		A.taiVe(new Blob(["﻿" + dong.map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv" }), "chuan-bi-theo-ma-tran.csv");
 	}
 
 	function khoiDong(api) {
@@ -398,30 +398,37 @@
 		if (!$("mtThan") || $("mtThan").dataset.mo) { if (M) { BANK = null; napBank().then(veTatCa).catch(() => { }); } return; }
 		$("mtThan").dataset.mo = "1";
 		$("mtThan").innerHTML =
-			'<div class="mtBuoc"><h4>① Nạp file ma trận</h4><div class="mtNap">' +
-			'<label class="mtTep"><input type="file" accept=".docx" id="mtTepMT"><b>📄 Ma trận (.docx)</b><span id="mtTenMT">chưa chọn</span></label>' +
-			'<label class="mtTep"><input type="file" accept=".docx" id="mtTepDT"><b>📑 Bản đặc tả (.docx)</b><span id="mtTenDT">chưa chọn (không bắt buộc)</span></label>' +
-			'<button type="button" class="vdNutNho" id="mtMauHCM" title="Ma trận KTĐK cuối HK I Toán 12, Sở GDĐT TP.HCM 2026–2027: 12 TN · 4 Đ/S · 6 TLN">⭐ Dùng mẫu: Ma trận cuối HK I Toán 12 – TP.HCM</button>' +
-			'<button type="button" class="gtXoa mtXoa" id="mtXoa" hidden title="Bỏ ma trận đang dùng">× Bỏ ma trận</button></div>' +
-			'<p class="vdGhi">Web đọc bảng trong file Word (cột Nhận biết / Thông hiểu / Vận dụng / Vận dụng cao, có hoặc không có cột loại câu TN · Đ/S · TLN · TL), đối chiếu ma trận với đặc tả và chỉ lấy đúng số câu ghi trong ma trận.</p><p class="vdGhi" id="mtTT"></p></div>' +
-			'<div class="mtBuoc" id="mtBuoc2" hidden><h4>② Kết quả đọc file</h4><div id="mtDoc"></div></div>' +
-			'<div class="mtBuoc" id="mtBuoc3" hidden><h4>③ Gắn đơn vị kiến thức với mã dạng <small>(lưu lại cho các lần sau)</small></h4><div id="mtGan" class="mtGan"></div></div>' +
-			'<div class="mtBuoc" id="mtBuoc4" hidden><h4>④ Tổng kết: dạng toán · loại câu · mức độ cần chuẩn bị</h4><div id="mtTK" class="mtTK"></div></div>' +
-			'<div class="mtBuoc" id="mtBuoc5" hidden><h4>⑤ Lấy câu đúng ma trận</h4><div class="mtLayHang"><label>Nguồn câu <select class="mdO" id="mtNguon"><option value="nh-sinh">Ngân hàng trước, thiếu thì sinh theo dạng</option><option value="sinh-nh">Sinh theo dạng trước, thiếu thì lấy Ngân hàng</option><option value="nh">Chỉ Ngân hàng</option><option value="sinh">Chỉ sinh theo dạng</option></select></label>' +
-			'<label>Mã bộ số <input class="mdO" type="number" id="mtSeed" min="1" value="' + (1 + Math.floor(Math.random() * 9999)) + '"></label>' +
-			'<button type="button" class="gtBatDau" id="mtLay">🎯 Lấy câu theo ma trận</button><button type="button" class="vdNutNho" id="mtSang" disabled>➜ Tạo mã đề & xuất (Word · tex · đáp án · phiếu)</button><button type="button" class="vdNutNho" id="mtCSV" disabled>⬇ Bảng chuẩn bị (.csv)</button></div><div id="mtKQ"></div></div>';
+			'<div class="mtNap">' +
+			'<label class="mtTep" id="mtOMT"><input type="file" accept=".docx" id="mtTepMT"><span class="mtTepIco" aria-hidden="true">▦</span><b>Ma trận</b><small id="mtTenMT"></small></label>' +
+			'<label class="mtTep" id="mtODT"><input type="file" accept=".docx" id="mtTepDT"><span class="mtTepIco" aria-hidden="true">☰</span><b>Đặc tả</b><small id="mtTenDT"></small></label></div>' +
+			'<div class="mtHang"><button type="button" class="mtLienKet" id="mtMauHCM">⭐ Mẫu cuối HK I Toán 12 – TP.HCM</button><button type="button" class="mtLienKet mo" id="mtXoa" hidden>× Bỏ ma trận</button></div>' +
+			'<div id="mtDoc"></div>' +
+			'<div class="mtTuyChon" id="mtTuyChon" hidden><label><span class="mtNhan">Nguồn câu</span><select class="mdO" id="mtNguon"><option value="nh-sinh">Ngân hàng → Sinh đề</option><option value="sinh-nh">Sinh đề → Ngân hàng</option><option value="nh">Chỉ Ngân hàng</option><option value="sinh">Chỉ Sinh đề</option></select></label>' +
+			'<label><span class="mtNhan">Mã bộ số</span><span class="mtSeed"><input class="mdO" type="number" id="mtSeed" min="1"><button type="button" id="mtXuc" title="Đổi mã bộ số" aria-label="Đổi mã bộ số">🎲</button></span></label></div>';
+		$("mtPhai").innerHTML =
+			'<div id="mtPhaiTrong" class="tdRong"><span aria-hidden="true">▦</span><b>Chưa có ma trận</b><button type="button" class="mtLienKet" id="mtMauHCM2">⭐ Dùng mẫu TP.HCM</button></div>' +
+			'<div id="mtPhaiCo" hidden><div class="mtPhaiDau"><div class="vt3Che mtThe" role="tablist"><button type="button" role="tab" data-mtxem="tk" aria-selected="true">Tổng kết cần chuẩn bị</button><button type="button" role="tab" data-mtxem="gan" aria-selected="false">Gắn mã dạng <i class="mtSoChua" id="mtSoChua" hidden></i></button></div><button type="button" class="vdNutNho" id="mtCSV" title="Tải bảng chuẩn bị (.csv, mở bằng Excel)">⬇ CSV</button></div>' +
+			'<div id="mtTK" class="mtTK"></div><div id="mtGan" class="mtGan" hidden></div></div>';
+		const o0 = (() => { try { return JSON.parse(localStorage.getItem(LS + "_tc") || "{}"); } catch (e) { return {}; } })();
+		$("mtNguon").value = o0.nguon || "nh-sinh"; $("mtSeed").value = o0.seed || (1 + Math.floor(Math.random() * 9999));
+		const luuTC = () => { try { localStorage.setItem(LS + "_tc", JSON.stringify({ nguon: $("mtNguon").value, seed: $("mtSeed").value })); } catch (e) { } };
 		$("mtTepMT").addEventListener("change", napTep); $("mtTepDT").addEventListener("change", napTep);
-		$("mtMauHCM").addEventListener("click", mauHCM);
-		$("mtXoa").addEventListener("click", () => { if (!confirm("Bỏ ma trận đang dùng?")) return; M = null; KQ = null; $("mtTepMT").value = ""; $("mtTepDT").value = ""; $("mtTenMT").textContent = "chưa chọn"; $("mtTenDT").textContent = "chưa chọn (không bắt buộc)"; luu(); tt(""); veTatCa(); });
-		$("mtDoc").addEventListener("change", e => { const t = e.target; if (t.dataset.luat) { M.luat[t.dataset.luat] = t.value; } else if (t.id === "mtDonViDS") M.donViDS = t.value; else if (t.dataset.lech != null) M.lech[+t.dataset.lech].chon = t.value; else return; KQ = null; luu(); veTatCa(); });
-		$("mtTK").addEventListener("change", e => { const t = e.target; if (!t.dataset.dsmuc) return; M.dsMuc[t.dataset.dsmuc.replace(/#\d+$/, "") + "#" + t.dataset.dsmuc.split("#")[1]] = t.value; KQ = null; luu(); veTK(); veLay(); });
-		const doiMa = (i, fn) => { M.gan[i] = fn(M.gan[i] || []); M.ganTay[i] = 1; M.ganNguon[i] = "tay"; ghiGan(); KQ = null; luu(); veGan(); veTK(); veLay(); };
+		$("mtMauHCM").addEventListener("click", mauHCM); $("mtMauHCM2").addEventListener("click", mauHCM);
+		$("mtXoa").addEventListener("click", () => { if (!confirm("Bỏ ma trận đang dùng?")) return; M = null; KQ = null; $("mtTepMT").value = ""; $("mtTepDT").value = ""; luu(); tt(""); veTatCa(); });
+		$("mtNguon").addEventListener("change", () => { luuTC(); veTK(); }); $("mtSeed").addEventListener("change", luuTC);
+		$("mtXuc").addEventListener("click", () => { $("mtSeed").value = 1 + Math.floor(Math.random() * 99999); luuTC(); });
+		const doi = () => { KQ = null; luu(); veTatCa(); };
+		$("mtDoc").addEventListener("change", e => { const t = e.target; if (!t.dataset.luat) return; M.luat[t.dataset.luat] = t.value; doi(); });
+		$("mtDoc").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.dsdv) { M.donViDS = b.dataset.dsdv; doi(); } else if (b.dataset.lech != null) { M.lech[+b.dataset.lech].chon = b.dataset.v; doi(); } });
+		document.querySelector(".mtThe").addEventListener("click", e => { const b = e.target.closest("[data-mtxem]"); if (b) chonThe(b.dataset.mtxem); });
+		$("mtTK").addEventListener("change", e => { const t = e.target; if (!t.dataset.dsmuc) return; M.dsMuc[t.dataset.dsmuc] = t.value; KQ = null; luu(); veTK(); });
+		$("mtTK").addEventListener("click", e => { const b = e.target.closest("[data-xemgan]"); if (!b) return; chonThe("gan"); const r = $("mtGan" + b.dataset.xemgan); if (r) { r.scrollIntoView({ block: "center" }); const i = r.querySelector("input"); if (i) i.focus(); } });
+		const doiMa = (i, fn) => { M.gan[i] = fn(M.gan[i] || []); M.ganTay[i] = 1; M.ganNguon[i] = "tay"; ghiGan(); KQ = null; luu(); veGan(); veTK(); };
 		$("mtGan").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.boma) { const [i, m] = b.dataset.boma.split("|"); doiMa(+i, a => a.filter(x => x !== m)); } if (b.dataset.themma) { const [i, m] = b.dataset.themma.split("|"); doiMa(+i, a => a.concat(m)); } });
-		$("mtGan").addEventListener("change", e => { const t = e.target; if (t.dataset.nhapma == null) return; const ms = t.value.toUpperCase().split(/[\s,;]+/).filter(m => /^\d[A-Z]\d+(-\d+){0,2}$/.test(m)); if (!ms.length) { if (t.value.trim()) A.toast && A.toast("Mã chưa đúng dạng — ví dụ 2D1, 2D1-3, 2D1-3-2"); return; } doiMa(+t.dataset.nhapma, a => [...new Set(a.concat(ms))]); });
-		$("mtNguon").addEventListener("change", () => { veTK(); });
-		$("mtLay").addEventListener("click", layCau); $("mtSang").addEventListener("click", sangTaoDe); $("mtCSV").addEventListener("click", taiCSV);
-		try { const o = JSON.parse(localStorage.getItem(LS) || "null"); if (o && o.dong && o.o) { M = o; M.lech = M.lech || []; M.dsMuc = M.dsMuc || {}; napBank().then(veTatCa).catch(() => { }); napDM().catch(() => { }); tt("Đang dùng ma trận đã nạp lần trước: " + M.ten); } } catch (e) { }
+		$("mtGan").addEventListener("change", e => { const t = e.target; if (t.dataset.nhapma == null) return; const ms = t.value.toUpperCase().split(/[\s,;]+/).filter(m => /^\d[A-Z]\d+(-\d+){0,2}$/.test(m)); if (!ms.length) { if (t.value.trim()) A.toast && A.toast("Mã chưa đúng — ví dụ 2D1-3 hoặc 2D1-3-2"); return; } doiMa(+t.dataset.nhapma, a => [...new Set(a.concat(ms))]); });
+		$("mtCSV").addEventListener("click", taiCSV);
+		try { const o = JSON.parse(localStorage.getItem(LS) || "null"); if (o && o.dong && o.o) { M = o; M.lech = M.lech || []; M.dsMuc = M.dsMuc || {}; ganTuDong(); napBank().then(veTatCa).catch(() => { }); napDM().catch(() => { }); } } catch (e) { }
 		veTatCa();
 	}
-	window.MaTran = { khoiDong, lamMoi: () => { BANK = null; if (M) napBank().then(veTatCa).catch(() => { }); }, _docXml: docXml, _hieuTep: hieuTep, _soSanh: soSanh, _taoSlot: taoSlot, _goiYMa: goiYMa, _docLuat: docLuat, _tachChiBao: tachChiBao, _M: () => M, _datM: m => { M = m; } };
+	window.MaTran = { khoiDong, taoDe, lamMoi: () => { BANK = null; if (M) napBank().then(veTatCa).catch(() => { }); }, _docXml: docXml, _hieuTep: hieuTep, _soSanh: soSanh, _taoSlot: taoSlot, _goiYMa: goiYMa, _docLuat: docLuat, _tachChiBao: tachChiBao, _M: () => M, _datM: m => { M = m; } };
 })();
