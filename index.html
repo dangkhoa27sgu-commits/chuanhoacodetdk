@@ -8,7 +8,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 <title>KMath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="style.css?v=20261208h">
+<link rel="stylesheet" href="style.css?v=20261208i">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap">
@@ -1615,19 +1615,21 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 				<div class="sdChan"><button class="vdNutNho" type="button" id="sdChonHet" title="Chọn mọi dạng đang hiển thị">Chọn cả lớp</button><button class="vdNutNho" type="button" id="sdBoChon">Bỏ chọn</button><span id="sdDem"></span></div>
 			</section>
 			<section class="mdThe sdPhai">
+				<div class="sdCTKhung">
+					<div class="sdCTDau"><b>① Cấu trúc đề</b><span>Nhập số câu muốn lấy ở từng dạng, theo từng loại câu. Ô “—” là dạng đó không có loại câu này.</span></div>
+					<div class="sdCTNhanh"><span>Điền nhanh:</span><button class="vdNutNho" type="button" id="sdCT2025" title="Tự chia 12 câu trắc nghiệm, 4 câu đúng/sai, 6 câu trả lời ngắn đều cho các dạng đã chọn">Cấu trúc đề 2025 · 12 TN · 4 Đ/S · 6 TLN</button><button class="vdNutNho" type="button" id="sdCTMoi1" title="Mỗi dạng lấy 1 câu cho mỗi loại câu mà dạng đó có">Mỗi loại 1 câu</button><button class="vdNutNho" type="button" id="sdCTXoa" title="Đặt mọi ô về 0">Xoá số</button></div>
+					<div class="sdCTBang" id="sdCauTruc"><p class="mdTrong">Đang nạp…</p></div>
+					<div class="sdCTTong" id="sdCTTong"></div>
+				</div>
 				<div class="sdThietLap">
-					<label class="giO"><span>Số câu mỗi dạng</span><input class="mdO" type="number" id="sdSoCau" min="1" max="20" value="2"></label>
-					<label class="giO"><span>Cách hỏi</span><select class="mdO" id="sdCach"><option value="ngaunhien">Rải đều các cách hỏi</option><option value="tatca">Lấy toàn bộ cách hỏi</option></select></label>
-					<label class="giO sdSeedO"><span>Seed (bộ số)</span><span class="sdSeedHang"><input class="mdO" type="number" id="sdSeed" min="1" value="1"><button class="vdNutNho" type="button" id="sdXuc" title="Bốc seed mới">🎲</button></span></label>
+					<div class="sdNhom" id="sdMuc"><b>② Mức độ</b><label class="vdCong"><input type="checkbox" value="N" checked><i aria-hidden="true"></i>NB</label><label class="vdCong"><input type="checkbox" value="H" checked><i aria-hidden="true"></i>TH</label><label class="vdCong"><input type="checkbox" value="V" checked><i aria-hidden="true"></i>VD</label><label class="vdCong"><input type="checkbox" value="C" checked><i aria-hidden="true"></i>VDC</label></div>
+					<label class="giO sdSeedO"><span>③ Mã bộ số</span><span class="sdSeedHang"><input class="mdO" type="number" id="sdSeed" min="1" value="1" aria-describedby="sdSeedGhi"><button class="vdNutNho" type="button" id="sdXuc" title="Bốc mã bộ số mới">🎲</button></span></label>
 				</div>
-				<div class="sdLocHang">
-					<div class="sdNhom" id="sdLoai"><b>Loại câu</b><label class="vdCong"><input type="checkbox" value="tn" checked><i aria-hidden="true"></i>Trắc nghiệm</label><label class="vdCong"><input type="checkbox" value="ds" checked><i aria-hidden="true"></i>Đúng/Sai</label><label class="vdCong"><input type="checkbox" value="tln" checked><i aria-hidden="true"></i>Trả lời ngắn</label></div>
-					<div class="sdNhom" id="sdMuc"><b>Mức độ</b><label class="vdCong"><input type="checkbox" value="N" checked><i aria-hidden="true"></i>NB</label><label class="vdCong"><input type="checkbox" value="H" checked><i aria-hidden="true"></i>TH</label><label class="vdCong"><input type="checkbox" value="V" checked><i aria-hidden="true"></i>VD</label><label class="vdCong"><input type="checkbox" value="C" checked><i aria-hidden="true"></i>VDC</label></div>
-				</div>
+				<p class="sdGoiY" id="sdSeedGhi"><b>Mã bộ số</b> quyết định số liệu của đề. Giữ nguyên mã và cấu trúc → bấm SINH ĐỀ lần nào cũng ra <b>đúng đề đó</b> (để in lại, tìm lại đáp án). Đổi mã (🎲 hoặc 🔁 Đổi số) → <b>đề mới</b> cùng cấu trúc, số liệu khác.</p>
 				<button class="sdSinh" type="button" id="sdSinh" disabled>SINH ĐỀ</button>
 				<p class="vdGhi" id="sdTT"></p>
-				<div class="giThanh"><b id="sdKQDem">Đề sinh ra</b><div class="giThanhNut"><label class="vdCong sdLGO"><input type="checkbox" id="sdLG" checked><i aria-hidden="true"></i>Lời giải</label><button class="vdNutNho" type="button" id="sdDoi" disabled title="Giữ các dạng đã chọn, đổi sang bộ số khác">🔁 Đổi số</button><button class="vt3NutChinh nho" type="button" id="sdChep" disabled>Copy code</button><button class="vdNutNho sdNutWord" type="button" id="sdWord" disabled title="File Word .docx — công thức MathType, hình vẽ sẵn, bảng đáp án (và lời giải nếu bật)">⬇ Tải Word</button><button class="vdNutNho" type="button" id="sdTai" disabled>Tải .tex</button><button class="vdNutNho" type="button" id="sdNH" disabled>➜ Ngân hàng</button></div></div>
-				<div class="toDe ttGiay" id="sdGiay"><p class="mdTrong">Tick các dạng toán bên trái → bấm <b>SINH ĐỀ</b>.<br>Mỗi lần bấm <b>🔁 Đổi số</b> là một đề mới cùng dạng: số liệu, tên điểm, thứ tự phương án đều đổi, đáp án và lời giải tự tính lại.</p></div>
+				<div class="giThanh"><b id="sdKQDem">Đề sinh ra</b><div class="giThanhNut"><label class="vdCong sdLGO" title="Hiện lời giải trong khung xem trước"><input type="checkbox" id="sdLG" checked><i aria-hidden="true"></i>Lời giải</label><label class="vdCong sdLGO" title="Hiện dòng “Dạng: …” trước mỗi nhóm câu — áp dụng cho xem trước, file .tex và file Word"><input type="checkbox" id="sdTD" checked><i aria-hidden="true"></i>Tiêu đề dạng</label><button class="vdNutNho" type="button" id="sdDoi" disabled title="Giữ các dạng đã chọn, đổi sang bộ số khác">🔁 Đổi số</button><button class="vt3NutChinh nho" type="button" id="sdChep" disabled>Copy code</button><button class="vdNutNho sdNutWord" type="button" id="sdWord" disabled title="Gói .zip gồm 2 file Word: file đề và file lời giải (lời giải sau mỗi câu + bảng đáp án) — công thức MathType, hình vẽ sẵn">⬇ Tải Word (đề + lời giải)</button><button class="vdNutNho" type="button" id="sdTai" disabled>Tải .tex</button><button class="vdNutNho" type="button" id="sdNH" disabled>➜ Ngân hàng</button></div></div>
+				<div class="toDe ttGiay" id="sdGiay"><p class="mdTrong">Tick các dạng toán bên trái → nhập số câu ở <b>Cấu trúc đề</b> → bấm <b>SINH ĐỀ</b>.<br>Mỗi lần bấm <b>🔁 Đổi số</b> là một đề mới cùng dạng: số liệu, tên điểm, thứ tự phương án đều đổi, đáp án và lời giải tự tính lại.</p></div>
 			</section>
 		</div>
 
@@ -2134,8 +2136,8 @@ Lớp: ...</textarea></div>
 <script src="prompt-ai.js?v=20261206c"></script>
 <script src="tai-lieu.js?v=20261202d"></script>
 <script src="doi-chieu.js?v=20261206c"></script>
-<script src="sinhde.js?v=20261208h"></script>
-<script src="app.js?v=20261208h"></script>
+<script src="sinhde.js?v=20261208i"></script>
+<script src="app.js?v=20261208i"></script>
 
 </body>
 </html>

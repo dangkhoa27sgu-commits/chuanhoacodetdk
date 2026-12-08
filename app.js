@@ -2181,7 +2181,8 @@
 		return bd.cho;
 	}
 	$("bdLaiTW").addEventListener("click", () => bienDichTW(true));
-	// mã LaTeX (\begin{ex}…) → .docx, công thức MathType, hình TikZ vẽ sẵn — dùng cho Sinh đề theo dạng
+	// mã LaTeX (\begin{ex}…) → gói .zip nhiều file .docx (o.tep = [[cheDo, tenFile], …]), công thức MathType, hình TikZ vẽ sẵn
+	// o.tieuDe = [{ truoc: chỉ số câu (0…), ten }] → chèn dòng tiêu đề ngay trước câu đó — dùng cho Sinh đề theo dạng
 	async function texSangWord(code, o) {
 		o = o || {};
 		const bao = m => { if (o.bao) o.bao(m); };
@@ -2197,11 +2198,37 @@
 			});
 			hinh.forEach((h, i) => { if (h.loai === "tikz") anh.push(r.anh[i] || null); });
 		}
-		bao("Đang dựng file Word…");
-		return T.xuatWord(code, {
-			anhTep: {}, anh, cheDo: o.cheDo || "de_da_lg", dsBang: true, hoTen: false, gachDung: false, coTieuDe: false, dauDe: null,
-			font: "Times New Roman", coChu: 12, le: LE.chuan, ngatTrang: "lien", congThuc: "mathtype", baoTienDo: bao
-		});
+		const ra = [], tep = o.tep || [["de_da_lg", "de.docx"]];
+		for (const [cheDo, ten] of tep) {
+			bao("Đang dựng " + ten + "…");
+			const r = await T.xuatWord(code, {
+				anhTep: {}, anh, cheDo, dsBang: true, hoTen: false, gachDung: false, coTieuDe: false, dauDe: null,
+				font: "Times New Roman", coChu: 12, le: LE.chuan, ngatTrang: "lien", congThuc: "mathtype", baoTienDo: bao
+			});
+			r.file = await suaDocxSinhDe(r.file, o.tieuDe || []);
+			ra.push(Object.assign(r, { ten }));
+		}
+		const z = new window.JSZip();
+		ra.forEach(r => z.file(r.ten, r.file));
+		return { file: await z.generateAsync({ type: "blob", mimeType: "application/zip", compression: "DEFLATE" }), ds: ra, soCau: ra[0].soCau, soHinh: ra[0].soHinh, soMathType: ra[0].soMathType, soCTLoi: ra[0].soCTLoi };
+	}
+	// bỏ ô ☐ trong bảng Đúng/Sai; chèn tiêu đề trước câu thứ "truoc" (đếm nhãn "Câu n." theo thứ tự trong file — câu trong bảng thì chèn trước bảng)
+	async function suaDocxSinhDe(file, tieuDe) {
+		const z = await window.JSZip.loadAsync(file), f = z.file("word/document.xml");
+		let x = (await f.async("string")).replace(/(<w:t(?: [^>]*)?>)[☐☒](<\/w:t>)/g, "$1$2");
+		if (tieuDe.length) {
+			const can = new Map(tieuDe.map(t => [t.truoc, t.ten])), chen = [], bang = [];
+			const re = /<w:tbl>|<\/w:tbl>|<w:p>|<w:t[^>]*>Câu \d+\. <\/w:t>/g; let m, p = 0, i = -1;
+			while ((m = re.exec(x))) {
+				if (m[0] === "<w:tbl>") bang.push(m.index); else if (m[0] === "</w:tbl>") bang.pop(); else if (m[0] === "<w:p>") p = m.index;
+				else if (can.has(++i)) chen.push([bang.length ? bang[0] : p, can.get(i)]);
+			}
+			const xmlEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+			const doan = t => '<w:p><w:pPr><w:keepNext/><w:spacing w:before="160" w:after="40"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:b/><w:bCs/><w:i/><w:iCs/><w:color w:val="0B6E3B"/></w:rPr><w:t xml:space="preserve">' + xmlEsc(t) + "</w:t></w:r></w:p>";
+			chen.reverse().forEach(([vt, t]) => { x = x.slice(0, vt) + doan(t) + x.slice(vt); });
+		}
+		z.file("word/document.xml", x);
+		return z.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", compression: "DEFLATE" });
 	}
 	function veXemTW() {
 		const toDe = $("toDeTW"); if (!toDe || $("manTWXem").hidden) return;
