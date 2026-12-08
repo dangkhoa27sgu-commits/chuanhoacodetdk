@@ -3,7 +3,7 @@
    app.js gọi SinhDe.khoiDong({ QB, taiVe, themTacGia, taiWord, toast, kiem }) khi mở tab Sinh đề theo dạng. ===== */
 (function () {
 	"use strict";
-	const PHIEN_BAN = "20261208k";
+	const PHIEN_BAN = "20261208m";
 	const LS = "kmath_sinhde";
 	const LOAI = ["tn", "ds", "tln", "tl"];
 	const TEN_LOAI = { tn: "Trắc nghiệm", ds: "Đúng/Sai", tln: "Trả lời ngắn", tl: "Tự luận" };
@@ -22,13 +22,14 @@
 		W = new Worker("sinhde/worker.js?v=" + PHIEN_BAN);
 		W.onmessage = e => {
 			const m = e.data || {};
-			if (m.tienDo) { tt(m.tienDo); return; }
+			if (m.tienDo) { tt(m.tienDo); if (NGHE) NGHE(m.tienDo); return; }
 			const p = choDoi.get(m.id); if (!p) return; choDoi.delete(m.id);
 			m.ok ? p.ok(m.kq) : p.loi(new Error(m.loi));
 		};
 		W.onerror = e => { choDoi.forEach(p => p.loi(new Error(e.message || "Worker lỗi"))); choDoi.clear(); W = null; };
 		return W;
 	}
+	let NGHE = null;   // nghe tiến độ nạp Python từ nơi khác (Thi Online)
 	function goi(lenh, data) { return new Promise((ok, loi) => { const id = ++hen; choDoi.set(id, { ok, loi }); worker().postMessage({ id, lenh, data, phienBan: PHIEN_BAN }); }); }
 
 	// ---------- lưu thiết lập ----------
@@ -319,5 +320,7 @@
 	// dùng không cần mở tab (Tạo đề theo ma trận): danh mục dạng + sinh câu theo yêu cầu { dang, so:{khoa:{loai:n}}, seed, muc }
 	async function danhMuc() { if (!DM) { DM = (await goi("danhmuc")).filter(d => d.khoa[1] !== "C"); DMM = new Map(DM.map(d => [d.khoa, d])); } return DM; }
 	const sinhCau = yc => goi("sinh", yc);
-	window.SinhDe = { khoiDong, danhMuc, sinhCau };
+	// đổi số câu có sẵn: cùng cách hỏi, bộ số khác (Thi Online)
+	async function doiSo(yc, nghe) { NGHE = nghe || null; try { return await goi("doiso", yc); } finally { NGHE = null; } }
+	window.SinhDe = { khoiDong, danhMuc, sinhCau, doiSo };
 })();

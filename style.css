@@ -3152,3 +3152,23 @@ select option,select optgroup{background:#0F172A!important;color:#E2E8F0!importa
 .mtTu { font-style: normal; font-size: 10.5px; color: var(--phu); border: 1px solid var(--vien2, var(--vien)); border-radius: 6px; padding: 0 5px; }.mtMa code, .mtGoiNut { white-space: nowrap; }
 .mtChon { grid-template-columns: 104px minmax(0, 1fr); }
 .td .tdMauHang { flex-wrap: nowrap !important; } .td .tdMauHang #tdMauCT { flex: 1 1 0; min-width: 0; } .td .tdMauHang #tdMauTen { flex: 1 1 0; min-width: 0; } .td .tdMauHang button { flex: none; }
+
+/* ===== K-Exam: thống kê học sinh ↔ đề ===== */
+#toTKLop .ktChon{display:inline-flex;background:var(--nen,#070d18);border:1px solid var(--vien,#2c3850);border-radius:10px;padding:3px;gap:2px}
+#toTKLop .ktChon button{border:0;background:none;color:var(--phu,#9aa7c2);font:inherit;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:7px;cursor:pointer}
+#toTKLop .ktChon button.on{background:var(--vangnhat,rgba(94,235,255,.14));color:var(--vang,#5EEBFF)}
+#toTKLop .ktDong{cursor:pointer}
+#toTKLop .ktDong.mo{background:rgba(94,235,255,.05)}
+#toTKLop .ktDong td:first-child{color:var(--phu,#9aa7c2)}
+#toTKLop .ktTien{white-space:nowrap;color:var(--phu,#9aa7c2)}
+#toTKLop .ktTien b{color:var(--chu,#e6edf7)}
+#toTKLop .ktVach{display:inline-block;width:70px;height:5px;margin-left:9px;border-radius:9px;background:rgba(255,255,255,.08);vertical-align:middle;overflow:hidden}
+#toTKLop .ktVach i{display:block;height:100%;background:var(--vang,#5EEBFF);border-radius:9px}
+#toTKLop .ktChiTiet td{background:rgba(0,0,0,.14);padding:12px 12px 14px}
+#toTKLop .ktNhom{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#toTKLop .ktNhom + .ktNhom{margin-top:9px}
+#toTKLop .ktNhan{width:72px;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--phu,#9aa7c2)}
+#toTKLop .ktDe{display:inline-flex;align-items:center;gap:7px;max-width:280px;padding:4px 10px;border-radius:8px;border:1px dashed var(--vien,#2c3850);color:var(--phu,#9aa7c2);font-size:12.5px}
+#toTKLop .ktDe b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toTKLop .ktDe.co{border-style:solid;border-color:rgba(47,207,143,.35);background:rgba(47,207,143,.08);color:var(--chu,#e6edf7)}
+#toTKLop .ktDe em{font-style:normal;font-weight:800;color:var(--luc,#2fcf8f);white-space:nowrap}

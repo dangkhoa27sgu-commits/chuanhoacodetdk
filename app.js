@@ -8949,6 +8949,7 @@ function khoiDongThiOnline() {
 		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(l).then(xong, tay); else tay();
 	});
 	$t("toDsHS").addEventListener("click", () => moDsHS());
+	$t("toTKKE").addEventListener("click", () => moThongKeKE().catch(e => nhac("Lỗi thống kê: " + (e.message || e), "loi")));
 
 	const maNgauNhien = () => { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 6; i++) s += c[Math.floor(Math.random() * c.length)]; return s; };
 	const linkCua = ma => "https://k-exam.io.vn/?thi=" + ma;
@@ -9261,9 +9262,10 @@ function khoiDongThiOnline() {
 		if ($t("toDoiSo").checked) {
 			tt.textContent = "đang chuẩn bị biến thể…";
 			try {
-				const r = BIENTHE.length ? { bienThe: BIENTHE, mauCo: 0, tong: 0 } : await sinhBienThe(deRaw, 10);
+				const r = BIENTHE.length ? { bienThe: BIENTHE } : await sinhBienThe(deRaw, 10, m => { tt.textContent = m; });
+				if (!BIENTHE.length && r.bienThe.length && deRaw === $t("toSoan").value.trim()) { BIENTHE = r.bienThe; capDoi(); }
 				if (r.bienThe.length) { DSD = [deRaw].concat(r.bienThe); nhan = ["Đề gốc"].concat(r.bienThe.map((_, i) => "Đề " + (i + 1))); tt.textContent = r.bienThe.length + " đề biến thể (so với đề gốc)"; }
-				else { tt.textContent = "chỉ có đề gốc"; ruot.insertAdjacentHTML("afterbegin", '<div class="toKQ loi" style="margin:0 0 14px">⚠ Chưa sinh được đề đổi số: chưa câu nào trong đề này có <b>mẫu đổi số</b> trong Ngân hàng. Muốn mỗi học sinh một đề khác: vào <b>Sinh đề theo dạng</b>, sinh nhiều đề (mỗi lần bấm 🔁 Đổi số), tải .tex rồi nạp vào đây.</div>'); }
+				else { tt.textContent = "chỉ có đề gốc"; ruot.insertAdjacentHTML("afterbegin", '<div class="toKQ loi" style="margin:0 0 14px">⚠ Không câu nào khớp dạng trong <b>Sinh đề theo dạng</b> — mọi học sinh nhận cùng đề.</div>'); }
 			} catch (e) { tt.textContent = "lỗi sinh biến thể"; }
 		}
 		let dangXem = 0, coDA = false;
@@ -9304,41 +9306,24 @@ function khoiDongThiOnline() {
 	function deHopLe(deRaw, loaiGoc) {
 		try { const t = QB.tachEx(deRaw); if (t.length !== loaiGoc.length) return false; return t.every((x, i) => QB.loai(x.than) === loaiGoc[i]); } catch (e) { return false; }
 	}
-	// sinh 1 câu biến thể; nếu mẫu cho đáp án quá dài (tln) thì tự thử lại với lamTron thô hơn
-	function sinhCauBT(TT, m, id, used, loaiGoc) {
-		try {
-			const r = TT.sinhMau(m, 1, id, used);
-			if (r && r[0] && cauHopLe(r[0].code, loaiGoc)) { used.add(r[0].khoa); return { code: r[0].code }; }
-			return { loi: (r && r.loi) || "" };
-		} catch (e) { return { loi: e.message }; }
-	}
-	// sinh N biến thể từ MẪU đã lưu trong Ngân hàng (lưu trong Ngân hàng)
-	async function sinhBienThe(deRaw, n) {
+	// sinh N đề biến thể bằng bộ Sinh đề theo dạng: mỗi câu được nhận ra cách hỏi đã sinh ra nó,
+	// rồi sinh lại đúng cách hỏi đó với bộ số khác (giữ tên điểm). Câu không khớp cách hỏi nào → giữ nguyên.
+	async function sinhBienThe(deRaw, n, nghe) {
 		if (!window.TDKMod || !window.TDKMod.TT) { try { if (typeof khoiDongDeTuongTu === "function") khoiDongDeTuongTu(); } catch (e) { } }
-		const TT = window.TDKMod && window.TDKMod.TT;
-		const exs = QB.tachEx(deRaw), loaiGoc = exs.map(x => QB.loai(x.than));
-		if (!TT || !TT.sinhMau) return { bienThe: [], mauCo: 0, tong: exs.length, hong: [], doi: 0 };
-		let all = []; try { all = await QB.dbTatCa(); } catch (e) { }
-		const mp = new Map(); all.forEach(r => { if (r.mau) mp.set(r.k, r.mau); });
-		// kiểm mẫu TƯƠI bằng bộ kiểm mới (cờ mauOk cũ có thể đánh hỏng oan do chưa làm tròn)
-		const tpl = exs.map(x => { const m = mp.get(QB.bam(QB.vanTay(x.than))); if (!m) return null; try { return TT.kiemMau(m).ok === false ? null : m; } catch (e) { return null; } });
-		const mauCo = tpl.filter(Boolean).length;
-		if (!mauCo) return { bienThe: [], mauCo: 0, tong: exs.length, hong: [], doi: 0 };
-		const used = tpl.map(() => new Set()), out = [], hong = new Map(); const doiOk = new Set();
+		const exs = QB.tachEx(deRaw), loaiGoc = exs.map(x => QB.loai(x.than)), tong = exs.length;
+		const SD = window.SinhDe;
+		if (!SD || !SD.doiSo || !tong) return { bienThe: [], tong, doi: 0, giu: exs.map((_, i) => i + 1) };
+		const r = await SD.doiSo({ cau: exs.map((x, i) => ({ i, loai: loaiGoc[i], code: x.raw })), n, seed: Math.floor(Math.random() * 1e9) }, nghe);
+		const bien = exs.map(() => []);
+		(r.kq || []).forEach(o => { if (bien[o.i]) bien[o.i] = (o.bien || []).filter(c => cauHopLe(c, loaiGoc[o.i])); });
+		const out = [];
 		for (let v = 0; v < n; v++) {
-			const parts = exs.map((x, i) => {
-				const m = tpl[i]; if (!m) return x.raw;
-				const r = sinhCauBT(TT, m, x.id || "", used[i], loaiGoc[i]);
-				if (r.code) { doiOk.add(i); return r.code; }
-				if (!hong.has(i)) hong.set(i, r.loi || "");
-				return x.raw;
-			});
-			const dr = parts.join("\n\n");
+			const dr = exs.map((x, i) => bien[i].length ? bien[i][v % bien[i].length] : x.raw).join("\n\n");
 			if (deHopLe(dr, loaiGoc) && dr !== deRaw && !out.includes(dr)) out.push(dr);
 		}
-		return { bienThe: out, mauCo, tong: exs.length, hong: [...hong.keys()].map(i => i + 1), doi: doiOk.size };
+		return { bienThe: out, tong, doi: bien.filter(b => b.length).length, giu: bien.map((b, i) => b.length ? 0 : i + 1).filter(Boolean) };
 	}
-	const loiBT = r => r.hong && r.hong.length ? " Câu không đổi được: " + r.hong.join(", ") + " (đáp án quá 4 ký tự / thiếu phương án nhiễu trong mẫu đổi số)." : "";
+	const loiBT = r => r.giu && r.giu.length && r.doi ? " Giữ nguyên câu " + r.giu.join(", ") + " (không khớp dạng nào trong Sinh đề theo dạng)." : "";
 	// hiện/ẩn panel đổi số
 	function capDoi() {
 		const on = $t("toDoiSo").checked;
@@ -9346,21 +9331,23 @@ function khoiDongThiOnline() {
 		$t("toDoiBo").hidden = !BIENTHE.length;
 		const e = $t("toDoiTT");
 		if (!on) return;
-		if (BIENTHE.length) { e.className = "toDoiTT ok"; e.textContent = "✓ Đã gắn " + BIENTHE.length + " đề biến thể — mỗi HS nhận ngẫu nhiên 1 đề."; }
-		else { e.className = "toDoiTT loi"; e.textContent = "⚠ Chưa có biến thể — nếu phát hành bây giờ, mọi HS sẽ nhận cùng một đề."; }
+		if (BIENTHE.length) { e.className = "toDoiTT ok"; e.textContent = "✓ Đã gắn " + BIENTHE.length + " đề đổi số — mỗi HS nhận 1 đề."; }
+		else { e.className = "toDoiTT"; e.textContent = "Chưa sinh — khi phát hành sẽ tự sinh 10 đề."; }
 	}
 	$t("toDoiSo").addEventListener("change", capDoi);
 	$t("toDoiBo").addEventListener("click", () => { BIENTHE = []; capDoi(); });
-	// sinh từ mẫu trong Ngân hàng
 	$t("toDoiSinh").addEventListener("click", async () => {
 		const deRaw = $t("toSoan").value.trim();
-		const e = $t("toDoiTT");
+		const e = $t("toDoiTT"), b = $t("toDoiSinh");
 		if (!demCau(deRaw)) { e.className = "toDoiTT loi"; e.textContent = "⚠ Chưa có đề trong ô soạn."; return; }
-		e.className = "toDoiTT"; e.textContent = "⏳ Đang sinh 10 đề từ mẫu…";
-		const r = await sinhBienThe(deRaw, 10);
-		if (!r.bienThe.length) { e.className = "toDoiTT loi"; e.textContent = "⚠ Không sinh được đề khác đề gốc." + (r.mauCo ? loiBT(r) : " Chưa câu nào có mẫu."); return; }
-		BIENTHE = r.bienThe; capDoi();
-		e.className = "toDoiTT ok"; e.textContent = "✓ " + r.bienThe.length + " đề biến thể · " + r.doi + "/" + r.tong + " câu thật sự đổi số (có mẫu: " + r.mauCo + ")." + loiBT(r);
+		e.className = "toDoiTT"; e.textContent = "⏳ Đang sinh 10 đề đổi số…"; b.disabled = true;
+		try {
+			const r = await sinhBienThe(deRaw, 10, m => { e.textContent = "⏳ " + m; });
+			if (!r.bienThe.length) { e.className = "toDoiTT loi"; e.textContent = "⚠ Không câu nào khớp dạng trong Sinh đề theo dạng — mọi HS sẽ nhận cùng đề."; return; }
+			BIENTHE = r.bienThe; capDoi();
+			e.className = "toDoiTT ok"; e.textContent = "✓ " + r.bienThe.length + " đề · đổi số " + r.doi + "/" + r.tong + " câu." + loiBT(r);
+		} catch (er) { e.className = "toDoiTT loi"; e.textContent = "⚠ Lỗi sinh đổi số: " + (er.message || er); }
+		finally { b.disabled = false; }
 	});
 	function nhanBienThe(ds, nguon) {
 		if (!window.TDKMod || !window.TDKMod.TT) { try { if (typeof khoiDongDeTuongTu === "function") khoiDongDeTuongTu(); } catch (e) { } }
@@ -9412,12 +9399,12 @@ function khoiDongThiOnline() {
 			chongGian: { tronCau: $t("toTronC").checked, tronDapAn: $t("toTronD").checked, doiSo: $t("toDoiSo").checked, khoaTab: $t("toKhoa").checked }
 		});
 		const lamBT = async raw => {
-			if (!$t("toDoiSo").checked) return { bienThe: [], mauCo: 0, tong: 0 };
-			if (BIENTHE.length) return { bienThe: BIENTHE, mauCo: -1, tong: 0 };
-			bang("⏳ Đang sinh 10 đề đổi số từ mẫu…", "");
-			try { return await sinhBienThe(raw, 10); } catch (e) { console.error("sinh biến thể:", e); return { bienThe: [], mauCo: 0, tong: 0 }; }
+			if (!$t("toDoiSo").checked) return { bienThe: [] };
+			if (BIENTHE.length && raw === deRaw) return { bienThe: BIENTHE };
+			bang("⏳ Đang sinh 10 đề đổi số…", "");
+			try { return await sinhBienThe(raw, 10, m => bang("⏳ " + m, "")); } catch (e) { console.error("sinh biến thể:", e); return { bienThe: [] }; }
 		};
-		const ghiChuBT = bt => $t("toDoiSo").checked ? (bt.bienThe.length ? " · đổi số: " + bt.bienThe.length + " biến thể" + (bt.mauCo > 0 ? " (" + bt.mauCo + "/" + bt.tong + " câu có mẫu)" : "") : " · ⚠ đổi số chưa có biến thể — mọi HS nhận cùng đề") : "";
+		const ghiChuBT = bt => $t("toDoiSo").checked ? (bt.bienThe.length ? " · đổi số: " + bt.bienThe.length + " đề" + (bt.tong ? " (" + bt.doi + "/" + bt.tong + " câu đổi số)" : "") : " · ⚠ không câu nào đổi số được — mọi HS nhận cùng đề") : "";
 		try {
 			if (SUAID) {
 				const bt = await lamBT(deRaw);
@@ -9473,6 +9460,7 @@ function khoiDongThiOnline() {
 			if (k === "ten") return ng * a.hoTen.localeCompare(b.hoTen, "vi");
 			if (k === "lop") return ng * String(a.lop).localeCompare(String(b.lop), "vi");
 			if (k === "giay") return ng * ((a.giay || 0) - (b.giay || 0));
+			if (k === "de") return ng * ((+a.variant || 0) - (+b.variant || 0));
 			if (k === "nop") return ng * ((a._nop || 0) - (b._nop || 0));
 			if (k === "bd") return ng * ((a.batDauLuc || 0) - (b.batDauLuc || 0));
 			if (k === "vp") return ng * ((b.tabRoi || 0) - (a.tabRoi || 0));
@@ -9484,12 +9472,12 @@ function khoiDongThiOnline() {
 	// điểm thành phần; "—" khi đề không có phần đó hoặc bài cũ không lưu
 	const diemPhan = (r, i) => r["d" + i] == null || r["m" + i] === 0 ? "—" : kmTron(r["d" + i]);
 	function veTK() {
-		const d = sapTK(), box = document.getElementById("toTKBang");
+		const d = sapTK(), box = document.getElementById("toTKBang"), coDeSo = !!deSoCua(TK.phong, {});
 		if (!d.length) { box.innerHTML = '<p class="mdTrong">Chưa có học sinh nào nộp bài.</p>'; return; }
 		const th = (k, t) => '<th data-sx="' + k + '" class="' + (TK.sx === k ? "on" : "") + '">' + t + (TK.sx === k ? (TK.nguoc ? " ▲" : " ▼") : "") + "</th>";
-		box.innerHTML = '<table><thead><tr><th>#</th>' + th("ten", "HỌ TÊN") + th("lop", "LỚP") + th("bd", "BẮT ĐẦU") + th("nop", "KẾT THÚC") + th("giay", "THỜI GIAN") + th("d1", "TRẮC NGHIỆM") + th("d2", "ĐÚNG/SAI") + th("d3", "TRẢ LỜI NGẮN") + th("hang", "TỔNG ĐIỂM") + th("vp", "VI PHẠM") + '</tr></thead><tbody>'
+		box.innerHTML = '<table><thead><tr><th>#</th>' + th("ten", "HỌ TÊN") + th("lop", "LỚP") + th("bd", "BẮT ĐẦU") + th("nop", "KẾT THÚC") + th("giay", "THỜI GIAN") + (coDeSo ? th("de", "ĐỀ") : "") + th("d1", "TRẮC NGHIỆM") + th("d2", "ĐÚNG/SAI") + th("d3", "TRẢ LỜI NGẮN") + th("hang", "TỔNG ĐIỂM") + th("vp", "VI PHẠM") + '</tr></thead><tbody>'
 			+ d.map((r, i) => '<tr><td class="hang ' + (TK.sx === "hang" && !TK.nguoc && i < 3 ? "top" + (i + 1) : "") + '">' + (i + 1) + "</td>"
-				+ "<td><b>" + esc2(r.hoTen) + "</b>" + (r.tenDN ? '<small class="toTenDN">' + esc2(r.tenDN) + "</small>" : "") + "</td><td>" + esc2(r.lop) + "</td><td>" + lucRa(r.batDauLuc) + "</td><td>" + lucRa(r.nopLuc) + "</td><td>" + giayRa(r.giay) + "</td><td>" + diemPhan(r, 1) + "</td><td>" + diemPhan(r, 2) + "</td><td>" + diemPhan(r, 3) + '</td><td class="dm">' + r.diem + "</td><td>"
+				+ "<td><b>" + esc2(r.hoTen) + "</b>" + (r.tenDN ? '<small class="toTenDN">' + esc2(r.tenDN) + "</small>" : "") + "</td><td>" + esc2(r.lop) + "</td><td>" + lucRa(r.batDauLuc) + "</td><td>" + lucRa(r.nopLuc) + "</td><td>" + giayRa(r.giay) + "</td><td>" + (coDeSo ? deSoCua(TK.phong, r) + "</td><td>" : "") + diemPhan(r, 1) + "</td><td>" + diemPhan(r, 2) + "</td><td>" + diemPhan(r, 3) + '</td><td class="dm">' + r.diem + "</td><td>"
 				+ (r.tabRoi || r.auto ? '<span class="vp">' + (r.tabRoi ? "rời tab " + r.tabRoi + "×" : "") + (r.tabRoi && r.auto ? " · " : "") + (r.auto ? "tự nộp" : "") + "</span>" : '<span class="sach">—</span>') + "</td></tr>").join("")
 			+ "</tbody></table>";
 		box.querySelectorAll("[data-sx]").forEach(h => h.addEventListener("click", () => { const k = h.dataset.sx; if (TK.sx === k) TK.nguoc = !TK.nguoc; else { TK.sx = k; TK.nguoc = false; } veTK(); }));
@@ -9558,13 +9546,13 @@ function khoiDongThiOnline() {
 		a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 	}
 	function xuatExcel() {
-		const d = sapTK(), p = TK.phong || {};
+		const d = sapTK(), p = TK.phong || {}, coDeSo = !!deSoCua(p, {});
 		const soHoa = v => { const t = String(v == null ? "" : v).trim().replace(",", "."); return t !== "" && isFinite(+t) ? +t : v; };
 		taoXlsx("TỔNG KẾT BẢNG ĐIỂM + " + (p.tenDe || ""),
-			["STT", "Họ và tên", "Tên đăng nhập", "Lớp", "Bắt đầu", "Kết thúc", "Thời gian", "Trắc nghiệm", "Đúng/Sai", "Trả lời ngắn", "Tổng điểm", "Vi phạm"],
-			d.map((r, i) => [i + 1, r.hoTen, r.tenDN || "", soHoa(r.lop), lucRa(r.batDauLuc), lucRa(r.nopLuc), giayRa(r.giay), diemPhan(r, 1), diemPhan(r, 2), diemPhan(r, 3), r.diem,
-				(r.tabRoi ? "rời tab " + r.tabRoi + " lần" : "") + (r.auto ? (r.tabRoi ? "; " : "") + "tự nộp" : "") || "—"]),
-			[9.07, 26, 16, 7, 15, 15, 11, 13, 11, 14, 11, 20],
+			["STT", "Họ và tên", "Tên đăng nhập", "Lớp", "Bắt đầu", "Kết thúc", "Thời gian"].concat(coDeSo ? ["Đề"] : [], ["Trắc nghiệm", "Đúng/Sai", "Trả lời ngắn", "Tổng điểm", "Vi phạm"]),
+			d.map((r, i) => [i + 1, r.hoTen, r.tenDN || "", soHoa(r.lop), lucRa(r.batDauLuc), lucRa(r.nopLuc), giayRa(r.giay)].concat(coDeSo ? [deSoCua(p, r)] : [], [diemPhan(r, 1), diemPhan(r, 2), diemPhan(r, 3), r.diem,
+				(r.tabRoi ? "rời tab " + r.tabRoi + " lần" : "") + (r.auto ? (r.tabRoi ? "; " : "") + "tự nộp" : "") || "—"])),
+			[9.07, 26, 16, 7, 15, 15, 11].concat(coDeSo ? [8] : [], [13, 11, 14, 11, 20]),
 			"ThongKe_" + (p.ma || "phong") + "_" + String(p.tenDe || "").replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40) + ".xlsx", [1, 2]);
 	}
 
@@ -9684,6 +9672,91 @@ function khoiDongThiOnline() {
 		}
 	}
 
+	// ---------- K-Exam: thống kê học sinh ↔ đề ----------
+	const KT = { bai: [], xem: "hs", khoi: "*", tim: "", mo: "" };
+	const deSoCua = (p, r) => p && p.chongGian && p.chongGian.doiSo && Array.isArray(p.bienThe) && p.bienThe.length ? "Đề " + ((+r.variant || 0) + 1) : "";
+	const khoaHS = r => r.tenDN ? "dn:" + String(r.tenDN).toLowerCase() : r.uid ? "u:" + r.uid : "t:" + (r.hoTen || "") + "|" + (r.lop || "");
+	function duLieuKT() {
+		const de = DS.filter(p => p.kexam && p.khoi && (KT.khoi === "*" || String(p.khoi) === KT.khoi))
+			.sort((a, b) => String(a.khoi).localeCompare(String(b.khoi)) || ((a.createdAt && a.createdAt.seconds) || 0) - ((b.createdAt && b.createdAt.seconds) || 0));
+		const theoMa = new Map(de.map(p => [p.ma, p]));
+		const hs = new Map();
+		HSDS.forEach(h => hs.set("dn:" + String(h.tenDN || "").toLowerCase(), { hoTen: h.hoTen || "", tenDN: h.tenDN || "", lop: "", lam: new Map() }));
+		KT.bai.forEach(r => {
+			const p = theoMa.get(r.ma); if (!p) return;
+			const k = khoaHS(r);
+			if (!hs.has(k)) hs.set(k, { hoTen: r.hoTen || "—", tenDN: r.tenDN || "", lop: "", lam: new Map() });
+			const h = hs.get(k); if (!h.hoTen) h.hoTen = r.hoTen || ""; if (r.lop) h.lop = r.lop;
+			const t = (r.nopLuc && r.nopLuc.seconds) || 0, cu = h.lam.get(r.ma);
+			if (!cu) h.lam.set(r.ma, { lan: 1, cao: +r.diem || 0, max: +r.tongMax || 10, cuoi: t, deSo: deSoCua(p, r), r });
+			else { cu.lan++; if ((+r.diem || 0) > cu.cao) cu.cao = +r.diem || 0; if (t >= cu.cuoi) { cu.cuoi = t; cu.deSo = deSoCua(p, r); cu.r = r; } }
+		});
+		const dsHS = [...hs.values()].map(h => { const v = [...h.lam.values()]; h.so = v.length; h.tb = v.length ? kmTron(v.reduce((s, x) => s + x.cao, 0) / v.length) : null; h.cuoi = Math.max(0, ...v.map(x => x.cuoi)); return h; });
+		return { de, dsHS };
+	}
+	const ngayRa = s => s ? new Date(s * 1000).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }) : "—";
+	const vach = (a, b) => '<span class="ktVach"><i style="width:' + (b ? Math.round(a / b * 100) : 0) + '%"></i></span>';
+	function veKT() {
+		const box = document.getElementById("ktBang"); if (!box) return;
+		const { de, dsHS } = duLieuKT(), q = KT.tim.trim().toLowerCase();
+		const luot = KT.bai.filter(r => de.some(p => p.ma === r.ma)).length, coLam = dsHS.filter(h => h.so).length;
+		document.getElementById("ktSo").innerHTML = '<div><span>HỌC SINH</span><b>' + dsHS.length + '</b></div><div><span>ĐỀ TRÊN K-EXAM</span><b>' + de.length + '</b></div>'
+			+ '<div><span>ĐÃ LÀM ÍT NHẤT 1 ĐỀ</span><b>' + coLam + '</b></div><div><span>LƯỢT NỘP</span><b>' + luot + '</b></div>';
+		if (!de.length) { box.innerHTML = '<p class="mdTrong">Chưa có đề nào trên K-Exam' + (KT.khoi !== "*" ? " ở khối " + KT.khoi : "") + ".</p>"; return; }
+		const tenDe = p => esc2(tenHien(p)), the = (p, x) => '<span class="ktDe' + (x ? " co" : "") + '" title="' + tenDe(p) + '"><b>' + tenDe(p) + "</b>" + (x ? "<em>" + kmTron(x.cao) + "đ" + (x.deSo ? " · " + x.deSo : "") + (x.lan > 1 ? " · " + x.lan + " lần" : "") + "</em>" : "") + "</span>";
+		if (KT.xem === "hs") {
+			const d = dsHS.filter(h => !q || (h.hoTen + " " + h.tenDN + " " + h.lop).toLowerCase().includes(q))
+				.sort((a, b) => b.so - a.so || (b.tb || 0) - (a.tb || 0) || a.hoTen.localeCompare(b.hoTen, "vi"));
+			if (!d.length) { box.innerHTML = '<p class="mdTrong">' + (dsHS.length ? "Không khớp tìm kiếm." : "Chưa có học sinh.") + "</p>"; return; }
+			box.innerHTML = "<table><thead><tr><th>#</th><th>HỌC SINH</th><th>LỚP</th><th>ĐÃ LÀM</th><th>ĐIỂM TB</th><th>GẦN NHẤT</th></tr></thead><tbody>"
+				+ d.map((h, i) => { const k = "h" + i, mo = KT.mo === k;
+					return '<tr class="ktDong' + (mo ? " mo" : "") + '" data-mo="' + k + '"><td>' + (i + 1) + "</td><td><b>" + esc2(h.hoTen || "—") + "</b>" + (h.tenDN ? '<small class="toTenDN">' + esc2(h.tenDN) + "</small>" : "") + "</td><td>" + esc2(h.lop || "—") + '</td><td class="ktTien"><b>' + h.so + "</b>/" + de.length + vach(h.so, de.length) + '</td><td class="dm">' + (h.tb == null ? "—" : h.tb) + "</td><td>" + ngayRa(h.cuoi) + "</td></tr>"
+						+ (mo ? '<tr class="ktChiTiet"><td></td><td colspan="5"><div class="ktNhom"><span class="ktNhan">Đã làm</span>' + (de.filter(p => h.lam.has(p.ma)).map(p => the(p, h.lam.get(p.ma))).join("") || "—") + '</div><div class="ktNhom"><span class="ktNhan">Chưa làm</span>' + (de.filter(p => !h.lam.has(p.ma)).map(p => the(p)).join("") || "—") + "</div></td></tr>" : ""); }).join("")
+				+ "</tbody></table>";
+		} else {
+			const d = de.filter(p => !q || tenHien(p).toLowerCase().includes(q));
+			if (!d.length) { box.innerHTML = '<p class="mdTrong">Không khớp tìm kiếm.</p>'; return; }
+			box.innerHTML = "<table><thead><tr><th>#</th><th>ĐỀ</th><th>KHỐI</th><th>ĐÃ LÀM</th><th>ĐIỂM TB</th><th>ĐỔI SỐ</th></tr></thead><tbody>"
+				+ d.map((p, i) => { const k = "d" + i, mo = KT.mo === k, lam = dsHS.filter(h => h.lam.has(p.ma)), chua = dsHS.filter(h => !h.lam.has(p.ma));
+					const tb = lam.length ? kmTron(lam.reduce((s, h) => s + h.lam.get(p.ma).cao, 0) / lam.length) : "—";
+					const nguoi = (h, x) => '<span class="ktDe' + (x ? " co" : "") + '"><b>' + esc2(h.hoTen || h.tenDN || "—") + "</b>" + (x ? "<em>" + kmTron(x.cao) + "đ" + (x.deSo ? " · " + x.deSo : "") + "</em>" : "") + "</span>";
+					return '<tr class="ktDong' + (mo ? " mo" : "") + '" data-mo="' + k + '"><td>' + (i + 1) + "</td><td><b>" + tenDe(p) + "</b>" + (thuCua(p) ? '<small class="toTenDN">' + esc2(duongThu(String(p.khoi), thuCua(p)).map(n => n.ten).join(" › ")) + "</small>" : "") + "</td><td>" + esc2(p.khoi) + '</td><td class="ktTien"><b>' + lam.length + "</b>/" + dsHS.length + vach(lam.length, dsHS.length) + '</td><td class="dm">' + tb + "</td><td>" + (deSoCua(p, {}) ? (p.bienThe.length + " đề") : "—") + "</td></tr>"
+						+ (mo ? '<tr class="ktChiTiet"><td></td><td colspan="5"><div class="ktNhom"><span class="ktNhan">Đã làm</span>' + (lam.map(h => nguoi(h, h.lam.get(p.ma))).join("") || "—") + '</div><div class="ktNhom"><span class="ktNhan">Chưa làm</span>' + (chua.map(h => nguoi(h)).join("") || "—") + "</div></td></tr>" : ""); }).join("")
+				+ "</tbody></table>";
+		}
+	}
+	function xuatKT() {
+		const { de, dsHS } = duLieuKT();
+		const d = dsHS.slice().sort((a, b) => a.hoTen.localeCompare(b.hoTen, "vi"));
+		taoXlsx("THỐNG KÊ K-EXAM" + (KT.khoi !== "*" ? " · KHỐI " + KT.khoi : ""), ["STT", "Họ và tên", "Tên đăng nhập", "Lớp", "Số đề đã làm", "Điểm TB"].concat(de.map(tenHien)),
+			d.map((h, i) => [i + 1, h.hoTen, h.tenDN, h.lop, h.so + "/" + de.length, h.tb == null ? "" : h.tb].concat(de.map(p => { const x = h.lam.get(p.ma); return x ? x.cao + (x.deSo ? " (" + x.deSo + ")" : "") : ""; }))),
+			[7, 26, 16, 8, 12, 9].concat(de.map(() => 16)), "ThongKe_KExam.xlsx", [1, 2]);
+	}
+	async function moThongKeKE() {
+		let lop = document.getElementById("toTKLop");
+		if (!lop) { lop = document.createElement("div"); lop.id = "toTKLop"; document.body.appendChild(lop); }
+		lop.className = "mo";
+		lop.innerHTML = '<div class="hop"><div class="dau"><b>📈 Thống kê K-Exam</b>'
+			+ '<div class="ktChon" id="ktXem"><button type="button" data-v="hs">Theo học sinh</button><button type="button" data-v="de">Theo đề</button></div>'
+			+ '<div class="ktChon" id="ktKhoi"><button type="button" data-v="*">Tất cả</button>' + KHOI3.map(k => '<button type="button" data-v="' + k + '">' + k + "</button>").join("") + "</div>"
+			+ '<div class="nut"><input class="mdO toTim" id="ktTim" placeholder="Tìm…"><button class="vdNutNho" id="ktXuat">⬇ Xuất Excel</button><button class="vdNutNho" id="ktDong">✕ Đóng</button></div></div>'
+			+ '<div class="tk4" id="ktSo"></div><div class="bocBang" id="ktBang"><p class="mdTrong">Đang tải…</p></div></div>';
+		lop.onclick = e => { if (e.target === lop) lop.classList.remove("mo"); };
+		const chon = () => { ["ktXem", "ktKhoi"].forEach(id => document.querySelectorAll("#" + id + " button").forEach(b => b.classList.toggle("on", b.dataset.v === (id === "ktXem" ? KT.xem : KT.khoi)))); };
+		document.getElementById("ktXem").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; KT.xem = b.dataset.v; KT.mo = ""; chon(); veKT(); });
+		document.getElementById("ktKhoi").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; KT.khoi = b.dataset.v; KT.mo = ""; chon(); veKT(); });
+		document.getElementById("ktDong").addEventListener("click", () => lop.classList.remove("mo"));
+		document.getElementById("ktXuat").addEventListener("click", xuatKT);
+		const tim = document.getElementById("ktTim"); tim.value = KT.tim; tim.addEventListener("input", () => { KT.tim = tim.value; veKT(); });
+		document.getElementById("ktBang").addEventListener("click", e => { const t = e.target.closest("tr[data-mo]"); if (!t) return; KT.mo = KT.mo === t.dataset.mo ? "" : t.dataset.mo; veKT(); });
+		chon();
+		const K = window.KFB;
+		try {
+			const snap = await K.getDocs(K.query(K.collection(K.db, "baiThi"), K.where("teacherId", "==", K.uid())));
+			KT.bai = snap.docs.map(x => x.data());
+		} catch (e) { document.getElementById("ktBang").innerHTML = '<p class="mdTrong">⚠️ Không đọc được bài thi (' + esc2(e.code || e.message || e) + ").</p>"; return; }
+		veKT();
+	}
 	// ---------- K-Exam: cây thư mục theo khối + tên hiển thị đề ----------
 	const KHOI3 = ["10", "11", "12"];
 	let CAY = { "10": [], "11": [], "12": [] };
