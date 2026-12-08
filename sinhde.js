@@ -1,9 +1,9 @@
 /* ===== sinhde.js — "Sinh đề theo dạng": tick dạng toán → nhập số câu từng loại → bấm SINH ĐỀ.
    Câu hỏi sinh bằng Python (Pyodide, chạy trong sinhde/worker.js) — đổi số, đổi tên điểm, lời giải đầy đủ.
-   app.js gọi SinhDe.khoiDong({ QB, taiVe, themTacGia, taiWord, toast, kiem }) khi mở tab Đề tương tự. ===== */
+   app.js gọi SinhDe.khoiDong({ QB, taiVe, themTacGia, taiWord, toast, kiem }) khi mở tab Sinh đề theo dạng. ===== */
 (function () {
 	"use strict";
-	const PHIEN_BAN = "20261208i";
+	const PHIEN_BAN = "20261208k";
 	const LS = "kmath_sinhde";
 	const LOAI = ["tn", "ds", "tln", "tl"];
 	const TEN_LOAI = { tn: "Trắc nghiệm", ds: "Đúng/Sai", tln: "Trả lời ngắn", tl: "Tự luận" };
@@ -316,5 +316,8 @@
 			tt("Lỗi: " + e.message, true); daMo = false;
 		}
 	}
-	window.SinhDe = { khoiDong };
+	// dùng không cần mở tab (Tạo đề theo ma trận): danh mục dạng + sinh câu theo yêu cầu { dang, so:{khoa:{loai:n}}, seed, muc }
+	async function danhMuc() { if (!DM) { DM = (await goi("danhmuc")).filter(d => d.khoa[1] !== "C"); DMM = new Map(DM.map(d => [d.khoa, d])); } return DM; }
+	const sinhCau = yc => goi("sinh", yc);
+	window.SinhDe = { khoiDong, danhMuc, sinhCau };
 })();

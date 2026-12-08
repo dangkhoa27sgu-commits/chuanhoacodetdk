@@ -3049,3 +3049,70 @@ select option,select optgroup{background:#0F172A!important;color:#E2E8F0!importa
 .sdNutWord.dang { opacity: .7; cursor: progress; }
 #sdTT.loi { color: #c0392b; }
 @media (max-width: 700px) { .sdThietLap { grid-template-columns: 1fr; } }
+
+/* ===== Tạo đề theo ma trận (matran.js) ===== */
+.mtKhung { margin: 0 0 14px; }
+.mtKhung > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.mtKhung > summary span { color: var(--phu); font-size: 13px; }
+.mtThan { display: grid; gap: 14px; margin-top: 12px; min-width: 0; }
+.mtBuoc { border: 1px solid var(--vien2, var(--vien)); border-radius: 14px; padding: 12px 14px; min-width: 0; background: var(--mat2, transparent); }
+.mtBuoc h4 { margin: 0 0 10px; font-size: 15px; color: var(--chu); }
+.mtBuoc h4 small { color: var(--phu); font-weight: 400; }
+.mtNap { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.mtTep { position: relative; display: grid; gap: 2px; padding: 10px 14px; border: 1.5px dashed var(--vien2, var(--vien)); border-radius: 12px; cursor: pointer; min-width: 220px; }
+.mtTep:hover { border-color: var(--xanh); }
+.mtTep input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.mtTep span { color: var(--phu); font-size: 12.5px; word-break: break-all; }
+.mtXoa { width: auto; height: auto; padding: 6px 12px; border-radius: 10px; font-size: 13px; }
+.mtTom { display: grid; gap: 2px; margin-bottom: 8px; } .mtTom span { color: var(--phu); font-size: 12.5px; }
+.mtSoLieu { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.mtGach { width: 1px; height: 18px; background: var(--vien2, var(--vien)); margin: 0 4px; }
+.mtChip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--vien2, var(--vien)); color: var(--chu); white-space: nowrap; }
+.mtChip.tong { background: var(--xanhnhat); color: var(--xanh); border-color: transparent; }
+.mtChip.do { color: var(--do); background: var(--donhat); border-color: transparent; }
+.mtChip.l-tn { color: #7FB2FF; } .mtChip.l-ds { color: #F6C26B; } .mtChip.l-tln { color: #C9A2FF; } .mtChip.l-tl { color: #FF9C9C; }
+.mtChip.m-N { color: #4f9dff; } .mtChip.m-H { color: #35c08a; } .mtChip.m-V { color: #f6a723; } .mtChip.m-C { color: #ff6b6b; }
+.mtKiem { margin: 6px 0; font-size: 13.5px; color: var(--phu); }
+.mtKiem.xanh, .mtTKDong.xanh > span:last-child { color: var(--xanh); } .mtKiem.do, .do { color: var(--do); }
+.mtLuat { margin: 8px 0; display: grid; gap: 6px; } .mtLuat small { color: var(--phu); }
+.mtLuatO { display: flex; flex-wrap: wrap; gap: 8px 16px; } .mtLuatO label { display: flex; gap: 6px; align-items: center; font-size: 13.5px; }
+.mtTrich { margin: 0; font-size: 12.5px; color: var(--phu); font-style: italic; }
+.mtLech { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--donhat); display: grid; gap: 8px; }
+.mtLechO { display: grid; gap: 3px; font-size: 13.5px; } .mtLechO label { display: flex; gap: 6px; align-items: baseline; cursor: pointer; }
+.mtGan, .mtTK { display: grid; gap: 4px; min-width: 0; overflow-x: auto; }
+.mtGanDau, .mtGanDong { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 2.2fr) 78px; gap: 10px; align-items: start; }
+.mtGanDau, .mtTKDau { font-size: 12px; color: var(--phu); text-transform: uppercase; letter-spacing: .03em; padding: 0 6px; }
+.mtGanDong { padding: 7px 6px; border-top: 1px solid var(--vien2, var(--vien)); }
+.mtGanDong.trong .mtGanTen { color: var(--do); }
+.mtGanCh { margin-top: 8px; padding: 4px 6px; font-weight: 700; color: var(--xanh); font-size: 13.5px; }
+.mtGanTen { font-size: 13.5px; } .mtGanTen small { color: var(--phu); }
+.mtGanMa { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; min-width: 0; }
+.mtGanSo { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mtMa { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 8px; border-radius: 8px; background: var(--xanhnhat); font-size: 12.5px; max-width: 100%; }
+.mtMa code { font-weight: 700; color: var(--xanh); }
+.mtMa i { font-style: normal; color: var(--phu); }
+.mtMa button { border: 0; background: none; color: var(--phu); cursor: pointer; font-size: 15px; line-height: 1; padding: 0 3px; }
+.mtMa button:hover { color: var(--do); }
+.mtMa.nho { padding-right: 8px; }
+.mtNhapMa { width: 150px; padding: 3px 8px; font-size: 12.5px; }
+.mtGoiY { font-size: 12px; color: var(--phu); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.mtGoiNut { border: 1px dashed var(--vien2, var(--vien)); background: none; color: var(--chu); border-radius: 8px; padding: 1px 7px; font-size: 12px; cursor: pointer; }
+.mtGoiNut:hover { border-color: var(--xanh); color: var(--xanh); }
+.mtNguonGan { flex-basis: 100%; color: var(--phu); font-size: 11.5px; }
+.mtTKDau, .mtTKDong { display: grid; grid-template-columns: minmax(150px, 1.2fr) 54px 88px 44px minmax(220px, 2.4fr) 72px 64px 64px; gap: 8px; align-items: start; min-width: 860px; }
+.mtTKDong { padding: 7px 6px; border-top: 1px solid var(--vien2, var(--vien)); font-size: 13.5px; }
+.mtTKDong > b { text-align: center; font-size: 15px; }
+.mtTKDong.do { background: var(--donhat); border-radius: 8px; }
+.mtTKDV small { display: block; color: var(--phu); font-size: 11.5px; }
+.mtTKDang { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.mtTKDang details { flex-basis: 100%; font-size: 12.5px; color: var(--phu); }
+.mtTKDang summary { cursor: pointer; }
+.mtTKDang ul { margin: 4px 0 0; padding-left: 18px; }
+.mtMucDS { padding: 2px 4px; font-size: 12.5px; width: auto; }
+.mtTKDong small { display: block; color: var(--phu); font-size: 11.5px; }
+.mtLayHang { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.mtLayHang label { display: flex; gap: 6px; align-items: center; font-size: 13.5px; }
+.mtLayHang #mtSeed { width: 90px; }
+.mtLayHang .gtBatDau { width: auto; margin: 0; padding: 10px 18px; }
+.mtGhiNho { color: var(--phu); font-size: 12px; }
+.mtTKPhan { margin-top: 12px; padding: 6px 8px; border-radius: 8px; background: var(--xanhnhat); color: var(--xanh); font-weight: 800; font-size: 13.5px; min-width: 860px; }

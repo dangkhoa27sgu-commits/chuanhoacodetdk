@@ -8,7 +8,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 <title>KMath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="style.css?v=20261208i">
+<link rel="stylesheet" href="style.css?v=20261208k">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap">
@@ -180,7 +180,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 		<button type="button" role="tab" id="nutTabGanID" aria-selected="false" aria-controls="tabGanID" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg><span>Gán ID</span></button>
 		<button type="button" role="tab" id="nutTabNganHang" aria-selected="false" aria-controls="tabNganHang" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Ngân hàng câu hỏi</span></button>
 		<button type="button" role="tab" id="nutTabTaoDe" aria-selected="false" aria-controls="tabTaoDe" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Tạo đề thi</span></button>
-		<button type="button" role="tab" id="nutTabDeTuongTu" aria-selected="false" aria-controls="tabDeTuongTu" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h11"/></svg><span>Đề tương tự</span></button>
+		<button type="button" role="tab" id="nutTabDeTuongTu" aria-selected="false" aria-controls="tabDeTuongTu" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h11"/></svg><span>Sinh đề theo dạng</span></button>
 		<button type="button" role="tab" id="nutTabTronDe" aria-selected="false" aria-controls="tabTronDe" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg><span>Trộn đề thi</span></button>
 	</div></div>
 		<div class="manTab" id="tabChuan" role="tabpanel" aria-labelledby="nutTabChuan">
@@ -1320,10 +1320,8 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 
 			<div class="toDoi" id="toDoi" hidden>
 				<div class="tieu">⚙ Đổi số — 10 đề khác nhau</div>
-				<p class="vdGhi">Mỗi học sinh nhận ngẫu nhiên 1 trong 10 đề (cố định theo máy, không bấm lại để đổi). Lấy 10 đề từ tab <b>Công cụ → Đề tương tự</b> (Gemini đã viết sẵn prompt ở đó).</p>
+				<p class="vdGhi">Mỗi học sinh nhận ngẫu nhiên 1 trong 10 đề (cố định theo máy, không bấm lại để đổi). Bấm <b>Sinh từ mẫu trong Ngân hàng</b>: các câu có mẫu đổi số sẽ được đổi số thành 10 đề.</p>
 				<div class="nut">
-					<button class="vdNutNho" type="button" id="toDoiLay">📥 Lấy 10 đề từ “Đề tương tự”</button>
-					<button class="vdNutNho" type="button" id="toDoiGem">🤖 Lập mẫu bằng Gemini</button>
 					<button class="vdNutNho" type="button" id="toDoiSinh">⚙ Sinh từ mẫu trong Ngân hàng</button>
 					<button class="vdNutNho" type="button" id="toDoiBo" hidden>✕ Bỏ biến thể</button>
 				</div>
@@ -1521,6 +1519,10 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 			</div>
 			<div class="mdDauNut"><span class="mdChip" id="tdKho">Ngân hàng: 0 câu</span></div>
 		</header>
+		<details class="mdThe mtKhung" id="mtKhung">
+			<summary><b>📋 Tạo đề theo ma trận</b><span>nạp file Word ma trận + bản đặc tả → web tổng kết dạng toán, loại câu, mức độ cần chuẩn bị → lấy câu từ Ngân hàng / Sinh đề theo dạng</span></summary>
+			<div id="mtThan" class="mtThan"></div>
+		</details>
 		<div class="tdThan">
 			<section class="tdTrai">
 				<details class="mdThe tdKhoi" open>
@@ -1550,7 +1552,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 						<label class="vdCong"><input type="checkbox" id="tdDaoCau" checked><i aria-hidden="true"></i>Đảo thứ tự câu trong mỗi phần</label>
 						<label class="vdCong"><input type="checkbox" id="tdDaoPA" checked><i aria-hidden="true"></i>Đảo phương án A–D</label>
 						<label class="vdCong"><input type="checkbox" id="tdDaoY"><i aria-hidden="true"></i>Đảo ý a–d (Đúng/Sai)</label>
-						<label class="vdCong tdDoiSo" title="Câu có mẫu đổi số (tab Đề tương tự) sẽ mang bộ số khác ở mỗi mã — mã đầu giữ số gốc"><input type="checkbox" id="tdDoiSo"><i aria-hidden="true"></i>🔁 Đổi số cho từng mã đề <small>(câu có mẫu)</small></label>
+						<label class="vdCong tdDoiSo" title="Câu có mẫu đổi số (lưu trong Ngân hàng) sẽ mang bộ số khác ở mỗi mã — mã đầu giữ số gốc"><input type="checkbox" id="tdDoiSo"><i aria-hidden="true"></i>🔁 Đổi số cho từng mã đề <small>(câu có mẫu)</small></label>
 					</div>
 				</details>
 				<button class="gtBatDau tdTao" type="button" id="tdTao">🎲 Bốc câu & tạo đề</button>
@@ -1595,19 +1597,14 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 		<header class="mdDau">
 			<div class="mdDauTen">
 				<span class="mdDauIco ttIco" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h11"/></svg></span>
-				<div><h2>Đề tương tự · đổi số</h2><p>Lập <b>mẫu đổi số</b> một lần → lưu vào câu trong Ngân hàng → sinh bao nhiêu câu cũng được, đáp án tự tính lại. Tạo đề có thể cho <b>mỗi mã đề một bộ số khác nhau</b>.</p></div>
+				<div><h2>Sinh đề theo dạng</h2><p>Tick dạng toán → nhập số câu từng loại → bấm <b>SINH ĐỀ</b>. Số liệu, tên điểm, thứ tự phương án đổi mỗi lần; đáp án và lời giải tự tính lại.</p></div>
 			</div>
-			<div class="mdDauNut"><span class="mdChip" id="ttKhoMau">Kho mẫu: 0</span></div>
+			
 		</header>
-		<div class="vdSeg ttCheDo" id="ttCheDo" role="tablist">
-			<button type="button" role="tab" data-cd="dang" aria-selected="true" class="sdSeg"><b>★ Sinh đề theo dạng</b><span>tick dạng · bấm là có · không cần AI</span></button>
-			<button type="button" role="tab" data-cd="bam" aria-selected="false"><b>① Bấm chọn số</b><span>một câu · nhanh, không cần AI</span></button>
-			<button type="button" role="tab" data-cd="gem" aria-selected="false"><b>② Cả đề qua Gemini</b><span>nhiều câu · không tốn lượt AI của web</span></button>
-			<button type="button" role="tab" data-cd="kho" aria-selected="false"><b>③ Kho mẫu</b><span>câu đã có mẫu trong Ngân hàng</span></button>
-		</div>
+		
 
 		<!-- ★ SINH ĐỀ THEO DẠNG (Python / Pyodide — sinhde.js) -->
-		<div class="ttThan sdThan" data-cdp="dang">
+		<div class="ttThan sdThan">
 			<section class="mdThe sdTrai">
 				<div class="sdTabLop" id="sdTabLop" role="tablist"></div>
 				<div class="sdTimHang"><input class="mdO ttTim" id="sdLoc" placeholder="🔍 Tìm dạng toán ở cả 3 lớp…"><button class="vdNutNho" type="button" id="sdMoHet" title="Mở tất cả chương">Mở hết</button><button class="vdNutNho" type="button" id="sdThuGon" title="Thu gọn tất cả chương">Thu gọn</button></div>
@@ -1630,82 +1627,6 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 				<p class="vdGhi" id="sdTT"></p>
 				<div class="giThanh"><b id="sdKQDem">Đề sinh ra</b><div class="giThanhNut"><label class="vdCong sdLGO" title="Hiện lời giải trong khung xem trước"><input type="checkbox" id="sdLG" checked><i aria-hidden="true"></i>Lời giải</label><label class="vdCong sdLGO" title="Hiện dòng “Dạng: …” trước mỗi nhóm câu — áp dụng cho xem trước, file .tex và file Word"><input type="checkbox" id="sdTD" checked><i aria-hidden="true"></i>Tiêu đề dạng</label><button class="vdNutNho" type="button" id="sdDoi" disabled title="Giữ các dạng đã chọn, đổi sang bộ số khác">🔁 Đổi số</button><button class="vt3NutChinh nho" type="button" id="sdChep" disabled>Copy code</button><button class="vdNutNho sdNutWord" type="button" id="sdWord" disabled title="Gói .zip gồm 2 file Word: file đề và file lời giải (lời giải sau mỗi câu + bảng đáp án) — công thức MathType, hình vẽ sẵn">⬇ Tải Word (đề + lời giải)</button><button class="vdNutNho" type="button" id="sdTai" disabled>Tải .tex</button><button class="vdNutNho" type="button" id="sdNH" disabled>➜ Ngân hàng</button></div></div>
 				<div class="toDe ttGiay" id="sdGiay"><p class="mdTrong">Tick các dạng toán bên trái → nhập số câu ở <b>Cấu trúc đề</b> → bấm <b>SINH ĐỀ</b>.<br>Mỗi lần bấm <b>🔁 Đổi số</b> là một đề mới cùng dạng: số liệu, tên điểm, thứ tự phương án đều đổi, đáp án và lời giải tự tính lại.</p></div>
-			</section>
-		</div>
-
-		<!-- ① BẤM CHỌN SỐ -->
-		<div class="ttThan" data-cdp="bam" hidden>
-			<section class="mdThe ttTrai">
-				<div class="giThanh"><b>Câu gốc</b><div class="giThanhNut"><button class="vdNutNho" type="button" id="ttViDu">Ví dụ</button><button class="vdNutNho" type="button" id="ttTuNH">Lấy từ Giỏ / Ngân hàng</button></div></div>
-				<textarea class="mdO ttGoc" id="ttGoc" rows="6" spellcheck="false" placeholder="Dán MỘT câu \begin{ex}…\end{ex} — trắc nghiệm, đúng/sai, trả lời ngắn hoặc tự luận."></textarea>
-				<div class="ttBuoc" id="ttBuocSo" hidden>
-					<div class="ttBuocDau"><b>1 · Bấm vào số muốn đổi</b><label class="vdCong"><input type="checkbox" id="ttGop" checked><i aria-hidden="true"></i>Số giống nhau đổi cùng nhau</label></div>
-					<div class="ttSoDs" id="ttSoDs"></div>
-					<p class="vdGhi">Số được chọn thành tham số <b>a, b, c…</b> Chỉnh khoảng giá trị ngay trên thẻ. Số mũ, chỉ số và hình vẽ mặc định giữ nguyên.</p>
-				</div>
-				<div class="ttBuoc" id="ttBuocDA" hidden>
-					<div class="ttBuocDau"><b>2 · Đáp án theo tham số</b><span class="ttKiem" id="ttKiem"></span></div>
-					<div class="ttDAO" id="ttDAHop"><span class="ttDAN">Đáp án =</span><input class="mdO" id="ttDA" spellcheck="false" placeholder="vd: a*c^3 + b*c^2/2"><div class="ttChen" id="ttChenTS"></div></div>
-					<div id="ttYHop"></div>
-					<div class="ttHai">
-						<label><span class="mdNhan">Làm tròn đáp số</span><select class="mdO" id="ttTron"><option value="">Giữ phân số / số nguyên</option><option value="0">Hàng đơn vị</option><option value="1">1 chữ số thập phân</option><option value="2">2 chữ số thập phân</option></select></label>
-						<label><span class="mdNhan">Điều kiện (tuỳ chọn)</span><input class="mdO" id="ttDK" spellcheck="false" placeholder="vd: a != b && a*b < 30"></label>
-					</div>
-					<p class="vdGhi ttGhiHam">Dùng: <code>+ - * / ^ ( )</code>, <code>sqrt</code>, <code>abs</code>, <code>round(x,n)</code>, <code>C(n,k)</code>, <code>A(n,k)</code>, <code>fact</code>, <code>sin</code>, <code>cos</code>, <code>ln</code>, <code>log(a,b)</code>, <code>pi</code>. Trắc nghiệm: phương án nhiễu tự sinh (sửa ở mục Nâng cao).</p>
-					<div class="ttSinh"><label class="giO"><span>Số câu</span><input class="mdO" type="number" id="ttSo" min="1" max="50" value="5"></label><button class="gtBatDau" type="button" id="ttSinhNut">⚙ Sinh câu tương tự</button><button class="vdNutNho" type="button" id="ttLuuMau" title="Gắn mẫu vào câu trong Ngân hàng để Tạo đề dùng">💾 Lưu mẫu vào Ngân hàng</button></div>
-				</div>
-				<details class="ttNangCao" id="ttNangCao">
-					<summary>Nâng cao — xem/sửa mẫu dạng công thức</summary>
-					<div class="ttMau">
-						<label><span class="mdNhan">Tham số</span><textarea class="mdO" id="ttTS" rows="3" spellcheck="false" placeholder="a = 2..9&#10;b = [1, 3, 5]&#10;c = a*b + 1"></textarea></label>
-						<label><span class="mdNhan">Đề bài mẫu — {a} là giá trị, {=a*b} là biểu thức, {+b} có dấu</span><textarea class="mdO" id="ttDe" rows="4" spellcheck="false"></textarea></label>
-						<div class="ttHai"><label><span class="mdNhan">Loại câu</span><select class="mdO" id="ttLoai"><option value="tn">Trắc nghiệm 4 phương án</option><option value="ds">Đúng / Sai</option><option value="tln">Trả lời ngắn</option><option value="tl">Tự luận</option></select></label><span></span></div>
-						<label id="ttNhieuHop"><span class="mdNhan">Phương án nhiễu (mỗi dòng một biểu thức; để trống = tự sinh) · Ý Đúng/Sai: <code>nội dung || điều kiện đúng</code></span><textarea class="mdO" id="ttNhieu" rows="4" spellcheck="false"></textarea></label>
-						<label><span class="mdNhan">Lời giải mẫu (tuỳ chọn)</span><textarea class="mdO" id="ttLG" rows="2" spellcheck="false"></textarea></label>
-						<div class="giNut"><button class="vdNutNho" type="button" id="ttAI" title="Dùng AI đã cấu hình trong web (tốn lượt)">AI trong web lập mẫu</button></div>
-					</div>
-				</details>
-				<p class="vdGhi" id="ttTT"></p>
-			</section>
-			<section class="mdThe ttPhai">
-				<div class="giThanh"><b id="ttDem">Câu sinh ra</b><div class="giThanhNut"><button class="vt3NutChinh nho" type="button" id="ttChep" disabled>Copy code</button><button class="vdNutNho" type="button" id="ttTai" disabled>Tải .tex</button><button class="vdNutNho" type="button" id="ttNH" disabled>➜ Ngân hàng</button></div></div>
-				<div class="toDe ttGiay" id="ttGiay"><p class="mdTrong">Dán một câu bên trái, <b>bấm vào các số</b> muốn đổi, gõ công thức đáp án → <b>Sinh câu tương tự</b>.<br>Bấm <b>Ví dụ</b> để xem cách làm.</p></div>
-			</section>
-		</div>
-
-		<!-- ② CẢ ĐỀ QUA GEMINI -->
-		<div class="ttThan" data-cdp="gem" hidden>
-			<section class="mdThe ttTrai">
-				<ol class="vdAIBuoc"><li><b>Dán cả đề</b> (nhiều câu \begin{ex})</li><li><b>Copy prompt</b> → Gemini → gửi</li><li>Copy khung JSON → <b>Dán kết quả</b></li></ol>
-				<div class="giThanh"><b>Đề gốc</b><div class="giThanhNut"><button class="vdNutNho" type="button" id="ttGemGio">Lấy Giỏ đề</button></div></div>
-				<textarea class="mdO ttGoc" id="ttGemDe" rows="10" spellcheck="false" placeholder="Dán nhiều câu \begin{ex}…\end{ex} (có lời giải càng tốt)."></textarea>
-				<div class="vdAINut"><button class="vt3NutChinh nho" type="button" id="ttGemChep">① Copy prompt</button><a class="vt3Nut" href="https://gemini.google.com/app" target="_blank" rel="noopener">② Mở Gemini ↗</a><button class="vt3Nut" type="button" id="ttGemDan">③ Dán kết quả</button></div>
-				<textarea class="mdO" id="ttGemKQ" rows="3" spellcheck="false" placeholder="(Hoặc dán JSON Gemini trả về vào đây)"></textarea>
-				<p class="vdGhi" id="ttGemTT"></p>
-			</section>
-			<section class="mdThe ttPhai">
-				<div class="giThanh"><b id="ttGemDem">Mẫu từng câu</b><div class="giThanhNut"><button class="vt3NutChinh nho" type="button" id="ttGemLuu" disabled>💾 Lưu các mẫu đạt</button><label class="giO ttGemSo"><span>Số đề</span><input class="mdO" type="number" id="ttGemSoDe" min="1" max="10" value="1"></label><button class="vdNutNho" type="button" id="ttGemSinh" disabled>⚙ Sinh đề tương tự</button><button class="vdNutNho" type="button" id="ttGemTai" disabled>Tải .tex</button></div></div>
-				<div class="ttGemDs" id="ttGemDs"><p class="mdTrong">Mỗi câu sẽ được kiểm tra: thay số gốc phải ra đúng đáp án gốc (✓). Câu đạt được lưu mẫu vào Ngân hàng để dùng mãi.</p></div>
-				<div class="toDe ttGiay" id="ttGemGiay" hidden></div>
-			</section>
-		</div>
-
-		<!-- ③ KHO MẪU -->
-		<div class="ttThan ttKho2" data-cdp="kho" hidden>
-			<aside class="mdThe ttKhoLoc">
-				<div class="ttKhoRib" id="ttKhoRib"></div>
-				<div class="ttKhoLocDau">Lọc theo tầng hình</div>
-				<div class="ttKhoChips" id="ttKhoChips">
-					<button type="button" class="ttKhoChip on" data-loc="">Tất cả</button>
-					<button type="button" class="ttKhoChip" data-loc="an">✓ Đổi số an toàn</button>
-					<button type="button" class="ttKhoChip" data-loc="khoa">🔒 Bị khoá</button>
-					<button type="button" class="ttKhoChip" data-loc="canh">⚠ Hình đổi số</button>
-				</div>
-				<p class="vdGhi" style="margin-top:12px">Câu <b>an toàn</b> (không hình / hình hình học) đổi số thoải mái. Câu <b>khoá</b> (bảng biến thiên, đồ thị, ảnh) nên giữ nguyên hình để tránh sai.</p>
-			</aside>
-			<section class="mdThe ttKhoChinh">
-				<div class="giThanh"><b>Câu đã có mẫu đổi số</b><div class="giThanhNut"><input class="mdO ttTim" id="ttKhoTim" placeholder="Tìm theo ID, nội dung…"></div></div>
-				<div class="ttKhoDs" id="ttKhoDs"></div>
 			</section>
 		</div>
 	</div>
@@ -2136,8 +2057,9 @@ Lớp: ...</textarea></div>
 <script src="prompt-ai.js?v=20261206c"></script>
 <script src="tai-lieu.js?v=20261202d"></script>
 <script src="doi-chieu.js?v=20261206c"></script>
-<script src="sinhde.js?v=20261208i"></script>
-<script src="app.js?v=20261208i"></script>
+<script src="sinhde.js?v=20261208k"></script>
+<script src="matran.js?v=20261208k"></script>
+<script src="app.js?v=20261208k"></script>
 
 </body>
 </html>
