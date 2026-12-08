@@ -3,7 +3,7 @@
    app.js gọi SinhDe.khoiDong({ QB, taiVe, themTacGia, toast, kiem }) khi mở tab Đề tương tự. ===== */
 (function () {
 	"use strict";
-	const PHIEN_BAN = "20261208e";
+	const PHIEN_BAN = "20261208g";
 	const LS = "kmath_sinhde";
 	const TEN_LOAI = { tn: "Trắc nghiệm", ds: "Đúng/Sai", tln: "Trả lời ngắn", tl: "Tự luận" };
 	const TEN_MUC = { N: "Nhận biết", H: "Thông hiểu", V: "Vận dụng", C: "Vận dụng cao" };
@@ -50,27 +50,75 @@
 		chuong.sort((a, b) => (b.so > 0) - (a.so > 0) || lop(b.ma) - lop(a.ma) || so(a.ma) - so(b.ma) || a.ma.localeCompare(b.ma));
 		return chuong;
 	}
+	// Bố cục: tab Lớp 12 / 11 / 10 → nhóm Đại số – Giải tích – XS-TK / Hình học → thẻ chương (chọn cả chương, thanh tiến độ) → bài → dạng.
+	// Chuyên đề (mã môn C) không đưa vào Sinh đề theo dạng.
+	const TEN_LOP = { 2: "Lớp 12", 1: "Lớp 11", 0: "Lớp 10" };
+	const NHOM = [["D", "Đại số · Giải tích · Xác suất – Thống kê", "∑"], ["H", "Hình học", "△"]];
+	let CAY = null;
+	const cayLoc = () => (CAY || (CAY = cay().filter(c => c.ma[1] !== "C")));
+	const lopDangXem = () => { const l = String(doc().lop ?? ""); const co = new Set(cayLoc().filter(c => c.so).map(c => c.ma[0])); return co.has(l) ? l : (["2", "1", "0"].find(x => co.has(x)) || "2"); };
+	const tenChuong = t => String(t).replace(/^Chương\s*\d+\s*[.:]\s*/i, "");
+	function veTab(q) {
+		const chon = new Set(doc().chon || []), l = lopDangXem(), cs = cayLoc();
+		$("sdTabLop").innerHTML = ["2", "1", "0"].filter(x => cs.some(c => c.ma[0] === x)).map(x => {
+			const ds = cs.filter(c => c.ma[0] === x), so = ds.reduce((s, c) => s + c.so, 0);
+			const da = ds.reduce((s, c) => s + c.bai.reduce((t, b) => t + b.dang.filter(d => d.g && chon.has(d.ma)).length, 0), 0);
+			return '<button type="button" role="tab" data-lop="' + x + '" aria-selected="' + (!q && x === l) + '"><b>' + TEN_LOP[x] + "</b><span>" + so + " dạng" + (da ? ' · <i>' + da + " đã chọn</i>" : "") + "</span></button>";
+		}).join("");
+		$("sdTabLop").classList.toggle("tim", !!q);
+	}
 	function veCay() {
 		const chon = new Set(doc().chon || []), q = ($("sdLoc").value || "").trim().toLowerCase(), mo = new Set(doc().mo || []);
 		const khop = t => !q || String(t).toLowerCase().includes(q);
-		const lop = { 0: "Lớp 10", 1: "Lớp 11", 2: "Lớp 12" };
-		const html = cay().map(c => {
+		const l = lopDangXem();
+		veTab(q);
+		const theChuong = c => {
 			const bai = c.bai.map(b => {
 				const dang = b.dang.filter(d => khop(d.ma + " " + d.ten + " " + b.ten + " " + c.ten));
 				if (!dang.length) return "";
 				const coB = dang.filter(d => d.g);
-				return '<div class="sdBai"><label class="sdDong sdDongBai"><input type="checkbox" data-bai="' + b.ma + '"' + (coB.length && coB.every(d => chon.has(d.ma)) ? " checked" : "") + (coB.length ? "" : " disabled") + '><span>' + esc(b.ten) + "</span></label>" +
+				return '<div class="sdBai"><label class="sdDong sdDongBai' + (coB.length ? "" : " tat") + '"><input type="checkbox" data-bai="' + b.ma + '"' + (coB.length && coB.every(d => chon.has(d.ma)) ? " checked" : "") + (coB.length ? "" : " disabled") + '><span>' + esc(b.ten) + "</span>" + (coB.length ? "" : '<em class="sdSoCach tat">đang soạn</em>') + "</label>" +
 					dang.map(d => '<label class="sdDong sdDongDang' + (d.g ? "" : " tat") + '" title="' + (d.g ? esc(d.g.cach.map(x => "• " + x.ten + " (" + TEN_LOAI[x.loai] + ", " + TEN_MUC[x.muc] + ")").join("\n")) : "Dạng này đang soạn hàm sinh") + '"><input type="checkbox" data-dang="' + d.ma + '"' + (chon.has(d.ma) ? " checked" : "") + (d.g ? "" : " disabled") + '><span>' + esc(d.ten) + "</span>" +
 						(d.g ? '<em class="sdSoCach">' + d.g.cach.length + " cách</em>" : '<em class="sdSoCach tat">đang soạn</em>') + "</label>").join("") + "</div>";
 			}).join("");
 			if (!bai) return "";
-			const moC = q || mo.has(c.ma) || (!doc().mo && c.so > 0);
-			return '<details class="sdChuong"' + (moC ? " open" : "") + ' data-ch="' + c.ma + '"><summary><span class="sdLop">' + (lop[c.ma[0]] || "") + "</span><b>" + esc(c.ten) + '</b><em class="sdSoCach' + (c.so ? "" : " tat") + '">' + c.so + "/" + c.tong + " dạng</em></summary>" + bai + "</details>";
+			const moC = q || mo.has(c.ma);
+			const pt = c.tong ? Math.round(100 * c.so / c.tong) : 0;
+			return '<div class="sdCh' + (moC ? " mo" : "") + (c.so ? "" : " rong") + '" data-ch="' + c.ma + '"><div class="sdChDau" title="Bấm để mở / thu gọn">' +
+				'<input type="checkbox" data-chuong="' + c.ma + '" title="Chọn cả chương"' + (c.so ? "" : " disabled") + ">" +
+				'<span class="sdChSo">' + (parseInt(c.ma.slice(2), 10) || "") + "</span>" +
+				'<span class="sdChTen"><b>' + esc(tenChuong(c.ten)) + '</b><span class="sdThanh" title="' + c.so + "/" + c.tong + ' dạng đã có hàm sinh"><i style="width:' + pt + '%"></i></span></span>' +
+				'<span class="sdChPhai"><em class="sdChDem"></em><em class="sdSoCach' + (c.so ? "" : " tat") + '">' + c.so + "/" + c.tong + " dạng</em></span>" +
+				'<span class="sdMui" aria-hidden="true"></span></div><div class="sdChThan">' + bai + "</div></div>";
+		};
+		const lops = q ? ["2", "1", "0"] : [l];
+		const html = lops.map(x => {
+			const nhom = NHOM.map(([m, ten, ki]) => {
+				const the = cayLoc().filter(c => c.ma[0] === x && c.ma[1] === m).map(theChuong).join("");
+				return the ? '<div class="sdNhomCh"><div class="sdNhomTen"><span>' + ki + "</span>" + ten + "</div>" + the + "</div>" : "";
+			}).join("");
+			return nhom ? (q ? '<div class="sdLopTen">' + TEN_LOP[x] + "</div>" : "") + nhom : "";
 		}).join("");
 		$("sdCay").innerHTML = html || '<p class="mdTrong">Không có dạng nào khớp.</p>';
+		capNhatDau();
 		demChon();
 	}
-	function layChon() { return Array.from(document.querySelectorAll("#sdCay [data-dang]:checked")).map(i => i.dataset.dang); }
+	// trạng thái ô chọn bài / chương và số đã chọn, không vẽ lại cả cây
+	function capNhatDau() {
+		document.querySelectorAll("#sdCay .sdCh").forEach(ch => {
+			const con = Array.from(ch.querySelectorAll("[data-dang]:not(:disabled)")), da = con.filter(i => i.checked).length;
+			const hop = ch.querySelector("[data-chuong]");
+			if (hop) { hop.checked = con.length > 0 && da === con.length; hop.indeterminate = da > 0 && da < con.length; }
+			const dem = ch.querySelector(".sdChDem"); if (dem) dem.textContent = da ? "✓ " + da : "";
+			ch.classList.toggle("coChon", da > 0);
+			ch.querySelectorAll(".sdBai").forEach(b => {
+				const cb = Array.from(b.querySelectorAll("[data-dang]:not(:disabled)")), h = b.querySelector("[data-bai]"), n = cb.filter(i => i.checked).length;
+				if (h) { h.checked = cb.length > 0 && n === cb.length; h.indeterminate = n > 0 && n < cb.length; }
+			});
+		});
+	}
+	// danh sách dạng đã chọn (mọi lớp, kể cả lớp đang không hiển thị)
+	function layChon() { const co = new Set((DM || []).map(d => d.khoa)); return (doc().chon || []).filter(k => co.has(k) && k[1] !== "C"); }
 	function demChon() {
 		const ds = layChon(), soCau = Math.max(1, +$("sdSoCau").value || 1), cachHet = $("sdCach").value === "tatca";
 		const g = new Map((DM || []).map(d => [d.khoa, d]));
@@ -128,18 +176,26 @@
 		if (o.lg === false) $("sdLG").checked = false;
 		$("sdCay").addEventListener("change", e => {
 			const t = e.target;
+			if (t.dataset.chuong) document.querySelectorAll('#sdCay [data-dang^="' + t.dataset.chuong + '-"]:not(:disabled)').forEach(i => { i.checked = t.checked; });
 			if (t.dataset.bai) document.querySelectorAll('#sdCay [data-dang^="' + t.dataset.bai + '-"]:not(:disabled)').forEach(i => { i.checked = t.checked; });
-			if (t.dataset.dang) { const b = t.dataset.dang.split("-").slice(0, 2).join("-"), hop = document.querySelector('#sdCay [data-bai="' + b + '"]'), con = Array.from(document.querySelectorAll('#sdCay [data-dang^="' + b + '-"]:not(:disabled)')); if (hop) hop.checked = con.length && con.every(i => i.checked); }
 			const chon = new Set(doc().chon || []);
 			document.querySelectorAll("#sdCay [data-dang]").forEach(i => { if (i.checked) chon.add(i.dataset.dang); else chon.delete(i.dataset.dang); });
-			ghi({ chon: Array.from(chon) }); demChon();
+			ghi({ chon: Array.from(chon) }); capNhatDau(); veTab(($("sdLoc").value || "").trim()); demChon();
 		});
-		$("sdCay").addEventListener("toggle", e => { const d = e.target.closest && e.target.closest("details[data-ch]"); if (!d) return; const mo = new Set(doc().mo || Array.from(document.querySelectorAll("#sdCay details[open]")).map(x => x.dataset.ch)); d.open ? mo.add(d.dataset.ch) : mo.delete(d.dataset.ch); ghi({ mo: Array.from(mo) }); }, true);
+		// mở / thu gọn chương (bấm vào đầu thẻ, trừ ô chọn)
+		$("sdCay").addEventListener("click", e => {
+			const dau = e.target.closest(".sdChDau"); if (!dau || e.target.matches("input")) return;
+			const ch = dau.parentElement, mo = new Set(doc().mo || []);
+			ch.classList.toggle("mo") ? mo.add(ch.dataset.ch) : mo.delete(ch.dataset.ch); ghi({ mo: Array.from(mo) });
+		});
+		$("sdTabLop").addEventListener("click", e => { const b = e.target.closest("[data-lop]"); if (!b) return; $("sdLoc").value = ""; ghi({ lop: b.dataset.lop }); veCay(); $("sdCay").scrollTop = 0; });
+		$("sdMoHet").addEventListener("click", () => { const mo = new Set(doc().mo || []); document.querySelectorAll("#sdCay .sdCh").forEach(c => { c.classList.add("mo"); mo.add(c.dataset.ch); }); ghi({ mo: Array.from(mo) }); });
+		$("sdThuGon").addEventListener("click", () => { const mo = new Set(doc().mo || []); document.querySelectorAll("#sdCay .sdCh").forEach(c => { c.classList.remove("mo"); mo.delete(c.dataset.ch); }); ghi({ mo: Array.from(mo) }); });
 		$("sdLoc").addEventListener("input", () => DM && veCay());
 		["sdSoCau", "sdCach"].forEach(id => $(id).addEventListener("input", demChon));
 		document.querySelectorAll("#sdLoai input, #sdMuc input").forEach(i => i.addEventListener("change", demChon));
 		$("sdChonHet").addEventListener("click", () => { document.querySelectorAll("#sdCay input:not(:disabled)").forEach(i => { i.checked = true; }); $("sdCay").dispatchEvent(new Event("change")); });
-		$("sdBoChon").addEventListener("click", () => { document.querySelectorAll("#sdCay input").forEach(i => { i.checked = false; }); ghi({ chon: [] }); demChon(); });
+		$("sdBoChon").addEventListener("click", () => { document.querySelectorAll("#sdCay input").forEach(i => { i.checked = false; i.indeterminate = false; }); ghi({ chon: [] }); capNhatDau(); veTab(($("sdLoc").value || "").trim()); demChon(); });
 		$("sdSinh").addEventListener("click", sinh);
 		$("sdDoi").addEventListener("click", () => { $("sdSeed").value = (Math.abs(parseInt($("sdSeed").value, 10) || 0) % 99999) + 1; sinh(); });
 		$("sdXuc").addEventListener("click", () => { $("sdSeed").value = 1 + Math.floor(Math.random() * 99999); });
@@ -152,7 +208,8 @@
 		try {
 			DM = await goi("danhmuc");
 			veCay();
-			tt("Sẵn sàng · " + DM.length + " dạng toán, " + DM.reduce((s, d) => s + d.cach.length, 0) + " cách hỏi. Tick dạng rồi bấm SINH ĐỀ.");
+			const dmc = DM.filter(d => d.khoa[1] !== "C");
+			tt("Sẵn sàng · " + dmc.length + " dạng toán, " + dmc.reduce((s, d) => s + d.cach.length, 0) + " cách hỏi. Tick dạng rồi bấm SINH ĐỀ.");
 		} catch (e) {
 			$("sdCay").innerHTML = '<p class="mdTrong">Không tải được bộ sinh đề (cần Internet lần đầu để tải Python).</p>';
 			tt("Lỗi: " + e.message, true); daMo = false;

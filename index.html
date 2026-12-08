@@ -8,7 +8,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 <title>KMath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="style.css?v=20261206c">
+<link rel="stylesheet" href="style.css?v=20261208g">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap">
@@ -1609,9 +1609,10 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 		<!-- ★ SINH ĐỀ THEO DẠNG (Python / Pyodide — sinhde.js) -->
 		<div class="ttThan sdThan" data-cdp="dang">
 			<section class="mdThe sdTrai">
-				<div class="giThanh"><b>Chương / Bài / Dạng toán</b><div class="giThanhNut"><input class="mdO ttTim" id="sdLoc" placeholder="Lọc dạng toán…"></div></div>
+				<div class="sdTabLop" id="sdTabLop" role="tablist"></div>
+				<div class="sdTimHang"><input class="mdO ttTim" id="sdLoc" placeholder="🔍 Tìm dạng toán ở cả 3 lớp…"><button class="vdNutNho" type="button" id="sdMoHet" title="Mở tất cả chương">Mở hết</button><button class="vdNutNho" type="button" id="sdThuGon" title="Thu gọn tất cả chương">Thu gọn</button></div>
 				<div class="sdCay" id="sdCay"><p class="mdTrong">Đang nạp danh mục dạng toán…</p></div>
-				<div class="sdChan"><button class="vdNutNho" type="button" id="sdChonHet">Chọn tất cả</button><button class="vdNutNho" type="button" id="sdBoChon">Bỏ chọn</button><span id="sdDem"></span></div>
+				<div class="sdChan"><button class="vdNutNho" type="button" id="sdChonHet" title="Chọn mọi dạng đang hiển thị">Chọn cả lớp</button><button class="vdNutNho" type="button" id="sdBoChon">Bỏ chọn</button><span id="sdDem"></span></div>
 			</section>
 			<section class="mdThe sdPhai">
 				<div class="sdThietLap">
@@ -2133,8 +2134,8 @@ Lớp: ...</textarea></div>
 <script src="prompt-ai.js?v=20261206c"></script>
 <script src="tai-lieu.js?v=20261202d"></script>
 <script src="doi-chieu.js?v=20261206c"></script>
-<script src="sinhde.js?v=20261208e"></script>
-<script src="app.js?v=20261208e"></script>
+<script src="sinhde.js?v=20261208g"></script>
+<script src="app.js?v=20261208g"></script>
 
 </body>
 </html>
