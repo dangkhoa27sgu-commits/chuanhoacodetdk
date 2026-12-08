@@ -3,7 +3,7 @@
    app.js gọi SinhDe.khoiDong({ QB, taiVe, themTacGia, toast, kiem }) khi mở tab Đề tương tự. ===== */
 (function () {
 	"use strict";
-	const PHIEN_BAN = "20261208d";
+	const PHIEN_BAN = "20261208e";
 	const LS = "kmath_sinhde";
 	const TEN_LOAI = { tn: "Trắc nghiệm", ds: "Đúng/Sai", tln: "Trả lời ngắn", tl: "Tự luận" };
 	const TEN_MUC = { N: "Nhận biết", H: "Thông hiểu", V: "Vận dụng", C: "Vận dụng cao" };
