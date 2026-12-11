@@ -8496,16 +8496,41 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			}
 			return s;
 		}
+		/* tìm các hình: khối tikzpicture ngoài cùng (đếm lồng nhau) và \tikz nội dòng nằm ngoài chúng.
+		   \tikz[opt]{…} / \tikz[opt] lệnh…; → đổi thành \begin{tikzpicture}[opt] … \end{tikzpicture} để vẽ như hình thường.
+		   \tikz NẰM TRONG tikzpicture (vd \def\maybay{\tikz …}) là một phần của hình → giữ nguyên trong khối đó. */
+		function timHinh(s) {
+			const ra = [], re = /\\begin\{tikzpicture\}|\\tikz\b/g; let m;
+			while ((m = re.exec(s))) {
+				const b = m.index; let e = s.length, code;
+				if (m[0].charAt(1) === "b") {
+					const r2 = /\\(begin|end)\{tikzpicture\}/g; r2.lastIndex = b; let t, d = 0;
+					while ((t = r2.exec(s))) { if (t[1] === "begin") d++; else if (--d === 0) { e = t.index + t[0].length; break; } }
+					code = s.slice(b, e);
+				} else {
+					let k = b + m[0].length, opt = "";
+					while (k < s.length && /\s/.test(s[k])) k++;
+					if (s[k] === "[") { let d = 0, j = k; for (; j < s.length; j++) { const c = s[j]; if (c === "\\") { j++; continue; } if (c === "{" || c === "[") d++; else if ((c === "}" || c === "]") && --d === 0) break; } opt = s.slice(k, j + 1); k = j + 1; while (k < s.length && /\s/.test(s[k])) k++; }
+					let noi;
+					if (s[k] === "{") { const g = layNhom(s, k); noi = g.noi; e = g.het; }
+					else { let d = 0, j = k; for (; j < s.length; j++) { const c = s[j]; if (c === "\\") { j++; continue; } if (c === "{") d++; else if (c === "}") d--; else if (c === ";" && d <= 0) break; } e = Math.min(s.length, j + 1); noi = s.slice(k, e); }
+					code = "\\begin{tikzpicture}" + opt + "\n" + noi + "\n\\end{tikzpicture}";
+				}
+				ra.push({ b, e, code }); re.lastIndex = e;
+			}
+			return ra;
+		}
+		function boHinh(s, hinh) { for (let i = hinh.length - 1; i >= 0; i--) s = s.slice(0, hinh[i].b) + " " + s.slice(hinh[i].e); return s; }
 		/* coHinh = true: nhận cả câu có hình TikZ (hình được vẽ thành ảnh ở bước sau, mã TikZ nằm trong q.hinhTikz) */
 		function parseEx(than, coHinh) {
 			const lo = QB.loai(than);
 			if (lo !== "tn" && lo !== "tln" && lo !== "ds") return null;
-			if (/includegraphics|\\tikz\b/.test(than)) return null; // ảnh ngoài / \tikz nội dòng: game không có
-			const tikz = QB.boLG(than).match(RE_TIKZ) || [];
+			if (/includegraphics/.test(than)) return null; // ảnh ngoài: game không có
+			const thanDe = QB.boLG(than), hinh = timHinh(thanDe), tikz = hinh.map(h => h.code);
 			if (tikz.length && !coHinh) return null;
 			let lg = ""; const im = than.search(/\\loigiai\s*\{/);
-			if (im >= 0) { const b = than.indexOf("{", im); lg = donDe(moImmini(layNhom(than, b).noi.replace(RE_TIKZ, " "))); } // giữ trọn lời giải, hình trong lời giải bỏ qua
-			const body = moImmini(QB.boLG(than).replace(RE_TIKZ, " "));
+			if (im >= 0) { const b = than.indexOf("{", im), noiLG = layNhom(than, b).noi; lg = donDe(moImmini(boHinh(noiLG, timHinh(noiLG)))); } // giữ trọn lời giải, hình trong lời giải bỏ qua
+			const body = moImmini(boHinh(thanDe, hinh));
 			const q = parseThan(lo, body, lg); if (!q) return null;
 			if ([].concat(q.pa || [], q.y || []).some(o => !String(o).trim())) return null; // phương án là hình → không chơi được
 			if (tikz.length) q.hinhTikz = tikz;
@@ -8624,7 +8649,6 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			const lo = QB.loai(than);
 			if (lo === "tl") return "câu tự luận (không có \\choice / \\choiceTF / \\shortans)";
 			if (/includegraphics/.test(than)) return "có ảnh chèn ngoài (\\includegraphics)";
-			if (/\\tikz\b/.test(than)) return "có hình \\tikz nội dòng";
 			return "phương án là hình hoặc thiếu nội dung";
 		}
 		function tenTep(inp, nhan) { const f = inp.files && inp.files[0]; $c(nhan).textContent = f ? f.name : "Chưa chọn"; }
