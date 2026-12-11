@@ -1148,6 +1148,12 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 				</div>
 				<div class="cpQR" id="cpMDQR"></div>
 				<p class="cpGhi cpMDAdmin" id="cpMDAdmin" hidden>⚙ <b>Bạn là quản trị.</b> Cập nhật bộ đề này ở tab <b>Ngân hàng → menu ⋯ → 🎮 Đồng bộ vào Game</b>, rồi tải <code>kho_game.json</code> lên thư mục gốc GitHub.</p>
+				<label class="cpO" id="cpMDCai" hidden><span>Chế độ Cày — cho học sinh xem đáp án &amp; lời giải</span><select id="cpMDXemDA">
+					<option value="cau">Ngay sau từng câu</option>
+					<option value="phan">Sau mỗi phần (Trắc nghiệm · Đúng/Sai · Trả lời ngắn)</option>
+					<option value="ai" selected>Khi xong mỗi ải</option>
+					<option value="khong">Không cho xem</option>
+				</select><small class="cpGhi" id="cpMDCaiTT"></small></label>
 			</div>
 		</div>
 
@@ -1165,13 +1171,15 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 						<option value="phan">Sau mỗi phần (Trắc nghiệm · Đúng/Sai · Trả lời ngắn)</option>
 						<option value="ai" selected>Khi xong mỗi ải</option>
 						<option value="het">Chỉ khi làm xong toàn bộ đề</option>
+						<option value="khong">Không cho xem</option>
 					</select></label>
 				</div>
 
 				<div class="cpNapDe">
-					<div class="cpNapDau"><b>⚡ Nạp cả đề từ file <code>.tex</code></b><span class="cpGhi">mỗi <code>\begin{ex}…\end{ex}</code> là 1 câu = 1 ải · nhận Trắc nghiệm, Đúng/Sai, Trả lời ngắn · hình TikZ tự vẽ thành ảnh</span></div>
+					<div class="cpNapDau"><b>⚡ Nạp cả đề từ file <code>.tex</code></b><span class="cpGhi">mỗi <code>\begin{ex}…\end{ex}</code> là 1 câu · thầy cô chọn số câu mỗi ải (không cần đủ 3 phần) · học sinh làm đủ mọi câu, đạt từ 50% điểm mới qua ải · nhận Trắc nghiệm, Đúng/Sai, Trả lời ngắn · hình TikZ tự vẽ thành ảnh</span></div>
 					<div class="cpNapHang">
 						<label class="cpTep"><span>📄 File đề</span><input type="file" id="cpFileChinh" accept=".tex,.txt"><em id="cpTenChinh">Chưa chọn</em></label>
+						<label class="cpO" style="flex:0 0 auto"><span>Số câu mỗi ải</span><input type="number" id="cpSoCauAi" min="1" max="200" step="1" value="1" style="width:90px" title="Mỗi ải gồm bấy nhiêu câu liên tiếp trong file (ải cuối có thể ít hơn). Đổi số này sau khi tách sẽ chia lại ngay."></label>
 					</div>
 					<div class="cpNapHang">
 						<button class="vt3NutChinh nho" type="button" id="cpTachDe">✂ Tách thành các ải</button>
@@ -2062,7 +2070,7 @@ Lớp: ...</textarea></div>
 <script src="doi-chieu.js?v=20261206c"></script>
 <script src="sinhde.js?v=20261208m"></script>
 <script src="matran.js?v=20261208m"></script>
-<script src="app.js?v=20261208m"></script>
+<script src="app.js?v=20261211a"></script>
 
 </body>
 </html>

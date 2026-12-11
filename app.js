@@ -8597,14 +8597,28 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			const tot = A.filter(q => { if (q.loiHinh) { bo.push({ so: q.so, ly: "không vẽ được hình (" + q.loiHinh + ")" }); return false; } return true; });
 			tot.forEach(q => { delete q.hinhTikz; delete q.loiHinh; });
 			if (!tot.length) { bao("✗ Không vẽ được hình nào — " + (bo[0] ? bo[0].ly : ""), "loi"); return; }
-			const n = tot.length, TEN = { tn: "TN", ds: "ĐS", tln: "TLN" };
-			AI = tot.map((q, i) => { const muc = q.muc || mucTheoViTri(i, n), so = q.so; delete q.so;
-				return { ten: "Câu " + so + " · " + TEN[q.loai], muc, boss: muc >= 3 || i === n - 1, bossIco: (i % 6) + 1, giay: 0, latex: "", cauNH: [q] }; });
-			veAi();
-			const dem = l => tot.filter(q => q.loai === l).length;
-			bao("✓ " + exs.length + " câu → " + n + " ải (" + dem("tn") + " TN · " + dem("ds") + " ĐS · " + dem("tln") + " TLN" + (coHinh.length ? ", " + tot.filter(q => q.hinh).length + " câu có hình" : "") + ")"
+			const n = tot.length;
+			tot.forEach((q, i) => { q.muc = q.muc || mucTheoViTri(i, n); });
+			CAU_LT = tot; chiaAiLT();
+			const dem = l => tot.filter(q => q.loai === l).length, nAi = AI.length;
+			bao("✓ " + exs.length + " câu → " + n + " câu chơi được, " + nAi + " ải (" + dem("tn") + " TN · " + dem("ds") + " ĐS · " + dem("tln") + " TLN" + (coHinh.length ? ", " + tot.filter(q => q.hinh).length + " câu có hình" : "") + ")"
 				+ (bo.length ? " · bỏ " + bo.length + ": " + bo.sort((x, y) => x.so - y.so).map(b => "câu " + b.so + " – " + b.ly).join("; ") : ""), bo.length ? "" : "ok");
-			toastCP("Đã tách " + n + " câu thành " + n + " ải" + (bo.length ? " (bỏ " + bo.length + " câu không chơi được)." : "."));
+			toastCP("Đã tách " + n + " câu thành " + nAi + " ải" + (bo.length ? " (bỏ " + bo.length + " câu không chơi được)." : "."));
+		}
+		/* chia các câu đã nạp thành ải, mỗi ải N câu liên tiếp (ô "Số câu mỗi ải"; ải cuối có thể ít hơn).
+		   Trong một ải, game xếp theo phần TN → ĐS → TLN; ải chỉ có một loại câu thì chỉ có một phần. */
+		let CAU_LT = null;
+		function soCauAi() { return Math.max(1, Math.min(200, Math.round(+$c("cpSoCauAi").value) || 1)); }
+		function chiaAiLT() {
+			if (!CAU_LT || !CAU_LT.length) return;
+			const N = soCauAi(), TEN = { tn: "TN", ds: "ĐS", tln: "TLN" }, nhom = [];
+			for (let i = 0; i < CAU_LT.length; i += N) nhom.push(CAU_LT.slice(i, i + N));
+			AI = nhom.map((g, i) => {
+				const muc = Math.max(1, Math.min(4, Math.round(g.reduce((s, q) => s + (q.muc || 1), 0) / g.length))), loai = [...new Set(g.map(q => TEN[q.loai]))].join("+");
+				const ten = g.length === 1 ? "Câu " + g[0].so + " · " + loai : "Câu " + g[0].so + "–" + g[g.length - 1].so + " · " + loai;
+				return { ten: ten.slice(0, 40), muc, boss: muc >= 3 || i === nhom.length - 1, bossIco: (i % 6) + 1, giay: 0, latex: "", cauNH: g.map(q => { const c = Object.assign({}, q); delete c.so; return c; }) };
+			});
+			veAi();
 		}
 		function lyBo(than) {
 			const lo = QB.loai(than);
@@ -8670,7 +8684,9 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 
 		/* ---------- tạo phòng (link ngắn ?phong=MÃ, lưu ở Firestore phongGame) ---------- */
 		function buildTT() {
-			const man = AI.map((a, i) => ({ ten: a.ten || ("Ải " + (i + 1)), muc: +a.muc || 1, boss: !!a.boss, bossIco: +a.bossIco || 1, giay: Math.max(0, +a.giay || 0), pool: cauCua(a) }));
+			// Luyện tập: ải chơi đủ mọi câu theo thứ tự thầy cô đặt (tatCa); Xây game: mỗi lượt bốc ngẫu nhiên tối đa 4 TN · 2 ĐS · 6 TLN
+			const tatCa = CHE === "luyen";
+			const man = AI.map((a, i) => Object.assign({ ten: a.ten || ("Ải " + (i + 1)), muc: +a.muc || 1, boss: !!a.boss, bossIco: +a.bossIco || 1, giay: Math.max(0, +a.giay || 0), pool: cauCua(a) }, tatCa ? { tatCa: true } : {}));
 			return { ten: $c("cpTen").value.trim() || "Chinh phục Toán", ma: $c("cpMa").value.trim().toUpperCase(), phut: +$c("cpPhut").value || 0, xemDA: $c("cpXemDA").value || "ai", man };
 		}
 		function kiemTra(tt) { if (!tt.man.length) return "Chưa có ải nào."; for (let i = 0; i < tt.man.length; i++) if (!tt.man[i].pool.length) return "Ải " + (i + 1) + " chưa có câu hỏi hợp lệ."; return ""; }
@@ -8760,26 +8776,26 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			const lop = $c("cpKQLop").value, de = $c("cpKQDe").hidden ? "" : $c("cpKQDe").value, m = new Map();
 			KQ.ds.forEach(r => {
 				if (lop && r.lop !== lop || de && r.maDe !== de) return;
-				const ts = r.ts && r.ts.seconds || 0, o = m.get(r.uid) || { ten: "", lop: "", ai: 0, sao: 0, sai: 0, xp: 0, giay: 0, ts: -1 };
-				o.ai++; o.sao += +r.sao || 0; o.sai += +r.soSai || 0; o.xp += +r.xp || 0; o.giay += +r.giay || 0;
+				const ts = r.ts && r.ts.seconds || 0, o = m.get(r.uid) || { ten: "", lop: "", ai: 0, dung: 0, sao: 0, sai: 0, xp: 0, giay: 0, ts: -1 };
+				o.ai++; o.dung += +r.soDung || 0; o.sao += +r.sao || 0; o.sai += +r.soSai || 0; o.xp += +r.xp || 0; o.giay += +r.giay || 0;
 				if (ts >= o.ts) { o.ts = ts; o.ten = r.ten || "—"; o.lop = r.lop || ""; } // tên/lớp theo lần chơi mới nhất
 				m.set(r.uid, o);
 			});
-			return [...m.values()].sort((a, b) => b.sao - a.sao || b.ai - a.ai || a.giay - b.giay);
+			return [...m.values()].sort((a, b) => b.dung - a.dung || b.sao - a.sao || b.ai - a.ai || a.giay - b.giay);
 		}
 		const gioPhut = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 		const ngayGio = s => s > 0 ? new Date(s * 1000).toLocaleString("vi-VN") : "";
 		function veKQ() {
 			const ds = gomKQ(), ph = PH.find(p => p.ma === KQ.ma);
 			$c("cpKQDem").textContent = ds.length + " học sinh";
-			$c("cpKQBang").innerHTML = ds.length ? '<table><thead><tr><th>#</th><th>Họ tên</th><th>Lớp</th><th>Số ải qua</th><th>Tổng sao</th><th>Lần sai</th><th>Kinh nghiệm</th><th>Thời gian</th><th>Lần cuối</th></tr></thead><tbody>'
-				+ ds.map((o, i) => `<tr><td>${i + 1}</td><td class="t">${esc(o.ten)}</td><td>${esc(o.lop)}</td><td>${o.ai}${ph ? "/" + ph.soAi : ""}</td><td>${o.sao}</td><td>${o.sai}</td><td>${o.xp}</td><td>${gioPhut(o.giay)}</td><td>${esc(ngayGio(o.ts))}</td></tr>`).join("") + "</tbody></table>"
+			$c("cpKQBang").innerHTML = ds.length ? '<table><thead><tr><th>#</th><th>Họ tên</th><th>Lớp</th><th>Số ải qua</th><th>Câu đúng</th><th>Tổng sao</th><th>Lần sai</th><th>Kinh nghiệm</th><th>Thời gian</th><th>Lần cuối</th></tr></thead><tbody>'
+				+ ds.map((o, i) => `<tr><td>${i + 1}</td><td class="t">${esc(o.ten)}</td><td>${esc(o.lop)}</td><td>${o.ai}${ph ? "/" + ph.soAi : ""}</td><td>${o.dung}</td><td>${o.sao}</td><td>${o.sai}</td><td>${o.xp}</td><td>${gioPhut(o.giay)}</td><td>${esc(ngayGio(o.ts))}</td></tr>`).join("") + "</tbody></table>"
 				: '<p class="cpNHTrong">Chưa có học sinh nào lưu điểm (học sinh chơi ẩn danh không được ghi).</p>';
 		}
 		function xuatCSV() {
 			const ds = gomKQ(); if (!ds.length) { toastCP("Chưa có kết quả để xuất."); return; }
 			const o = v => { let t = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; }; // chặn công thức Excel trong tên học sinh
-			const csv = "﻿" + [["STT", "Họ tên", "Lớp", "Số ải qua", "Tổng sao", "Lần sai", "Kinh nghiệm", "Thời gian (giây)", "Lần cuối"]].concat(ds.map((r, i) => [i + 1, r.ten, r.lop, r.ai, r.sao, r.sai, r.xp, r.giay, ngayGio(r.ts)])).map(h => h.map(o).join(",")).join("\r\n");
+			const csv = "﻿" + [["STT", "Họ tên", "Lớp", "Số ải qua", "Câu đúng", "Tổng sao", "Lần sai", "Kinh nghiệm", "Thời gian (giây)", "Lần cuối"]].concat(ds.map((r, i) => [i + 1, r.ten, r.lop, r.ai, r.dung, r.sao, r.sai, r.xp, r.giay, ngayGio(r.ts)])).map(h => h.map(o).join(",")).join("\r\n");
 			taiVe(new Blob([csv], { type: "text/csv" }), "ket-qua-game-" + (KQ.ma || "kho") + ".csv");
 		}
 		function choiThu() {
@@ -8798,12 +8814,25 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 		async function capNhatMD() {
 			$c("cpMDLink").value = linkCoDinh();
 			const la = laQuanTri();
-			$c("cpMDAdmin").hidden = !la;
+			$c("cpMDAdmin").hidden = !la; $c("cpMDCai").hidden = !la;
+			if (la) docCaiCay();
 			$c("cpMDNote").textContent = la
 				? "Bộ đề chính thức lấy từ Ngân hàng web — chỉ quản trị cập nhật được. Học sinh dùng link cố định dưới đây, lưu lại để chơi tiếp."
 				: "Bộ câu hỏi do quản trị biên soạn, bạn không chỉnh sửa được ở đây. Hãy giao link cố định dưới đây cho học sinh (các em lưu lại để chơi tiếp).";
 			const q = $c("cpMDQR"); q.innerHTML = "";
 			try { const blob = await XL.qrPng(linkCoDinh(), { o: 6, muc: "M" }); const im = new Image(); im.src = URL.createObjectURL(blob); im.alt = "QR link game"; q.appendChild(im); } catch (e) { }
+		}
+		/* cài đặt chung của game (Firestore heThong/game, chỉ quản trị ghi): xem đáp án ở chế độ Cày */
+		async function docCaiCay() {
+			const K = window.KFB, tt = $c("cpMDCaiTT"); if (!K) return;
+			try { const s = await K.getDoc(K.doc(K.db, "heThong", "game")), v = s.exists() && s.data().xemDACay; $c("cpMDXemDA").value = ["cau", "phan", "ai", "khong"].includes(v) ? v : "ai"; tt.textContent = ""; }
+			catch (e) { tt.textContent = "⚠ Không đọc được cài đặt (" + loiFB(e) + ")"; }
+		}
+		async function ghiCaiCay() {
+			const K = window.KFB, tt = $c("cpMDCaiTT"), v = $c("cpMDXemDA").value;
+			tt.textContent = "⏳ Đang lưu…";
+			try { await K.setDoc(K.doc(K.db, "heThong", "game"), { xemDACay: v, capNhat: K.serverTimestamp() }, { merge: true }); tt.textContent = "✓ Đã lưu — áp dụng khi học sinh mở lại chương"; toastCP("Đã lưu cài đặt xem đáp án chế độ Cày."); }
+			catch (e) { console.error("Cài đặt game:", e); tt.textContent = "✕ Không lưu được (" + loiFB(e) + ")"; }
 		}
 		function datCheDo(m) {
 			CHE = m;
@@ -8845,6 +8874,11 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			$c("cpThemAi").addEventListener("click", () => { AI.push(aiMoi()); veAi(); });
 			$c("cpFileChinh").addEventListener("change", () => tenTep($c("cpFileChinh"), "cpTenChinh"));
 			$c("cpTachDe").addEventListener("click", tachDe);
+			try { const v = localStorage.getItem("kmath_cp_socau"); if (v) $c("cpSoCauAi").value = v; } catch (e) { }
+			$c("cpSoCauAi").addEventListener("change", () => {
+				const N = soCauAi(); $c("cpSoCauAi").value = N; try { localStorage.setItem("kmath_cp_socau", String(N)); } catch (e) { }
+				if (CAU_LT && CAU_LT.length) { chiaAiLT(); toastCP("Đã chia lại " + CAU_LT.length + " câu thành " + AI.length + " ải (" + N + " câu/ải)."); }
+			});
 			$c("cpDsAi").addEventListener("input", e => {
 				const card = e.target.closest(".cpAi"); if (!card) return; const i = +card.dataset.i, k = e.target.dataset.k; if (k == null) return;
 				if (k === "boss") { AI[i].boss = e.target.checked; const sel = card.querySelector('[data-k="bossIco"]'); if (sel) sel.disabled = !e.target.checked; }
@@ -8880,6 +8914,7 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			// 3 chế độ
 			document.querySelectorAll(".cpCheNut").forEach(b => b.addEventListener("click", () => datCheDo(b.dataset.che)));
 			$c("cpXayNhanh").addEventListener("click", xayNhanh);
+			$c("cpMDXemDA").addEventListener("change", ghiCaiCay);
 			$c("cpMDChep").addEventListener("click", () => { const t = $c("cpMDLink"); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand("copy"); } toastCP("Đã sao chép link."); });
 			$c("cpMDMo").addEventListener("click", () => window.open(linkCoDinh(), "_blank"));
 			$c("cpMDChoi").addEventListener("click", () => window.open(linkCoDinh(), "_blank"));

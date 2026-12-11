@@ -893,7 +893,7 @@ body:has(#manDanh.hien) .nhacNut{display:none}
   <section class="man manKQ" id="manThua">
     <div class="kqThan">
       <img id="thuaNV" class="thuaAnh" alt="">
-      <h2 class="kqTieu do">TÀU BỊ HẠ</h2>
+      <h2 class="kqTieu do" id="thuaTieu">TÀU BỊ HẠ</h2>
       <p class="kqPhu" id="thuaLy">Nhân vật đã gục ngã!</p>
       <div class="meo" id="thuaMeo"></div>
       <div class="kqNut">
@@ -963,7 +963,7 @@ body:has(#manDanh.hien) .nhacNut{display:none}
     <div class="khung the cot" style="padding:18px;gap:10px;max-height:88vh;overflow:auto">
       <h2 class="tb" style="margin:0">🏆 Vinh danh thiên hà</h2>
       <div class="tkHop"></div>
-      <div class="bxhTab" role="tablist"><button type="button" role="tab" class="on" data-p="all" aria-selected="true">TOÀN TRƯỜNG</button><button type="button" role="tab" data-p="lop" aria-selected="false">LỚP EM</button></div>
+      <div class="bxhTab" role="tablist"><button type="button" role="tab" class="on" data-p="all" aria-selected="true">TOÀN TRƯỜNG</button><button type="button" role="tab" data-p="lop" aria-selected="false">LỚP EM</button><button type="button" role="tab" data-p="phong" aria-selected="false" id="bxhTabPhong" hidden>PHÒNG</button></div>
       <div class="podium" id="bxhPodium" hidden></div>
       <div class="bxhDs" id="bxhDs"></div>
       <button class="nut" id="btBXHXong">Đóng</button>
@@ -1390,17 +1390,21 @@ const HS_XP=0.5;                     // KN mỗi câu = KN theo mức độ × h
 const TEN_PHAN={tn:'Trắc nghiệm',ds:'Đúng / Sai',tln:'Trả lời ngắn'}, TEN_NGAN={tn:'TN',ds:'ĐS',tln:'TLN'};
 const loaiCau=q=>(q&&(q.loai==='ds'||q.loai==='tln'))?q.loai:'tn';
 function demPhan(pool){ const d={tn:0,ds:0,tln:0}; pool.forEach(q=>d[loaiCau(q)]++); for(const l in d) d[l]=Math.min(d[l],SO_CAU[l]); return d; }
-function chiaCau(pool){ const tron=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]), out=[];
-  ['tn','ds','tln'].forEach(l=>tron(pool.filter(q=>loaiCau(q)===l)).slice(0,SO_CAU[l]).forEach(q=>out.push(q))); return out; }
+/* tatCa = ải Luyện tập của thầy cô: chơi đủ mọi câu, giữ thứ tự trong từng phần (không xáo, không giới hạn SO_CAU) */
+function chiaCau(pool,tatCa){ const tron=a=>tatCa?a:a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]), out=[];
+  ['tn','ds','tln'].forEach(l=>tron(pool.filter(q=>loaiCau(q)===l)).slice(0,tatCa?1e4:SO_CAU[l]).forEach(q=>out.push(q))); return out; }
+/* Điều kiện qua ải: điểm ≥ NGUONG_QUA × số câu. TN đúng ngay lần đầu = 1 điểm (đúng sau khi sai = 0);
+   ĐS = số ý đúng / 4; TLN đúng = 1. Chưa đạt: không tính qua ải, không sao, không thưởng. */
+const NGUONG_QUA=0.5;
 /* Khiên năng lượng: giảm 8% sát thương mỗi cấp (tối đa 40%) — không áp cho đòn kết liễu */
 function giamST(x){ return Math.max(1,Math.round(x*(1-0.08*Math.min(5,(G&&G.nangCap&&G.nangCap.giap)||0)))); }
 function xpCau(c){ const muc=(c&&c.muc)||D.man.muc||1; return Math.round(XP_MUC[muc]*(D.man.boss?2:1)*(1+0.15*((G.nangCap&&G.nangCap.kiem)||0))*HS_XP); }
 const LUAT_PHAN={tn:'Phần Trắc nghiệm: sai 3 lần trong một câu sẽ bị hạ gục!',ds:'Phần Đúng/Sai: đã hồi đầy máu. Đúng bao nhiêu ý đánh quái bấy nhiêu đòn, sai bao nhiêu ý bị đánh bấy nhiêu đòn.',tln:'Phần Trả lời ngắn: đã hồi đầy máu. Em có '+MANG_TLN+' mạng — sai 1 câu mất 1 mạng.'};
 
 function vaoMan(idx){
-  const man=TT.man[idx], ds=chiaCau(man.pool||[]);
+  const man=TT.man[idx], ds=chiaCau(man.pool||[],!!man.tatCa);
   if(!ds.length){ tbGame('Ải này chưa có câu hỏi. Thầy cô đang bổ sung, em chọn ải khác nhé!'); return; }
-  D={idx,man,ds,k:-1,phan:null,hp:MAU_MAX,mang:MANG_TLN,cau:null,dich:null,bat:Date.now(),soSai:0,soDung:0,xp:0,ketThuc:false,khoa:false,nhatKi:[]};
+  D={idx,man,ds,k:-1,phan:null,hp:MAU_MAX,mang:MANG_TLN,cau:null,dich:null,bat:Date.now(),soSai:0,soDung:0,diem:0,dungHet:0,xp:0,ketThuc:false,khoa:false,nhatKi:[]};
   huyHen(); xoaFX();
   const kt=$('keTa'); kt.style.cssText=''; kt.classList.remove('guc'); datSprite('spTa',anhNV(G.gioi,G.cap),'dTho'); datHuong($('spTa'),true);
   $('miniTa').src=anhNV(G.gioi,G.cap);
@@ -1483,8 +1487,9 @@ function hoiCau(){
 
 /* ===== CHỌN ĐÁP ÁN: đúng=hạ quái; sai=phản đòn, hết ❤ thì thua ===== */
 /* ===== XEM ĐÁP ÁN THEO CÀI ĐẶT CỦA THẦY CÔ (TT.xemDA) =====
-   cau : xem ngay sau từng câu · phan: sau mỗi phần TN/ĐS/TLN · ai: khi xong ải (mặc định) · het: chỉ khi xong toàn bộ đề */
-const CHE_DA=()=>(TT&&['cau','phan','ai','het'].includes(TT.xemDA))?TT.xemDA:'ai';
+   cau : xem ngay sau từng câu · phan: sau mỗi phần TN/ĐS/TLN · ai: khi xong ải (mặc định) · het: chỉ khi xong toàn bộ đề
+   khong: không cho xem đáp án / lời giải (chế độ Cày: theo cài đặt quản trị ở heThong/game) */
+const CHE_DA=()=>(TT&&['cau','phan','ai','het','khong'].includes(TT.xemDA))?TT.xemDA:'ai';
 let NK_DE={}; // lời giải đã làm của từng ải trong đề đang chơi (để xem cả đề khi kết thúc)
 function sauCau(ms){ hen(()=>{ if(!D||D.ketThuc) return;
   const che=CHE_DA(), sau=D.ds[D.k+1], hetPhan=!sau||loaiCau(sau)!==D.phan, cuoi=!sau, k=D.nhatKi[D.nhatKi.length-1];
@@ -1523,7 +1528,7 @@ function traLoiDS(){ if(D.ketThuc||D.khoa||!D.dsChon||D.dsChon.some(v=>v===null)
   document.querySelectorAll('#pa .dsDong').forEach((r,i)=>{ r.classList.add(kq[i]?'ok':'sai'); r.insertAdjacentHTML('beforeend','<span class="dsKQ">'+(kq[i]?'✓':'✗')+'</span>'); });
   if(w) D.nhapSai.push(D.dsChon.map((v,i)=>'abcd'[i]+') '+(v?'Đ':'S')+(kq[i]?'':' ✗')).join(' · '));
   if(!w) return dungRoi(null,1);
-  D.saiCau=w; D.soSai+=w; ghiNhatKi(false);
+  D.saiCau=w; D.soSai+=w; D.diem+=n/4; ghiNhatKi(false);
   const xp=Math.round(xpCau(D.cau)*n/4); D.xp+=xp;
   tbGame('Đúng '+n+'/4 ý'+(n?' → em đánh '+n+' đòn':'')+', sai '+w+' ý → bị đánh '+w+' đòn.');
   const dayMau=D.hp>=MAU_MAX; let tong=giamST(ST_DS[w]); if(dayMau) tong=Math.min(tong,D.hp-1);
@@ -1564,6 +1569,7 @@ function dungRoi(b,heSo){
   am('dung'); rungMay(30); khoaPA();
   const nut=b||document.querySelector('#pa .paNut[data-i="'+D.cau.dung+'"]'); if(nut&&loaiCau(D.cau)==='tn') nut.classList.add('dung');
   const xp=Math.round(xpCau(D.cau)*(heSo==null?1:heSo)); D.xp+=xp; D.soDung++; ghiNhatKi(true);
+  if(!D.saiCau){ D.diem++; D.dungHet++; } // chỉ đúng ngay lần đầu mới tính điểm qua ải
   const tre=hieuUngDung(xp);
   sauCau(tre+300);
 }
@@ -1647,8 +1653,11 @@ function ghiNhatKi(ok){ const c=D.cau; if(!c||D.daGhi) return; D.daGhi=true;
   D.nhatKi.push({stt:D.k+1,de:c.de,hinh:c.hinh,pa:c.pa,dung:c.dung,loai:loaiCau(c),dapAn:c.dapAn,y:c.y,dungDS:c.dungDS,dsChon:D.dsChon?D.dsChon.slice():null,lg:c.lg,ok,chonSai:(D.chonSai||[]).slice(),nhapSai:(D.nhapSai||[]).slice()}); }
 /* sao của ải theo tổng số lần sai (TN: lần chọn sai · ĐS: ý sai · TLN: câu sai) */
 const saoCua=d=>d.soSai===0?3:d.soSai<=3?2:1;
+const tiLe=d=>d.ds.length?d.diem/d.ds.length:0, phanTram=d=>Math.round(tiLe(d)*100);
+const soDiem=x=>(Math.round(x*100)/100).toLocaleString('vi-VN');
 function thangAi(){
   D.ketThuc=true; dungGio(); D.tg=Date.now()-D.bat;
+  if(tiLe(D)<NGUONG_QUA-1e-9) return chuaDat();
   const bTui=1+0.15*((G.nangCap&&G.nangCap.tui)||0);
   const xpThem=D.xp, xuThem=Math.round((D.man.boss?15:8)*bTui);
   G.xu+=xuThem;
@@ -1665,7 +1674,7 @@ function ketQuaThang(xpThem,xuThem,capCu,mocCu,xpCu){
   if(G.cap>capCu) setTimeout(()=>am('len'),250);
   $('xongSao').innerHTML=[0,1,2].map(k=>'<span class="'+(k<sao?'on':'')+'">★</span>').join('');
   $('xongTieu').textContent=sao===3?'HOÀN HẢO!':sao===2?'XUẤT SẮC!':'QUA ẢI!';
-  $('xongPhu').textContent=(D.man.ten||('Ải '+(D.idx+1)))+' — hạ '+D.soDung+'/'+D.ds.length+' quái'+(D.soSai===0?', không sai lần nào':', sai '+D.soSai+' lần');
+  $('xongPhu').textContent=(D.man.ten||('Ải '+(D.idx+1)))+' — điểm '+soDiem(D.diem)+'/'+D.ds.length+' ('+phanTram(D)+'%)'+(D.soSai===0?', không sai lần nào':', sai '+D.soSai+' lần');
   $('xongXu').textContent='💠 +'+xuThem; $('xongTg').textContent=fmtGio((D.tg||0)/1000);
   $('xongTim').textContent=chuMau();
   $('xongCap').textContent='Lv '+G.cap+' · '+tenCap(G.gioi,G.cap)+(G.cap>capCu?'  ⬆ lên cấp!':'');
@@ -1680,13 +1689,15 @@ function ketQuaThang(xpThem,xuThem,capCu,mocCu,xpCu){
   else { $('btTiepMan').textContent='🎉 Hoàn thành!'; $('btTiepMan').onclick=()=>{dungGioTong();veBando();}; }
   if(NK_DE._tt!==TT) NK_DE={_tt:TT}; NK_DE[D.idx]=D.nhatKi.slice();
   const bXem=$('btXemLG'), che=CHE_DA();
-  if(che!=='het'){ bXem.style.display=''; bXem.textContent='📖 Xem lời giải'; bXem.onclick=()=>moLoiGiai('manXong'); }
+  if(che==='khong') bXem.style.display='none';
+  else if(che!=='het'){ bXem.style.display=''; bXem.textContent='📖 Xem lời giải'; bXem.onclick=()=>moLoiGiai('manXong'); }
   else if(TT.man.every((m,i)=>G.manXong[i])){ // chế độ "xong cả đề": chỉ mở khi mọi ải đã qua
     bXem.style.display=''; bXem.textContent='📖 Lời giải cả đề';
     bXem.onclick=()=>{ const ds=[]; TT.man.forEach((m,i)=>(NK_DE[i]||[]).forEach(k=>ds.push(Object.assign({},k,{nhan:m.ten||('Ải '+(i+1))})))); moLoiGiai('manXong',{ds:ds.length?ds:D.nhatKi,tieu:'Lời giải cả đề · '+(TT.ten||'')}); };
   } else bXem.style.display='none';
   manToi('manXong'); $('manXong').scrollTop=0;
   if(che==='het'&&bXem.style.display==='none') tbGame('Thầy cô cài đặt: làm xong toàn bộ đề mới được xem đáp án và lời giải.');
+  if(che==='khong') tbGame('Thầy cô đã tắt chức năng xem đáp án và lời giải.');
   demSo($('xongXp'),xpThem,'+','');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ bar.style.transition=''; bar.style.width=(G.cap>=50?100:Math.min(100,G.xp/xpCan(G.cap)*100))+'%'; }));
 }
@@ -1700,18 +1711,25 @@ function moThangHang(mocCu,mocMoi){
   const o=$('thangHang'); o._truoc=document.activeElement; o.hidden=false; am('len'); rungMay([30,40,30]); $('thXong').focus();
 }
 function dongThangHang(){ const o=$('thangHang'); if(o.hidden) return; o.hidden=true; const t=o._truoc; if(t&&t!==document.body&&t.focus&&document.contains(t)&&!o.contains(t)) t.focus(); else $('btTiepMan').focus(); }
+/* hết câu nhưng điểm dưới ngưỡng: chưa qua ải (không sao, không thưởng), được chơi lại */
+function chuaDat(){
+  gameOver('Em đạt '+soDiem(D.diem)+'/'+D.ds.length+' điểm ('+phanTram(D)+'%) — cần từ '+Math.round(NGUONG_QUA*100)+'% trở lên để qua ải.','chuaDat');
+}
 function gameOver(ly,kieu){
   am('thua'); rungMay([60,40,120]); if(D)D.ketThuc=true; dungGioTong();
+  $('thuaTieu').textContent=kieu==='chuaDat'?'CHƯA ĐẠT':'TÀU BỊ HẠ';
   $('thuaLy').textContent=ly||'Nhân vật đã gục ngã!';
   $('thuaNV').src=anhNV(G.gioi,G.cap);
-  $('thuaMeo').innerHTML='💡 <b>Mẹo:</b> '+(kieu==='gio'
+  $('thuaMeo').innerHTML='💡 <b>Mẹo:</b> '+(kieu==='chuaDat'
+    ?'Trắc nghiệm chỉ tính điểm khi em chọn đúng <b>ngay lần đầu</b>; Đúng/Sai tính theo số ý đúng. Xem lại lời giải rồi thử lại nhé!'
+    :kieu==='gio'
     ?'Ải này có giới hạn thời gian. Đọc kỹ đề ngay từ đầu, bí thì dùng <b>💡 Gợi ý</b> hoặc <b>✂️ Loại 2</b>.'
     :'Dùng <b>🔋 Hồi máu</b> khi máu thấp, nâng <b>🛡️ Khiên năng lượng</b> ở Tu luyện để giảm sát thương. Ở phần Trắc nghiệm, chớ đoán bừa — sai 3 lần một câu là bị kết liễu!');
   const idx=D?D.idx:0; $('btThuaLai').onclick=()=>vaoMan(idx);
   /* Xem lời giải khi thua: chỉ ở chế độ luyện tập (phòng thi của thầy cô thì không lộ đáp án) */
   if(D&&D.cau) ghiNhatKi(false);
   /* thua: chế độ xem từng câu / từng phần → được xem các câu đã làm; "xong ải" → chỉ khi luyện tự do (không phải phòng); "xong cả đề" → không */
-  const cheDA=CHE_DA(), choXem=!!(D&&D.nhatKi&&D.nhatKi.length)&&(cheDA==='cau'||cheDA==='phan'||(cheDA==='ai'&&mode!=='phong'));
+  const cheDA=CHE_DA(), choXem=!!(D&&D.nhatKi&&D.nhatKi.length)&&(cheDA==='cau'||cheDA==='phan'||(cheDA==='ai'&&(mode!=='phong'||kieu==='chuaDat')));
   $('btThuaLG').style.display=choXem?'':'none';
   $('btThuaLG').onclick=()=>moLoiGiai('manThua');
   manToi('manThua'); $('manThua').scrollTop=0;
@@ -2058,7 +2076,7 @@ function chonChuong(t){
   cayKey=khuLop+'|'+t;
   if(!G.cay) G.cay={};
   if(!G.cay[cayKey]) G.cay[cayKey]={xong:{},sao:{}};
-  TT={ten:'Lớp '+khuLop+' · '+t, phut:0, man:ai, lop:khuLop, chuong:t, heSao:Object.keys(KHO[khuLop]||{}).indexOf(t)+1};
+  TT={ten:'Lớp '+khuLop+' · '+t, phut:0, man:ai, lop:khuLop, chuong:t, xemDA:window.CAI_GAME&&window.CAI_GAME.xemDACay||'ai', heSao:Object.keys(KHO[khuLop]||{}).indexOf(t)+1};
   G.manXong=G.cay[cayKey].xong; G.sao=G.cay[cayKey].sao;
   veBando();
 }
@@ -2145,7 +2163,7 @@ async function ghiKetQua(xp){
   try{
     await window.CPFB.ghiLuot(TK.uid+'_'+(de.teacherId==='kho'?bam(de.maDe):de.maDe)+'_'+d.idx,{ uid:TK.uid, ten:(G.ten||'Em').slice(0,40), lop:(G.lop||'').slice(0,20),
       maDe:de.maDe, teacherId:de.teacherId, tenDe:String(de.tenDe||'').slice(0,200), tenAi:String(d.man.ten||('Ải '+(d.idx+1))).slice(0,200), idx:d.idx,
-      sao:saoCua(d), soSai:d.soSai, xp:Math.max(0,Math.min(5000,Math.round(+xp||0))), giay:Math.max(0,Math.min(86400,Math.round((Date.now()-d.bat)/1000))) });
+      sao:saoCua(d), soSai:d.soSai, soDung:d.dungHet||0, soCau:d.ds.length, xp:Math.max(0,Math.min(5000,Math.round(+xp||0))), giay:Math.max(0,Math.min(86400,Math.round((Date.now()-d.bat)/1000))) });
     bao('✓ Đã lưu điểm');
   }catch(e){ console.warn('Ghi kết quả ải:',e); bao('⚠ Chưa lưu được điểm ('+loiFB(e)+(/permission/.test(loiFB(e))&&mode==='phong'?' — phòng có thể đã đóng':'')+')'); }
 }
@@ -2177,17 +2195,42 @@ function vaoPhongChoi(){
   TT=Object.assign({},PHONG.tt,{ten:PHONG.tenPhong}); G.manXong=G.cay[k].xong; G.sao=G.cay[k].sao; dungGioTong(); veBando();
 }
 /* --- bảng xếp hạng --- */
-function moBXH(ve){ bxhVe=ve; veTK(); manToi('manBXH'); veBXH(); }
+function chonTabBXH(p){ bxhPham=p; document.querySelectorAll('.bxhTab button').forEach(x=>{ const on=x.dataset.p===p; x.classList.toggle('on',on); x.setAttribute('aria-selected',on); }); }
+function moBXH(ve){ bxhVe=ve; veTK();
+  const cp=mode==='phong'&&PHONG, t=$('bxhTabPhong'); t.hidden=!cp; // đang chơi phòng của thầy cô: mặc định xem bảng của phòng
+  if(cp){ t.textContent='PHÒNG '+PHONG.ma; chonTabBXH('phong'); } else if(bxhPham==='phong') chonTabBXH('all');
+  manToi('manBXH'); veBXH(); }
 async function veBXH(){
   const h=$('bxhDs'), chu=t=>{ h.innerHTML=''; $('bxhPodium').hidden=true; const p=el('p','mo tb'); p.textContent=t; h.appendChild(p); };
   if(!window.CPFB)return chu('Chưa kết nối được máy chủ.');
   if(!TK)return chu(dongBo?'Đang đồng bộ…':'Đăng nhập Google để xem bảng xếp hạng.');
   chu('Đang tải…'); const lan=lanTK;
+  if(bxhPham==='phong'&&PHONG){ const ma=PHONG.ma;
+    try{ const ds=await window.CPFB.luotPhong(ma,PHONG.teacherId); if(lan!==lanTK||bxhPham!=='phong')return; veBXHPhong(gomPhong(ds)); }
+    catch(e){ console.warn('BXH phòng:',e); chu('Không tải được bảng của phòng ('+loiFB(e)+').'); }
+    return; }
   try{
     if(henT){ clearTimeout(henT); henT=null; await ghiHoSo(G); }
-    const ds=await window.CPFB.bxh(); if(lan!==lanTK)return;
+    const ds=await window.CPFB.bxh(); if(lan!==lanTK||bxhPham==='phong')return;
     bxhDL=ds||[]; veBXHDs();
   }catch(e){ console.warn('BXH:',e); chu('Không tải được bảng xếp hạng ('+loiFB(e)+').'); }
+}
+/* bảng của phòng (Luyện tập): cộng số câu đúng (đúng ngay lần đầu) ở kết quả tốt nhất mỗi ải; bằng nhau thì ít thời gian hơn xếp trên */
+function gomPhong(ds){ const m=new Map();
+  ds.forEach(r=>{ const o=m.get(r.uid)||{uid:r.uid,ten:'',lop:'',dung:0,cau:0,ai:0,giay:0,ts:-1}, ts=r.ts&&r.ts.seconds||0;
+    o.dung+=+r.soDung||0; o.cau+=+r.soCau||0; o.ai++; o.giay+=+r.giay||0; if(ts>=o.ts){ o.ts=ts; o.ten=r.ten||'—'; o.lop=r.lop||''; } m.set(r.uid,o); });
+  return [...m.values()].sort((a,b)=>b.dung-a.dung||a.giay-b.giay); }
+function veBXHPhong(ds){
+  const h=$('bxhDs'); h.innerHTML=''; $('bxhPodium').hidden=true;
+  if(!ds.length){ const p=el('p','mo tb'); p.textContent='Phòng này chưa có ai qua ải. Em hãy là người đầu tiên!'; h.appendChild(p); return; }
+  const tong=PHONG&&PHONG.tt?PHONG.tt.man.reduce((s,m)=>s+chiaCau(m.pool||[],!!m.tatCa).length,0):0;
+  ds.forEach((r,i)=>{ const toi=TK&&r.uid===TK.uid, o=el('div','bxhO'+(toi?' toi':''));
+    o.innerHTML='<span class="hg"></span><span class="av" style="display:grid;place-items:center;font-weight:900"></span><span class="tn"><b></b><small></small></span><span class="dm"></span>';
+    o.querySelector('.hg').textContent=['🥇','🥈','🥉'][i]||(i+1); o.querySelector('.av').textContent=(r.ten||'?').trim().split(/\s+/).pop().charAt(0).toUpperCase();
+    o.querySelector('b').textContent=(r.ten||'—')+(toi?' (em)':'');
+    o.querySelector('small').textContent=(r.lop?'Lớp '+r.lop+' · ':'')+r.ai+' ải qua · '+fmtGio(r.giay);
+    o.querySelector('.dm').textContent=r.dung+(tong?'/'+tong:'')+' câu đúng';
+    h.appendChild(o); });
 }
 /* vẽ bục vinh danh (top 3) + danh sách; lọc "Lớp em" theo lớp đã nhập */
 let bxhDL=[], bxhPham='all';
@@ -2327,8 +2370,8 @@ $('btXongNV').onclick=()=>{
   else if(mode==='link'){ TT=docThuThach(); G.manXong={};G.sao={}; veBando(); } else veCanCu();
 };
 $('btBXH').onclick=()=>moBXH('manDau'); $('ccBXH').onclick=$('ccBXH2').onclick=()=>moBXH('manCanCu');
-document.querySelectorAll('.bxhTab button').forEach(b=>b.onclick=()=>{ bxhPham=b.dataset.p;
-  document.querySelectorAll('.bxhTab button').forEach(x=>{ const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-selected',on); }); veBXHDs(); });
+document.querySelectorAll('.bxhTab button').forEach(b=>b.onclick=()=>{ const truoc=bxhPham; chonTabBXH(b.dataset.p);
+  if(bxhPham==='phong'||truoc==='phong') veBXH(); else veBXHDs(); });
 $('thXong').onclick=dongThangHang;
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('thangHang').hidden){ e.preventDefault(); dongThangHang(); } }, true); $('xongBXH').onclick=()=>moBXH('manXong');
 $('btBXHXong').onclick=()=>{ if(!G||bxhVe==='manDau'){ batDau(); manToi('manDau'); } else manToi(bxhVe); };
@@ -2370,7 +2413,7 @@ batDau();
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, where, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./cauhinh.js";
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 const lay = async (kho, id) => { const s = await getDoc(doc(db, kho, id)); return s.exists() ? s.data() : null; };
@@ -2381,10 +2424,20 @@ window.CPFB = {
   docHoSo: uid => lay("cpHoSo", uid),
   ghiHoSo: (uid, d) => setDoc(doc(db, "cpHoSo", uid), { ...d, ts: serverTimestamp() }),
   /* mỗi ải chỉ giữ kết quả tốt nhất: nhiều sao hơn, cùng sao thì nhanh hơn */
-  ghiLuot: async (id, d) => { const c = await lay("cpLuot", id); if (c && (c.sao > d.sao || (c.sao === d.sao && c.giay <= d.giay))) return; await setDoc(doc(db, "cpLuot", id), { ...d, ts: serverTimestamp() }); },
+  /* mỗi ải chỉ giữ kết quả tốt nhất: nhiều sao hơn → đúng nhiều câu hơn → nhanh hơn */
+  ghiLuot: async (id, d) => { const c = await lay("cpLuot", id), dc = +(c && c.soDung) || 0, dm = +d.soDung || 0;
+    if (c && (c.sao > d.sao || (c.sao === d.sao && (dc > dm || (dc === dm && c.giay <= d.giay))))) return;
+    try { await setDoc(doc(db, "cpLuot", id), { ...d, ts: serverTimestamp() }); }
+    catch (e) { if (!/permission/.test(e.code || "") || d.soDung == null) throw e; // Rules cũ chưa nhận soDung/soCau → ghi bản rút gọn
+      const { soDung, soCau, ...gon } = d; await setDoc(doc(db, "cpLuot", id), { ...gon, ts: serverTimestamp() }); } },
+  /* bảng vinh danh phòng (Luyện tập): kết quả mọi học sinh trong phòng */
+  luotPhong: async (ma, gv) => (await getDocs(query(collection(db, "cpLuot"), where("maDe", "==", ma), where("teacherId", "==", gv), limit(3000)))).docs.map(x => x.data()),
   bxh: async () => (await getDocs(query(collection(db, "cpHoSo"), orderBy("diemBXH", "desc"), limit(20)))).docs.map(x => ({ uid: x.id, ...x.data() }))
 };
-onAuthStateChanged(auth, u => doiTK(u && !u.isAnonymous ? { uid: u.uid, ten: u.displayName || "" } : null));
+/* cài đặt chung của game do quản trị đặt (xem đáp án ở chế độ Cày); đọc lỗi → giữ mặc định */
+const docCaiDat = () => lay("heThong", "game").then(d => { window.CAI_GAME = d || {}; }).catch(() => {});
+docCaiDat();
+onAuthStateChanged(auth, u => { if (u) docCaiDat(); doiTK(u && !u.isAnonymous ? { uid: u.uid, ten: u.displayName || "" } : null); });
 veTK();
 </script>
 </body>
