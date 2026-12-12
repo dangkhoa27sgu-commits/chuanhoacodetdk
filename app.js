@@ -8143,9 +8143,59 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 		let db = null; const moDB = () => db || (db = new Promise((ok, loi) => { const r = indexedDB.open("tdk_nganhang", 1); r.onupgradeneeded = () => { const s = r.result.createObjectStore("cau", { keyPath: "k" }); s.createIndex("so", "so"); }; r.onsuccess = () => ok(r.result); r.onerror = () => loi(r.error); }));
 		const giaoDich = async (che, fn) => { const d = await moDB(); return new Promise((ok, loi) => { const tx = d.transaction("cau", che), st = tx.objectStore("cau"); let kq; Promise.resolve(fn(st)).then(v => { kq = v; }); tx.oncomplete = () => ok(kq); tx.onerror = () => loi(tx.error); }); };
 		const dbTatCa = () => giaoDich("readonly", st => new Promise(ok => { const r = st.getAll(); r.onsuccess = () => ok(r.result); }));
-		const dbGhi = ds => giaoDich("readwrite", st => { ds.forEach(c => st.put(c)); return ds.length; });
-		const dbXoa = ks => giaoDich("readwrite", st => { ks.forEach(k => st.delete(k)); return ks.length; });
-		const dbXoaHet = () => giaoDich("readwrite", st => { st.clear(); });
+		// K-Board Đợt 19 (cách B): câu ngân hàng vừa ghi / xoá => tự đẩy (mã hoá AES-GCM) lên Firestore nhCapNhat/{k}
+		// để K-Board của người đã mua nhận được, không cần đóng gói lại. Chỉ tài khoản quản trị. Thay đổi quá lớn
+		// (khôi phục / xoá hết / sửa hàng loạt > 2000 câu) KHÔNG tự đẩy — dùng scripts/nh-dong-goi.mjs của K-Board.
+		const KBDAY = (() => {
+			const LS = "kbDayCho", TOI_DA = 2000;
+			let hen = 0, dang = false;
+			const doc = () => { try { return JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { return {}; } };
+			const luu = o => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) { } };
+			const laQT = () => { try { return !!(window.__khoTikz && window.__khoTikz.laQT && window.__khoTikz.laQT()); } catch (e) { return false; } };
+			const bao = (t, loi) => { try { const d = document.createElement("div"); d.textContent = t; d.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:99999;max-width:420px;padding:10px 14px;border-radius:10px;font:14px/1.4 system-ui;color:#fff;background:" + (loi ? "#b42318" : "#0a8c62") + ";box-shadow:0 6px 20px #0005"; document.body.appendChild(d); setTimeout(() => d.remove(), loi ? 9000 : 4000); } catch (e) { } };
+			const b64 = u => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+			const tuB64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+			const chuong = r => { const l = String(r.lop || ""), m = String(r.mon || ""), c = String(r.chuong || ""); return /^[0-2]$/.test(l) && /^[DHC]$/.test(m) && /^\d$/.test(c) ? l + m + c : "khac"; };
+			const idDoc = k => String(k).replace(/\//g, "_").slice(0, 700);
+			async function khoa(K) {
+				const ref = K.doc(K.db, "heThong", "khoaCN"); const s = await K.getDoc(ref); let v = s.exists() ? String(s.data().ma || "") : "";
+				if (!v) { const r = crypto.getRandomValues(new Uint8Array(32)); v = b64(r); await K.setDoc(ref, { ma: v, capNhat: K.serverTimestamp() }); }
+				return crypto.subtle.importKey("raw", tuB64(v), { name: "AES-GCM" }, false, ["encrypt"]);
+			}
+			async function day(tatCa) {
+				const K = window.KFB; if (dang || !K || !K.writeBatch || !laQT()) return; const cho = doc(), ks = Object.keys(cho); if (!ks.length) return;
+				if (ks.length > TOI_DA) { luu({}); bao("K-Board: " + ks.length + " câu thay đổi cùng lúc — quá nhiều để tự đẩy. Hãy xuất ngân hàng rồi đóng gói lại bằng scripts/nh-dong-goi.mjs của K-Board.", true); return; }
+				dang = true;
+				try {
+					const key = await khoa(K), theoK = new Map(((await tatCa()) || []).map(r => [r.k, r])), enc = new TextEncoder();
+					for (let i = 0; i < ks.length; i += 400) {
+						const b = K.writeBatch(K.db);
+						for (const k of ks.slice(i, i + 400)) {
+							const r = theoK.get(k), ref = K.doc(K.db, "nhCapNhat", idDoc(k));
+							if (cho[k] === "x" || !r) { b.set(ref, { k, g: "", xoa: true, luc: K.serverTimestamp() }); continue; }
+							const iv = crypto.getRandomValues(new Uint8Array(12));
+							const c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(JSON.stringify({ raw: r.raw, id: r.id || "", lop: r.lop || "", mon: r.mon || "", chuong: r.chuong || "", muc: r.muc || "", bai: r.bai || "", dang: r.dang || "", loai: r.loai || "", coHinh: !!r.coHinh, tom: r.tom || "" }))));
+							b.set(ref, { k, g: chuong(r), c: b64(c), iv: b64(iv), xoa: false, luc: K.serverTimestamp() });
+						}
+						await b.commit();
+					}
+					const con = doc(); ks.forEach(k => { if (con[k] === cho[k]) delete con[k]; }); luu(con);
+					bao("✓ Đã cập nhật " + ks.length + " câu sang ngân hàng K-Board.");
+				} catch (e) { bao("K-Board: chưa đẩy được câu ngân hàng (" + ((e && (e.code || e.message)) || e) + "). Sẽ thử lại lần sau.", true); }
+				finally { dang = false; }
+			}
+			const hen1 = tatCa => { clearTimeout(hen); hen = setTimeout(() => day(tatCa), 5000); };
+			return {
+				ghi(ds, tatCa) { if (!laQT() || !ds || !ds.length) return; const o = doc(); ds.forEach(r => { if (r && r.k) o[r.k] = "g"; }); luu(o); hen1(tatCa); },
+				xoa(ks, tatCa) { if (!laQT() || !ks || !ks.length) return; const o = doc(); ks.forEach(k => { o[k] = "x"; }); luu(o); hen1(tatCa); },
+				xoaHet() { if (!laQT()) return; luu({}); bao("K-Board: đã xoá hết ngân hàng trên máy — K-Board KHÔNG tự xoá theo. Muốn cập nhật toàn bộ, hãy đóng gói lại bằng scripts/nh-dong-goi.mjs.", true); },
+				tiep(tatCa) { setTimeout(() => day(tatCa), 15000); },
+			};
+		})();
+		const dbGhi = ds => giaoDich("readwrite", st => { ds.forEach(c => st.put(c)); return ds.length; }).then(n => { KBDAY.ghi(ds, dbTatCa); return n; });
+		const dbXoa = ks => giaoDich("readwrite", st => { ks.forEach(k => st.delete(k)); return ks.length; }).then(n => { KBDAY.xoa(ks, dbTatCa); return n; });
+		const dbXoaHet = () => giaoDich("readwrite", st => { st.clear(); }).then(n => { KBDAY.xoaHet(); return n; });
+		KBDAY.tiep(dbTatCa);
 		function taoBanGhi(raw, than, ids, nguon) { const ct = docCT(), idT = ids.find(z => docID(z, ct)) || "", p = docID(idT, ct) || {}; return { k: bam(vanTay(than)), so: bam(vanTay(than, true)), raw, id: idT, lop: p.lop || "", mon: p.mon || "", chuong: p.chuong || "", muc: p.muc || "", bai: p.bai || "", dang: p.dang || "", loai: loai(than), nguon: nguon || "", ngay: Date.now(), tom: vanTat(than, 240), coHinh: /tikzpicture|includegraphics/.test(than) }; }
 		// xem trước: dùng bộ in thử sẵn có (htmlDe) + vẽ TikZ dần
 		const boHinh = new Map();
