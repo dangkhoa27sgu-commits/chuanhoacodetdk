@@ -10,6 +10,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
 <link rel="stylesheet" href="style.css?v=20261208m">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
+<link rel="stylesheet" href="suapdf.css?v=20261216a">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap">
 
@@ -163,6 +164,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 		<button type="button" role="tab" id="nutTabPdfWord" aria-selected="false" aria-controls="tabPdfWord" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>PDF/Ảnh → Word</span></button>
 		<button type="button" role="tab" id="nutTabTexWord" aria-selected="false" aria-controls="tabTexWord" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 1.6 6L10 11l1.4 4L13 9M15 9h3"/></svg><span>LaTeX → Word</span></button>
 		<button type="button" role="tab" id="nutTabWordTex" aria-selected="false" aria-controls="tabWordTex" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M12 9v7"/></svg><span>Word → LaTeX</span></button>
+		<button type="button" role="tab" id="nutTabSuaPdf" aria-selected="false" aria-controls="tabSuaPdf" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M14 3v6h6v3"/><path d="m14 21 1-3.5 5.5-5.5 2.5 2.5-5.5 5.5z"/></svg><span>Chỉnh sửa PDF</span></button>
 	</div>
 	<div class="tabMenu" id="conVeHinh" role="tablist" aria-label="Vẽ hình TikZ" hidden>
 		<button type="button" role="tab" id="nutTabVeHinh" aria-selected="false" aria-controls="tabVeHinh" tabindex="-1"><svg class="icoTab" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="9" height="7" rx="1.5"/><rect x="15" y="14" width="6" height="7" rx="1.5"/></svg><span>Vẽ hình TikZ theo mẫu</span></button>
@@ -514,6 +516,9 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 			</div>
 		</div>
 	</div>
+</section>
+<section class="manTab" id="tabSuaPdf" role="tabpanel" aria-labelledby="nutTabSuaPdf" hidden>
+	<div id="kmSuaPdf"><p class="cdTrangThai" id="kmSuaPdfBao">Đang tải trình chỉnh sửa PDF…</p></div>
 </section>
 <section class="manTab" id="tabWordTex" role="tabpanel" aria-labelledby="nutTabWordTex" hidden>
 	<div class="xuong">

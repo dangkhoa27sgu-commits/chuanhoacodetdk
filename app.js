@@ -70,8 +70,8 @@
 	const CHUA_CO = "Bộ luật trên hệ thống chưa có chức năng chuyển đổi — quản trị viên cần cập nhật bộ luật 12.3.";
 
 	/* ---------- tab ngang ---------- */
-	const TAB = [["nutTabChuan", "tabChuan"], ["nutTabPdfTex", "tabPdfTex"], ["nutTabPdfWord", "tabPdfWord"], ["nutTabTexWord", "tabTexWord"], ["nutTabWordTex", "tabWordTex"], ["nutTabVeHinh", "tabVeHinh"], ["nutTabVeThucTe", "tabVeThucTe"], ["nutTabVeTuY", "tabVeTuY"], ["nutTabHinh3D", "tabHinh3D"], ["nutTabKhoAnh", "tabKhoAnh"], ["nutTabVideo", "tabVideo"], ["nutTabKPado", "tabKPado"], ["nutTabGoiTen", "tabGoiTen"], ["nutTabChinhPhuc", "tabChinhPhuc"], ["nutTabThiOnline", "tabThiOnline"], ["nutTabGanID", "tabGanID"], ["nutTabNganHang", "tabNganHang"], ["nutTabTaoDe", "tabTaoDe"], ["nutTabDeTuongTu", "tabDeTuongTu"], ["nutTabTronDe", "tabTronDe"], ["nutTabVanPhong", "tabVanPhong"]];
-	const NHOM_TAB = { CongCu: ["nutTabChuan", "nutTabPdfTex", "nutTabPdfWord", "nutTabTexWord", "nutTabWordTex"], VeHinh: ["nutTabVeHinh", "nutTabVeThucTe", "nutTabVeTuY", "nutTabHinh3D", "nutTabKhoAnh"], LopHoc: ["nutTabGoiTen", "nutTabChinhPhuc", "nutTabThiOnline"], DeThi: ["nutTabGanID", "nutTabNganHang", "nutTabTaoDe", "nutTabDeTuongTu", "nutTabTronDe"] };
+	const TAB = [["nutTabChuan", "tabChuan"], ["nutTabPdfTex", "tabPdfTex"], ["nutTabPdfWord", "tabPdfWord"], ["nutTabTexWord", "tabTexWord"], ["nutTabWordTex", "tabWordTex"], ["nutTabSuaPdf", "tabSuaPdf"], ["nutTabVeHinh", "tabVeHinh"], ["nutTabVeThucTe", "tabVeThucTe"], ["nutTabVeTuY", "tabVeTuY"], ["nutTabHinh3D", "tabHinh3D"], ["nutTabKhoAnh", "tabKhoAnh"], ["nutTabVideo", "tabVideo"], ["nutTabKPado", "tabKPado"], ["nutTabGoiTen", "tabGoiTen"], ["nutTabChinhPhuc", "tabChinhPhuc"], ["nutTabThiOnline", "tabThiOnline"], ["nutTabGanID", "tabGanID"], ["nutTabNganHang", "tabNganHang"], ["nutTabTaoDe", "tabTaoDe"], ["nutTabDeTuongTu", "tabDeTuongTu"], ["nutTabTronDe", "tabTronDe"], ["nutTabVanPhong", "tabVanPhong"]];
+	const NHOM_TAB = { CongCu: ["nutTabChuan", "nutTabPdfTex", "nutTabPdfWord", "nutTabTexWord", "nutTabWordTex", "nutTabSuaPdf"], VeHinh: ["nutTabVeHinh", "nutTabVeThucTe", "nutTabVeTuY", "nutTabHinh3D", "nutTabKhoAnh"], LopHoc: ["nutTabGoiTen", "nutTabChinhPhuc", "nutTabThiOnline"], DeThi: ["nutTabGanID", "nutTabNganHang", "nutTabTaoDe", "nutTabDeTuongTu", "nutTabTronDe"] };
 	const dongMenuTab = () => Object.keys(NHOM_TAB).forEach(k => { $("con" + k).hidden = true; $("nhom" + k).setAttribute("aria-expanded", "false"); });
 	function capNhatNhom(nut) { dongMenuTab(); Object.entries(NHOM_TAB).forEach(([k, ds]) => { const on = ds.includes(nut), b = $("nhom" + k); b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; $("nhom" + k + "Con").textContent = on ? $(nut).textContent.replace(/^Vẽ hình TikZ\s*/, "").trim() : ""; }); }
 	function moMenuTab(k) { const m = $("con" + k), b = $("nhom" + k), mo = m.hidden; dongMenuTab(); if (!mo) return; const kh = b.closest(".tabKhung").getBoundingClientRect(), r = b.getBoundingClientRect(); m.style.left = Math.max(0, Math.min(r.left - kh.left, kh.width - 300)) + "px"; m.hidden = false; b.setAttribute("aria-expanded", "true"); }
@@ -85,6 +85,7 @@
 		if (nut === "nutTabPdfWord") khoiDongXuong();
 		if (nut === "nutTabTexWord") khoiDongTW();
 		if (nut === "nutTabWordTex") khoiDongWL();
+		if (nut === "nutTabSuaPdf") khoiDongSuaPdf();
 		if (nut === "nutTabKhoAnh") khoiDongKho();
 		if (nut === "nutTabVeHinh") khoiDongVH();
 		if (nut === "nutTabVeThucTe") khoiDongVHT();
@@ -101,6 +102,19 @@
 		if (nut === "nutTabDeTuongTu") khoiDongDeTuongTu();
 		if (nut === "nutTabTronDe") khoiDongTronDe();
 		if (nut === "nutTabVanPhong") khoiDongVanPhong();
+	}
+	/* ---------- Chỉnh sửa PDF (suapdf.js nạp khi mở thẻ lần đầu) ---------- */
+	let spNap = null;
+	function khoiDongSuaPdf() {
+		const khung = $("kmSuaPdf");
+		if (!khung || khung.dataset.da) return;
+		if (!document.getElementById("kspKatexCss")) { const l = document.createElement("link"); l.id = "kspKatexCss"; l.rel = "stylesheet"; l.href = CDN.katex.replace(/katex\.min\.js$/, "katex.min.css"); document.head.appendChild(l); }
+		if (!spNap) spNap = Promise.all([napKatex(), new Promise((ok, loi) => { if (window.KSuaPdf) return ok(); const s = document.createElement("script"); s.src = "suapdf.js?v=20261216a"; s.onload = () => ok(); s.onerror = () => loi(new Error("không tải được suapdf.js")); document.head.appendChild(s); })]);
+		spNap.then(() => {
+			if (khung.dataset.da) return;
+			khung.dataset.da = "1"; khung.textContent = "";
+			window.KSuaPdf.gan(khung);
+		}).catch(e => { spNap = null; const b = $("kmSuaPdfBao"); if (b) b.textContent = "Không tải được trình chỉnh sửa PDF: " + e.message + ". Kiểm tra mạng rồi mở lại thẻ."; });
 	}
 	TAB.forEach(([n], i) => {
 		$(n).addEventListener("click", () => chonTab(n, true));

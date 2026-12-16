@@ -1,0 +1,143 @@
+/* =====================================================================
+   KMath — Công cụ → Chỉnh sửa PDF (suapdf.js). Mọi quy tắc nằm trong #kmSuaPdf.
+   Tông tối của KMath (nền xanh đêm, nhấn xanh lơ #5EEBFF); trang PDF giữ nền trắng.
+   ===================================================================== */
+#kmSuaPdf { --sp-ac: #5EEBFF; --sp-ac2: rgba(94,235,255,.14); --sp-mat: #0D1631; --sp-mat2: #111D3D; --sp-vien: rgba(148,163,184,.22); --sp-chu: #E2E8F0; --sp-phu: #94A3B8; --sp-nen: #070E26; }
+#kmSuaPdf .kb-sp { position: relative; height: calc(100vh - 150px); min-height: 560px; display: flex; flex-direction: column; background: var(--sp-nen); color: var(--sp-chu); font-size: 13px; outline: none; border: 1px solid var(--sp-vien); border-radius: 14px; overflow: hidden; font-family: var(--f-ui, system-ui, sans-serif); line-height: 1.35; }
+#kmSuaPdf .kb-sp.is-full { position: fixed; inset: 0; z-index: 3000; height: auto; min-height: 0; border-radius: 0; border: 0; }
+html.kspToanMH, html.kspToanMH body { overflow: hidden; }
+#kmSuaPdf .kb-sp * { box-sizing: border-box; }
+#kmSuaPdf .kb-sp button { font-family: inherit; }
+#kmSuaPdf .kb-sp-top { display: flex; align-items: center; gap: 4px; padding: 6px 10px; background: var(--sp-mat); border-bottom: 1px solid var(--sp-vien); flex-wrap: wrap; }
+#kmSuaPdf .kb-sp-title { font-weight: 800; font-size: 15px; margin-right: 10px; color: var(--sp-ac); white-space: nowrap; letter-spacing: .01em; }
+#kmSuaPdf .kb-sp-grow { flex: 1; }
+#kmSuaPdf .kb-sp-sep { width: 1px; height: 22px; background: var(--sp-vien); margin: 0 4px; flex: none; }
+#kmSuaPdf .kb-sp-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+#kmSuaPdf .kb-sp-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--sp-vien); background: rgba(148,163,184,.08); color: var(--sp-chu); cursor: pointer; white-space: nowrap; font-size: 13px; }
+@media (hover: hover) { #kmSuaPdf .kb-sp-btn:hover:not(:disabled) { background: var(--sp-ac2); border-color: rgba(94,235,255,.55); color: #fff; } }
+#kmSuaPdf .kb-sp-btn:disabled { opacity: .38; cursor: default; }
+#kmSuaPdf .kb-sp-btn.is-main { background: linear-gradient(100deg,#8B0000,#E8001C 45%,#FF5A3C 100%); border-color: transparent; color: #fff; font-weight: 700; box-shadow: 0 6px 18px -10px rgba(255,40,20,.9); }
+@media (hover: hover) { #kmSuaPdf .kb-sp-btn.is-main:hover:not(:disabled) { filter: brightness(1.1); background: linear-gradient(100deg,#8B0000,#E8001C 45%,#FF5A3C 100%); } }
+#kmSuaPdf .kb-sp-btn.is-on { background: var(--sp-ac2); border-color: var(--sp-ac); color: var(--sp-ac); }
+#kmSuaPdf .kb-sp-btn.is-danger { color: #FCA5A5; border-color: rgba(252,165,165,.45); }
+#kmSuaPdf .kb-sp-big { height: 44px; padding: 0 24px; font-size: 15px; }
+#kmSuaPdf .kb-sp-tools { display: flex; align-items: center; gap: 2px; padding: 4px 8px; background: var(--sp-mat2); border-bottom: 1px solid var(--sp-vien); overflow-x: auto; flex-wrap: nowrap; }
+#kmSuaPdf .kb-sp-tool { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 56px; padding: 4px 4px 3px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: #CBD5E1; cursor: pointer; font-size: 11px; flex: none; }
+@media (hover: hover) { #kmSuaPdf .kb-sp-tool:hover { background: rgba(148,163,184,.12); color: #fff; } }
+#kmSuaPdf .kb-sp-tool.is-on { background: var(--sp-ac2); border-color: var(--sp-ac); color: var(--sp-ac); font-weight: 700; }
+#kmSuaPdf .kb-sp-tool .kb-sp-ic { width: 20px; height: 20px; }
+#kmSuaPdf .kb-sp-colors { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+#kmSuaPdf .kb-sp-sw { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid #0D1631; box-shadow: 0 0 0 1px rgba(148,163,184,.55); cursor: pointer; flex: none; }
+#kmSuaPdf .kb-sp-sw.is-on { box-shadow: 0 0 0 2px var(--sp-ac); }
+#kmSuaPdf input[type="color"] { width: 24px; height: 24px; padding: 0 !important; border: none !important; background: none !important; box-shadow: none !important; cursor: pointer; border-radius: 4px !important; }
+#kmSuaPdf .kb-sp-opts { display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; flex: none; }
+#kmSuaPdf .kb-sp-opts label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--sp-phu); }
+#kmSuaPdf .kb-sp select, #kmSuaPdf .kb-sp input[type="number"] { height: 28px; padding: 0 6px !important; border-radius: 7px !important; font-size: 12.5px; }
+#kmSuaPdf .kb-sp input[type="number"] { width: 60px; }
+#kmSuaPdf .kb-sp input[type="range"] { accent-color: var(--sp-ac); width: 90px; }
+#kmSuaPdf .kb-sp input[type="checkbox"] { accent-color: var(--sp-ac); }
+#kmSuaPdf .kb-sp-hint { color: var(--sp-phu); font-size: 12px; white-space: nowrap; }
+#kmSuaPdf .kb-sp-body { flex: 1; min-height: 0; display: flex; }
+#kmSuaPdf .kb-sp-left { width: 168px; flex: none; display: flex; flex-direction: column; background: var(--sp-mat); border-right: 1px solid var(--sp-vien); }
+#kmSuaPdf .kb-sp-left-bar { display: flex; flex-wrap: wrap; gap: 3px; padding: 6px; border-bottom: 1px solid var(--sp-vien); }
+#kmSuaPdf .kb-sp-left-bar .kb-sp-btn { height: 28px; padding: 0 6px; }
+#kmSuaPdf .kb-sp-hintline { font-size: 11px; color: var(--sp-phu); padding: 4px 8px; line-height: 1.4; }
+#kmSuaPdf .kb-sp-thumbs { flex: 1; overflow-y: auto; padding: 4px 0 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+#kmSuaPdf .kb-sp-th { position: relative; padding: 4px; border-radius: 6px; border: 2px solid transparent; cursor: pointer; }
+#kmSuaPdf .kb-sp-th.is-cur { border-color: var(--sp-ac); }
+#kmSuaPdf .kb-sp-th.is-sel { background: var(--sp-ac2); }
+#kmSuaPdf .kb-sp-th.is-before { box-shadow: 0 -3px 0 #f59e0b; }
+#kmSuaPdf .kb-sp-th.is-after { box-shadow: 0 3px 0 #f59e0b; }
+#kmSuaPdf .kb-sp-thc { position: relative; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
+#kmSuaPdf .kb-sp-thc canvas { display: block; }
+#kmSuaPdf .kb-sp-thn { display: block; text-align: center; font-size: 11px; color: var(--sp-phu); margin-top: 2px; }
+#kmSuaPdf .kb-sp-thb { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: #e11d48; }
+#kmSuaPdf .kb-sp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; background: #1E293B; }
+#kmSuaPdf .kb-sp-scroll { flex: 1; overflow: auto; padding: 20px 24px 64px; display: flex; justify-content: center; align-items: flex-start; }
+#kmSuaPdf .kb-sp-page { position: relative; flex: none; background: #fff; box-shadow: 0 4px 22px rgba(0,0,0,.55); color: #000; }
+#kmSuaPdf .kb-sp-cv { position: absolute; inset: 0; display: block; }
+#kmSuaPdf .kb-sp-svg { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; overflow: visible; }
+#kmSuaPdf .kb-sp-loading { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,.8); color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; pointer-events: none; }
+#kmSuaPdf .kb-sp-hit { fill: rgba(14,116,144,.1); stroke: rgba(14,116,144,.75); stroke-width: .8; vector-effect: non-scaling-stroke; pointer-events: none; }
+#kmSuaPdf .kb-sp-hit.is-sel { fill: rgba(245,158,11,.14); stroke: #f59e0b; stroke-dasharray: 4 3; }
+#kmSuaPdf .kb-sp-selrect { fill: none; stroke: #0ea5e9; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+#kmSuaPdf .kb-sp-handle { fill: #fff; stroke: #0ea5e9; }
+#kmSuaPdf .kb-sp-band { stroke: #f59e0b; stroke-width: 1.2; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+#kmSuaPdf .kb-sp-band-add { fill: rgba(16,185,129,.18); }
+#kmSuaPdf .kb-sp-band-cut { fill: rgba(239,68,68,.18); }
+#kmSuaPdf .kb-sp-fo { white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; line-height: normal; }
+#kmSuaPdf .kb-sp-math { white-space: nowrap; }
+#kmSuaPdf .kb-sp-math .katex { font-size: 1em; }
+#kmSuaPdf .kb-sp-float { position: absolute; z-index: 3; display: flex; align-items: center; gap: 4px; padding: 4px; background: #0F172A; border: 1px solid rgba(94,235,255,.35); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.6); white-space: nowrap; color: var(--sp-chu); }
+#kmSuaPdf .kb-sp-float .kb-sp-btn { height: 28px; }
+#kmSuaPdf .kb-sp-float input[type="color"] { width: 22px; height: 20px; }
+#kmSuaPdf textarea.kb-sp-inline { position: absolute; z-index: 4; width: auto; resize: none; overflow: hidden; line-height: 1.3; padding: 2px !important; background: rgba(255,255,255,.97) !important; color: #000 !important; border: 1.5px solid #0ea5e9 !important; border-radius: 3px !important; box-shadow: 0 2px 10px rgba(14,165,233,.25) !important; outline: none; white-space: pre; caret-color: #000 !important; }
+#kmSuaPdf .kb-sp-nav { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 4px 8px; background: rgba(15,23,42,.94); border: 1px solid var(--sp-vien); border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.5); white-space: nowrap; }
+#kmSuaPdf .kb-sp-nav .kb-sp-btn { height: 28px; padding: 0 6px; border-color: transparent; background: transparent; }
+#kmSuaPdf .kb-sp-zoom { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; }
+#kmSuaPdf .kb-sp-empty { margin: auto; max-width: 600px; text-align: center; padding: 40px 30px; border: 2px dashed rgba(94,235,255,.35); border-radius: 18px; background: rgba(13,22,49,.85); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#kmSuaPdf .kb-sp-empty.is-over { border-color: var(--sp-ac); background: rgba(94,235,255,.08); }
+#kmSuaPdf .kb-sp-empty-h { font-size: 20px; font-weight: 800; color: #fff; }
+#kmSuaPdf .kb-sp-empty-p { color: #CBD5E1; line-height: 1.6; }
+#kmSuaPdf .kb-sp-empty-s { color: var(--sp-phu); font-size: 12px; }
+#kmSuaPdf .kb-sp-right { width: 296px; flex: none; display: flex; flex-direction: column; background: var(--sp-mat); border-left: 1px solid var(--sp-vien); }
+#kmSuaPdf .kb-sp-tabs { display: flex; gap: 2px; padding: 6px 6px 0; border-bottom: 1px solid var(--sp-vien); }
+#kmSuaPdf .kb-sp-tab { flex: 1; height: 32px; border-radius: 8px 8px 0 0; border: 1px solid transparent; border-bottom: none; background: transparent; cursor: pointer; color: var(--sp-phu); font-weight: 700; }
+#kmSuaPdf .kb-sp-tab.is-on { background: var(--sp-mat2); border-color: var(--sp-vien); color: var(--sp-ac); }
+#kmSuaPdf .kb-sp-pane { flex: 1; overflow-y: auto; padding: 8px; }
+#kmSuaPdf .kb-sp-col { display: flex; flex-direction: column; gap: 8px; }
+#kmSuaPdf .kb-sp-card { background: var(--sp-mat2); border: 1px solid var(--sp-vien); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+#kmSuaPdf .kb-sp-h { font-weight: 800; color: #fff; }
+#kmSuaPdf .kb-sp-h2 { font-weight: 700; color: #CBD5E1; margin-top: 4px; }
+#kmSuaPdf .kb-sp-muted { color: var(--sp-phu); font-size: 12px; line-height: 1.45; }
+#kmSuaPdf .kb-sp-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#kmSuaPdf .kb-sp-row label { display: inline-flex; align-items: center; gap: 4px; }
+#kmSuaPdf .kb-sp-input { flex: 1; min-width: 0; height: 30px; padding: 0 8px !important; border-radius: 7px !important; font-size: 13px; }
+#kmSuaPdf .kb-sp-chg { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; }
+#kmSuaPdf .kb-sp-chg span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#kmSuaPdf .kb-sp-link { color: var(--sp-ac); background: none; border: none; cursor: pointer; white-space: nowrap; font-size: 12px; text-decoration: underline; padding: 0; }
+#kmSuaPdf .kb-sp-chk { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 0; cursor: pointer; }
+#kmSuaPdf .kb-sp-chk-t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#kmSuaPdf .kb-sp-chk-n { color: var(--sp-phu); white-space: nowrap; }
+#kmSuaPdf .kb-sp-vt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 132px; padding: 6px; border: 1px solid var(--sp-vien); border-radius: 6px; background: #fff; aspect-ratio: .8; grid-template-rows: auto 1fr auto; }
+#kmSuaPdf .kb-sp-vtb { height: 24px; border-radius: 5px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+#kmSuaPdf .kb-sp-vtb:nth-child(4) { grid-row: 3; grid-column: 1; }
+#kmSuaPdf .kb-sp-vtb:nth-child(5) { grid-row: 3; grid-column: 2; }
+#kmSuaPdf .kb-sp-vtb:nth-child(6) { grid-row: 3; grid-column: 3; }
+#kmSuaPdf .kb-sp-vtb.is-on { background: #0e7490; border-color: #0e7490; }
+#kmSuaPdf .kb-sp-dot { width: 14px; height: 4px; border-radius: 2px; background: #94a3b8; }
+#kmSuaPdf .kb-sp-vtb.is-on .kb-sp-dot { background: #fff; }
+#kmSuaPdf .kb-sp-busy { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; display: flex; align-items: center; gap: 10px; padding: 14px 20px; background: rgba(2,6,18,.92); border: 1px solid rgba(94,235,255,.3); color: #fff; border-radius: 12px; font-size: 14px; }
+#kmSuaPdf .kb-sp-spin { width: 20px; height: 20px; border-radius: 50%; border: 3px solid rgba(255,255,255,.3); border-top-color: var(--sp-ac); animation: ksp-quay .8s linear infinite; }
+@keyframes ksp-quay { to { transform: rotate(360deg); } }
+#kmSuaPdf .kb-sp-modal { position: absolute; inset: 0; z-index: 7; background: rgba(2,6,18,.6); display: flex; align-items: center; justify-content: center; }
+#kmSuaPdf .kb-sp-dlg { width: min(440px, 92vw); background: #0F172A; border: 1px solid rgba(94,235,255,.3); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 24px 60px -12px rgba(0,0,0,.95); }
+#kmSuaPdf .kb-sp-dlg-math { width: min(760px, 96vw); }
+#kmSuaPdf .kb-sp-dlg-h { font-weight: 800; font-size: 16px; color: #fff; }
+#kmSuaPdf .kb-sp-dlg-p { color: #CBD5E1; }
+#kmSuaPdf .kb-sp-dlg-f { display: flex; justify-content: flex-end; gap: 6px; }
+/* ô soạn công thức */
+#kmSuaPdf .ksp-mf { display: flex; flex-direction: column; gap: 8px; }
+#kmSuaPdf .ksp-mf-pal { display: flex; flex-wrap: wrap; gap: 4px; }
+#kmSuaPdf .ksp-mf-pal button { min-width: 40px; height: 34px; padding: 0 6px; border-radius: 7px; border: 1px solid var(--sp-vien); background: rgba(148,163,184,.08); color: var(--sp-chu); cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+#kmSuaPdf .ksp-mf-pal button:hover { background: var(--sp-ac2); border-color: rgba(94,235,255,.55); }
+#kmSuaPdf textarea.ksp-mf-in { width: 100%; height: auto; min-height: 70px; resize: vertical; font: 14px var(--f-code, monospace); padding: 8px 10px !important; }
+#kmSuaPdf .ksp-mf-xem { min-height: 64px; padding: 12px; border-radius: 10px; background: #fff; color: #000; overflow-x: auto; text-align: center; }
+#kmSuaPdf .ksp-mf-trong { color: #94a3b8; font-size: 13px; }
+/* màn hình hẹp */
+#kmSuaPdf .kb-sp-hep { display: none; gap: 4px; }
+#kmSuaPdf .kb-sp-body { position: relative; }
+@media (max-width: 1100px) { #kmSuaPdf .kb-sp-right { width: 260px; } #kmSuaPdf .kb-sp-left { width: 140px; } }
+/* màn hình hẹp (máy tính bảng / điện thoại): cột trang và bảng bên thành ngăn trượt, bật bằng 2 nút trên thanh */
+@media (max-width: 900px) {
+  #kmSuaPdf .kb-sp { height: calc(100vh - 110px); min-height: 480px; }
+  #kmSuaPdf .kb-sp-hep { display: inline-flex; }
+  #kmSuaPdf .kb-sp-right, #kmSuaPdf .kb-sp-left { position: absolute; top: 0; bottom: 0; z-index: 5; display: none; box-shadow: 0 0 40px rgba(0,0,0,.7); }
+  #kmSuaPdf .kb-sp-right { right: 0; width: min(320px, 88%); }
+  #kmSuaPdf .kb-sp-left { left: 0; width: 168px; }
+  #kmSuaPdf .kb-sp.is-ben .kb-sp-right, #kmSuaPdf .kb-sp.is-cot .kb-sp-left { display: flex; }
+  #kmSuaPdf .kb-sp-title { display: none; }
+  #kmSuaPdf .kb-sp-top .kb-sp-btn span { display: none; }
+  #kmSuaPdf .kb-sp-top .kb-sp-btn.is-main span { display: inline; }
+}
+.toast.kspLoi { border-color: rgba(252,165,165,.7) !important; color: #FECACA !important; }
