@@ -322,7 +322,7 @@ export async function taoThienHa(o) {
 		h.tram = new THREE.Group(); h.tram.rotation.x = 0.28; h.nhom.add(h.tram);
 		// nhãn HTML dưới hành tinh (bấm được, đọc được bằng trình đọc màn hình)
 		const bt = document.createElement("button"); bt.type = "button"; bt.className = "nhanHT"; bt.style.setProperty("--m", h.mau);
-		bt.innerHTML = "<small></small><b></b><i></i>"; bt.querySelector("small").textContent = h.ten.toUpperCase(); bt.querySelector("b").textContent = "Lớp " + h.lop;
+		bt.innerHTML = "<b></b>"; bt.querySelector("b").textContent = h.lop; bt.setAttribute("aria-label", "Lớp " + h.lop); // chỉ hiện số lớp
 		bt.addEventListener("click", () => bamHT(h)); bt.addEventListener("mouseenter", () => (nhanTren = h)); bt.addEventListener("mouseleave", () => (nhanTren = null));
 		lopNhan.appendChild(bt); h.nhan = bt;
 		return h;
@@ -573,7 +573,7 @@ export async function taoThienHa(o) {
 		HT.forEach(h => {
 			const d = DL[h.lop], co = !!(d && d.co); h.co = co;
 			h.nhan.classList.toggle("khoa", !co);
-			h.nhan.querySelector("i").textContent = co ? (d.chuong ? d.chuong.length + " hệ sao · " : "") + d.x + "/" + d.t + " trạm" : "Chưa có nội dung";
+			
 			h.vat.color.set(co ? 0xffffff : 0x5d6278); h.so.material.opacity = co ? 1 : 0.45;
 		});
 		if (dangHT) dungTram(dangHT);

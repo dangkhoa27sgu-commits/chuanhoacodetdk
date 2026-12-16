@@ -8161,7 +8161,7 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 		// để K-Board của người đã mua nhận được, không cần đóng gói lại. Chỉ tài khoản quản trị. Thay đổi quá lớn
 		// (khôi phục / xoá hết / sửa hàng loạt > 2000 câu) KHÔNG tự đẩy — dùng scripts/nh-dong-goi.mjs của K-Board.
 		const KBDAY = (() => {
-			const LS = "kbDayCho", TOI_DA = 2000;
+			const LS = "kbDayCho", TOI_DA = 2000, LS_BU = "kbDayBu1", MOC_GOI = Date.UTC(2026, 10, 26, 0), TOI_DA_BU = 30000;
 			let hen = 0, dang = false;
 			const doc = () => { try { return JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { return {}; } };
 			const luu = o => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) { } };
@@ -8178,7 +8178,7 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			}
 			async function day(tatCa) {
 				const K = window.KFB; if (dang || !K || !K.writeBatch || !laQT()) return; const cho = doc(), ks = Object.keys(cho); if (!ks.length) return;
-				if (ks.length > TOI_DA) { luu({}); bao("K-Board: " + ks.length + " câu thay đổi cùng lúc — quá nhiều để tự đẩy. Hãy xuất ngân hàng rồi đóng gói lại bằng scripts/nh-dong-goi.mjs của K-Board.", true); return; }
+				if (ks.length > (localStorage.getItem(LS_BU) === "dang" ? TOI_DA_BU : TOI_DA)) { luu({}); bao("K-Board: " + ks.length + " câu thay đổi cùng lúc — quá nhiều để tự đẩy. Hãy xuất ngân hàng rồi đóng gói lại bằng scripts/nh-dong-goi.mjs của K-Board.", true); return; }
 				dang = true;
 				try {
 					const key = await khoa(K), theoK = new Map(((await tatCa()) || []).map(r => [r.k, r])), enc = new TextEncoder();
@@ -8194,6 +8194,7 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 						await b.commit();
 					}
 					const con = doc(); ks.forEach(k => { if (con[k] === cho[k]) delete con[k]; }); luu(con);
+					if (localStorage.getItem(LS_BU) === "dang") localStorage.setItem(LS_BU, "xong");
 					bao("✓ Đã cập nhật " + ks.length + " câu sang ngân hàng K-Board.");
 				} catch (e) { bao("K-Board: chưa đẩy được câu ngân hàng (" + ((e && (e.code || e.message)) || e) + "). Sẽ thử lại lần sau.", true); }
 				finally { dang = false; }
@@ -8203,7 +8204,8 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 				ghi(ds, tatCa) { if (!laQT() || !ds || !ds.length) return; const o = doc(); ds.forEach(r => { if (r && r.k) o[r.k] = "g"; }); luu(o); hen1(tatCa); },
 				xoa(ks, tatCa) { if (!laQT() || !ks || !ks.length) return; const o = doc(); ks.forEach(k => { o[k] = "x"; }); luu(o); hen1(tatCa); },
 				xoaHet() { if (!laQT()) return; luu({}); bao("K-Board: đã xoá hết ngân hàng trên máy — K-Board KHÔNG tự xoá theo. Muốn cập nhật toàn bộ, hãy đóng gói lại bằng scripts/nh-dong-goi.mjs.", true); },
-				tiep(tatCa) { setTimeout(() => day(tatCa), 15000); },
+				// K-Board Đợt 23: ĐẨY BÙ 1 lần — câu thêm / sửa sau lần đóng gói ngân hàng K-Board (26/11/2026) nhưng trước khi có tự đẩy
+				tiep(tatCa) { setTimeout(async () => { try { if (laQT() && !localStorage.getItem(LS_BU)) { const o = doc(); let n = 0; ((await tatCa()) || []).forEach(r => { if (r && r.k && Number(r.ngay || 0) >= MOC_GOI && !o[r.k]) { o[r.k] = "g"; n++; } }); localStorage.setItem(LS_BU, n ? "dang" : "xong"); luu(o); if (n) bao("K-Board: đang đẩy bù " + n + " câu ngân hàng (thêm / sửa từ 26/11) sang K-Board…"); } } catch (e) { } day(tatCa); }, 15000); },
 			};
 		})();
 		const dbGhi = ds => giaoDich("readwrite", st => { ds.forEach(c => st.put(c)); return ds.length; }).then(n => { KBDAY.ghi(ds, dbTatCa); return n; });

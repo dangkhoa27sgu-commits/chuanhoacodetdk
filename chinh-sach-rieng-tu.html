@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K-Board — Chính sách quyền riêng tư</title>
+<style>
+  body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #f2f7f5; color: #10231c; line-height: 1.65; }
+  main { max-width: 780px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { color: #0d8064; margin-bottom: 4px; }
+  h2 { font-size: 18px; margin-top: 28px; color: #0b5e48; }
+  .ngay { color: #5d746c; font-size: 14px; }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Chính sách quyền riêng tư của K-Board</h1>
+  <div class="ngay">Áp dụng cho ứng dụng K-Board trên Windows, iPad, máy tính bảng Android (Google Play) và bản web. Cập nhật: 16/12/2026.</div>
+
+  <h2>1. K-Board là gì</h2>
+  <p>K-Board là bảng dạy học Toán: viết tay, vẽ đồ thị, hình học, chèn công thức. Ứng dụng không có quảng cáo và không bán dữ liệu của bất kỳ ai.</p>
+
+  <h2>2. Dữ liệu lưu trên máy của bạn</h2>
+  <ul>
+    <li>Trang viết, thư mục, cài đặt bút và các mẫu chữ viết tay mà ứng dụng học từ lần sửa của bạn đều được lưu <b>ngay trên thiết bị</b> (bộ nhớ của ứng dụng). Chúng không được gửi lên máy chủ của K-Board.</li>
+    <li>Tính năng "Làm đẹp chữ" nhận dạng chữ viết tay <b>ngay trên máy</b>. Trên iPad, ứng dụng dùng thư viện Google ML Kit chạy cục bộ; nét viết không được gửi đi.</li>
+    <li>Trên máy tính bảng Android, tệp bạn xuất (PDF, ảnh, video, bản sao lưu) được lưu vào thư mục <b>Tải về/K-Board</b> của máy; ứng dụng không cần quyền đọc các tệp khác.</li> Hãy dùng chức năng Sao lưu (tệp trên máy hoặc Google Drive của bạn) nếu muốn giữ lại.</li>
+  </ul>
+
+  <h2>3. Dữ liệu chỉ gửi đi khi bạn dùng tính năng cần mạng</h2>
+  <ul>
+    <li><b>Đăng nhập tài khoản</b> (không bắt buộc): khi bạn đăng nhập, địa chỉ email và mã tài khoản được xử lý qua Google Firebase để mở các tính năng của tài khoản (ví dụ ngân hàng câu hỏi). Không đăng nhập thì ứng dụng vẫn dùng được ở chế độ Khách.</li>
+    <li><b>Dùng thử và kích hoạt</b>: để tính 7 ngày dùng thử và kích hoạt bản quyền, ứng dụng tạo một <b>mã máy</b> (dạng KB-XXXX-XXXX). Trên Windows, mã này được băm một chiều (SHA-256) từ mã định danh cài đặt Windows, nên không thể suy ngược ra thông tin phần cứng hay danh tính của bạn. Mã máy, ngày bắt đầu dùng thử, loại thiết bị (ví dụ "App Windows") và tình trạng kích hoạt được lưu trên Google Firebase. Thông tin này chỉ dùng để kích hoạt, không dùng cho quảng cáo.</li>
+    <li><b>Micrô và quay màn hình</b> (chỉ khi bạn bấm "Quay video bảng", hoặc bật micro khi xuất video "Phát lại nét"): hình và tiếng được ghi thành tệp <b>ngay trên máy</b>, không gửi đi đâu. Trên Android, ứng dụng xin quyền micrô vào đúng lúc đó; bạn có thể từ chối mà vẫn xuất được video không tiếng.</li>
+    <li><b>Cập nhật ứng dụng</b>: ứng dụng tải bản K-Board mới từ GitHub Pages. Việc tải này không kèm thông tin cá nhân.</li>
+    <li><b>Phông chữ</b>: một số phông chữ viết tay được tải từ Google Fonts khi bạn chọn dùng chúng.</li>
+    <li><b>Mô hình nhận dạng chữ</b> (iPad): mô hình tiếng Việt khoảng 20 MB được tải một lần từ Google, sau đó chạy không cần mạng.</li>
+    <li>Các nhà cung cấp này (Google, GitHub) có thể ghi nhận địa chỉ IP theo chính sách riêng của họ.</li>
+  </ul>
+
+  <h2>4. Sao lưu lên Google Drive (khi bạn bật)</h2>
+  <ul>
+    <li>Sao lưu tự động và đồng bộ từng bài <b>chỉ chạy khi bạn tự bật</b> trong mục Sao lưu · Phục hồi và đồng ý cấp quyền trên màn hình của Google.</li>
+    <li>K-Board chỉ xin quyền <b>drive.file</b>: ứng dụng <b>chỉ thấy và chỉ sửa các tệp do chính K-Board tạo</b> (thư mục "K-Board", các tệp sao lưu <code>.kboard-backup.zip</code>, thư mục "Bài giảng" chứa từng bài <code>.kboard.gz</code> khi bạn bật "Đồng bộ từng bài giữa các máy", tệp <code>muc-luc.json</code> và một tệp ghi chú). K-Board <b>không đọc, không liệt kê, không sửa</b> bất kỳ tệp nào khác trong Google Drive của bạn.</li>
+    <li>Bản sao lưu đi <b>thẳng từ thiết bị của bạn tới Google Drive của bạn</b>. K-Board / KMath không có máy chủ trung gian, không lưu bản sao, không đọc được nội dung bài giảng của bạn.</li>
+    <li>Vé truy cập Google Drive chỉ giữ trong bộ nhớ của ứng dụng (khoảng 1 giờ), không ghi ra đĩa, không gửi cho bên nào khác.</li>
+    <li>K-Board giữ 10 bản gần nhất và chuyển bản cũ hơn vào Thùng rác của Drive (bạn khôi phục được trong 30 ngày theo quy định của Google).</li>
+    <li>Ngừng bất cứ lúc nào: bỏ chọn "Tự sao lưu mỗi ngày", và/hoặc thu hồi quyền tại <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. Các tệp đã sao lưu vẫn nằm trong Drive của bạn cho tới khi bạn tự xoá.</li>
+    <li>Việc K-Board sử dụng và chuyển giao thông tin nhận được từ Google API tuân thủ <a href="https://developers.google.com/terms/api-services-user-data-policy">Chính sách dữ liệu người dùng của Dịch vụ API Google</a>, bao gồm các yêu cầu về Sử dụng hạn chế (Limited Use). Dữ liệu Google Drive không được dùng cho quảng cáo, không được bán, không được dùng để huấn luyện mô hình AI, và không được chuyển cho bên thứ ba.</li>
+  </ul>
+
+  <h2>5. Trẻ em</h2>
+  <p>K-Board dùng được cho học sinh mà không cần tài khoản. Ứng dụng không cố ý thu thập thông tin cá nhân của trẻ em.</p>
+
+  <h2 id="xoa-tai-khoan">6. Quyền của bạn · Xoá tài khoản</h2>
+  <p>Bạn có thể xoá dữ liệu trên máy bất cứ lúc nào bằng cách xoá trang viết hoặc gỡ ứng dụng.</p>
+  <p><b>Xoá tài khoản K-Board / KMath:</b> gửi email tới địa chỉ ở mục 7 từ chính Gmail của tài khoản, tiêu đề "Xoá tài khoản K-Board". Trong vòng 7 ngày, chúng tôi xoá email, tên hiển thị, mã máy, lịch sử dùng thử và thông tin gói gắn với tài khoản trên Google Firebase. Bài giảng nằm trên máy và trong Google Drive của bạn không bị ảnh hưởng (bạn tự quản lý). Thông tin giao dịch chuyển khoản có thể được giữ lại theo quy định kế toán.</p>
+
+  <h2>7. Liên hệ</h2>
+  <p>Email: <b>dangkhoa27sgu@gmail.com</b></p>
+</main>
+</body>
+</html>

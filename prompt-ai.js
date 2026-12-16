@@ -16,6 +16,17 @@ B. MỌI HÌNH CÒN LẠI (ngoài 5 loại ở mục A) — BẮT BUỘC xuất 
 C. Không chắc hình thuộc 5 loại ở mục A hay không → coi là loại B (xuất toạ độ trong HINH_JSON để cắt ảnh).
 D. BẢNG ĐÚNG/SAI KHÔNG PHẢI HÌNH: câu Đúng/Sai thường trình bày thành bảng kẻ khung (khung / hàng tiêu đề tô màu xanh hoặc xám) có hàng tiêu đề "Xét tính đúng sai các mệnh đề sau:" (hoặc "Mệnh đề" / "Phát biểu" / "Ý") | "Đúng" | "Sai", 4 hàng a) b) c) d) và cột ô vuông ☐. TUYỆT ĐỐI KHÔNG đưa bảng này (hay bất kỳ phần nào của nó: hàng tiêu đề, ô ☐, cả khung) vào HINH_JSON. Luôn chép 4 hàng thành văn bản / công thức LaTeX: a) …, b) …, c) …, d) … mỗi ý một dòng (KMath ghép thành \\choiceTF{…}{…}{…}{…}); bỏ hẳn tiêu đề cột "Đúng" / "Sai" và mọi ô vuông ☐ — không chép chúng, không vẽ lại bảng bằng tabular.
 E. TRÌNH BÀY PHƯƠNG ÁN VÀ LỜI GIẢI (khi chép phần lời giải, hoặc khi viết \\choice / \\choiceTF / \\loigiai): KHÔNG đặt dấu chấm "." ở cuối các phương án của \\choice và \\choiceTF (gói ex_test.sty đã tự thêm dấu chấm cuối mỗi phương án); vẫn giữ nguyên dấu chấm lửng (..., \\dots), dấu "?" và "!". Nội dung \\loigiai{…} trình bày rõ ràng từng bước / từng câu, KẾT THÚC MỖI CÂU HOẶC MỖI BƯỚC GIẢI bằng "\\\\" để xuống dòng — trừ dòng cuối cùng của \\loigiai, và KHÔNG đặt "\\\\" ngay trước hoặc ngay sau công thức căn giữa \\[…\\] hay môi trường \\begin{…}…\\end{…} (tikzpicture, tabular, itemize, align*, cases…).`;
+	/* ===== 20.9: AI web (đề thi) — đánh dấu chỗ hình trong bài chép + khung box_2d (định dạng gốc của Gemini) =====
+	   App đổi "[[HINH k.m]]" + phần tử HINH_JSON cùng "ma" thành mốc [[HINH 1 x0 y0 x1 y1]] mà bộ luật đặt hình ĐÚNG chỗ mốc (đúng câu / đúng phương án). */
+	const HINH_WEB = `ĐÁNH DẤU VÀ KHOANH HÌNH CẦN CẮT (bắt buộc; ưu tiên hơn mọi mô tả "khung" của HINH_JSON ở trên):
+- Mỗi hình cần cắt (hình loại B) đặt MỘT dòng riêng "[[HINH k.m]]" ĐÚNG chỗ hình thuộc về trong bài chép: k = số trang (trang của file PDF gốc; chế độ ảnh: thứ tự ảnh), m = thứ tự hình trên trang đó (1, 2, …). Hình của đề bài → ngay sau đoạn đề của câu đó, TRƯỚC các phương án A. B. C. D. / các ý a) b) c) d); hình riêng của một phương án / một ý → ngay sau nội dung phương án / ý đó; hình nằm bên phải đoạn văn vẫn thuộc câu của đoạn văn đó; hình ở đầu trang thuộc câu bắt đầu từ trang trước → dòng đầu tiên của trang. Hình vẽ bằng TikZ / tkz-tab (loại A) KHÔNG đặt dấu này.
+- Mỗi dấu có đúng MỘT phần tử HINH_JSON: {"ma": "k.m", "trang": k, "anh": 1, "cau": n, "phan": "I", "y": "", "box_2d": [ymin, xmin, ymax, xmax]} — box_2d là khung bao CHẶT quanh hình theo thang 0–1000 của CẢ trang / ảnh k (gốc ở góc trên trái; ymin, ymax theo chiều cao; xmin, xmax theo chiều rộng). Dùng "box_2d" thay cho "khung".
+- Khung CHỈ chứa hình (gồm cả nhãn điểm, số đo, chữ chú thích nằm sát hình); KHÔNG lấn vào chữ của đề bài, phương án, số câu, bảng Đúng/Sai hay hình khác; hai hình đứng cạnh nhau → hai dấu, hai phần tử riêng. Trước khi trả lời, soát lại từng khung với vị trí thật của hình trên trang (hình ở nửa phải trang thì xmin > 500…).`;
+	const suaHinhWeb = r => String(r)
+		.replace(/"khung":\s*\[x0,\s*y0,\s*x1,\s*y1\][^"]*?\(0-1000, gốc trên trái\)/, '"box_2d": [ymin, xmin, ymax, xmax] khung bao chặt quanh hình (cả nhãn chữ sát hình) theo thang 0–1000 của cả trang / ảnh chứa hình (gốc trên trái)')
+		.replace(/"khung":\s*\[(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\]/g, (m, a, b, c, d) => `"ma": "1.1", "box_2d": [${b}, ${a}, ${d}, ${c}]`)
+		.replace(/KHÔNG chép, KHÔNG mô tả, KHÔNG ghi dấu gì vào bài chép \(bài chép chỉ có chữ và công thức\)\. Thay vào đó,/, "KHÔNG chép, KHÔNG mô tả; hình cần cắt chỉ đặt dòng [[HINH k.m]] đúng chỗ (xem mục ĐÁNH DẤU VÀ KHOANH HÌNH bên dưới), và")
+		+ "\n\n" + HINH_WEB;
 	/* ===== 20.7: prompt riêng cho ĐỀ CƯƠNG và VĂN BẢN (loaiTaiLieu = "decuong" | "vanban"); "dethi" / không ghi → prompt đề thi như 20.6 ===== */
 	const R = String.raw;
 	const TL_TOAN = R`CÔNG THỨC TOÁN
@@ -63,7 +74,7 @@ QUY ƯỚC NHỊP (bắt buộc)
 - Mỗi nhịp CHỈ chuyển đúng các trang được yêu cầu; KHÔNG chép lại các trang trước.
 ` + tlThan(l);
 	};
-	const tlNhacNhipTiep = (l, o) => `Tiếp tục với CÙNG file PDF ở trên (${tlTen(l)}), đúng mọi quy tắc như trước: chuyển đủ trang ${o.tu}–${o.den} của file PDF (không tóm tắt, không bỏ đoạn, không bỏ ví dụ); KHÔNG chép lại trang ${o.dau || 1}–${o.tu - 1}. Bắt đầu ngay bằng dòng "=== TRANG ${o.tu} ===".
+	const tlNhacNhipTiep = (l, o) => `${o.nhipSo ? "NHỊP " + o.nhipSo + " — " : ""}KHÔNG cần gửi lại file PDF. Tiếp tục với CÙNG file PDF ở trên (${tlTen(l)}), đúng mọi quy tắc như trước: chuyển đủ trang ${o.tu}–${o.den} của file PDF (không tóm tắt, không bỏ đoạn, không bỏ ví dụ); KHÔNG chép lại trang ${o.dau || 1}–${o.tu - 1}. Bắt đầu ngay bằng dòng "=== TRANG ${o.tu} ===".
 Mỗi trang mở đầu bằng dòng "=== TRANG k ===" (số trang của file PDF gốc, đứng riêng, ngoài khối code) và kết thúc bằng dòng HINH_JSON của trang đó. Trang bắt đầu giữa chừng một lời giải / đoạn văn: dòng đầu ghi "% TIẾP" rồi viết tiếp, không mở lại môi trường; trang kết thúc khi lời giải chưa xong: không tự đóng ngoặc và môi trường. Bỏ dấu đóng scan và số trang; hình cơ bản vẽ TikZ thuần bọc center, hình thực tế đặt [[HINH k.m]] và khai báo trong HINH_JSON; hệ dùng \\heva, tuyển dùng \\hoac${l === "decuong" ? `; trước mỗi \\begin{vd} ghi "% Ví dụ n"` : ""}.`;
 	// ảnh rời (1–3 ảnh)
 	const tlNhacAnh = (l, o) => {
@@ -87,7 +98,7 @@ Mỗi trang mở đầu bằng dòng "=== TRANG k ===" (số trang của file PD
 			const dau = n === 1
 				? `Bạn là bộ chép đề thi Toán. Kèm theo là MỘT ảnh (ảnh chụp / ảnh scan) của một trang đề thi Toán tiếng Việt. Hãy đọc trọn vẹn hình ảnh được gửi kèm, từ trên xuống dưới, từ trái sang phải. Không bắt buộc ghi dòng "=== TRANG 1 ===". Hình thực tế cần cắt (nếu có) ghi trong HINH_JSON với "trang": 1 và "anh": 1, khung "khung" tính theo phần nghìn chiều rộng và chiều cao của chính ảnh đó.`
 				: `Bạn là bộ chép đề thi Toán. Kèm theo là ${n} ảnh (ảnh chụp / ảnh scan) liên tiếp của một đề thi Toán tiếng Việt, được gửi theo thứ tự Ảnh 1 … Ảnh ${n}. Hãy đọc lần lượt từ Ảnh 1 đến Ảnh ${n}. Trước nội dung của mỗi ảnh viết một dòng riêng "=== TRANG i ===" (i = 1..${n} theo đúng thứ tự ảnh gửi lên, kể cả khi ảnh trống), đứng một mình, có một dòng trống trước và sau. Mỗi phần tử HINH_JSON ghi "trang": i và "anh": i đúng bằng thứ tự của ảnh chứa hình; "khung" tính theo phần nghìn chiều rộng và chiều cao của chính ảnh i.`;
-			let r = KM.suaNhac(nhacGoc);
+			let r = suaHinhWeb(KM.suaNhac(nhacGoc));   // 20.9
 			r = /^Bạn là bộ chép đề thi Toán\.[\s\S]*?(?=\nChép lại CHÍNH XÁC)/.test(r) ? r.replace(/^Bạn là bộ chép đề thi Toán\.[\s\S]*?(?=\nChép lại CHÍNH XÁC)/, dau) : dau + "\n" + r;
 			return r.replace(/(?:tải\s+)?(?:file|tệp)\s+PDF(?:\s+gốc)?/gi, "ảnh").replace(/\bPDF\b/g, "ảnh");
 		},
@@ -95,7 +106,7 @@ Mỗi trang mở đầu bằng dòng "=== TRANG k ===" (số trang của file PD
 		nhacLo(nhacGoc, o) {
 			if (tlLoai(o) !== "dethi") return tlNhacLo(tlLoai(o), o);   // 20.7
 			const dau0 = o.dau || 1, cuoi = o.cuoi || o.soTrang;
-			let r = KM.suaNhac(nhacGoc);
+			let r = suaHinhWeb(KM.suaNhac(nhacGoc));   // 20.9
 			r = r.replace(/^Bạn là bộ chép đề thi Toán\.\s*Kèm theo là[\s\S]*?(?=\n|Chép lại CHÍNH XÁC)/, "")
 				.replace(/ở CUỐI CÙNG ghi đúng MỘT dòng bắt đầu bằng HINH_JSON:/, "ở CUỐI MỖI TRANG ghi một dòng bắt đầu bằng HINH_JSON:")
 				.replace(/theo phần nghìn chiều rộng và chiều cao của ảnh đó/g, "theo phần nghìn chiều rộng và chiều cao của CẢ trang PDF chứa hình")
@@ -104,7 +115,7 @@ Mỗi trang mở đầu bằng dòng "=== TRANG k ===" (số trang của file PD
 QUY ƯỚC NHỊP (bắt buộc):
 - Trước nội dung của mỗi trang viết một dòng riêng "=== TRANG k ===" (k = số thứ tự trang trong file PDF GỐC, ${o.tu}..${o.den}), kể cả trang trống; dòng này đứng MỘT MÌNH, có MỘT DÒNG TRỐNG ngay trước và ngay sau. Dòng này nằm NGOÀI khối code, đúng nguyên văn "=== TRANG k ===" (không thêm chữ khác, không đánh số lại từ 1).
 - Liệt kê ĐỦ MỌI CÂU theo đúng thứ tự của đề gốc (Câu 1, Câu 2, Câu 3, …) trong từng phần — KHÔNG nhảy cóc, KHÔNG bỏ câu nào, kể cả câu có hình, bảng hay lời giải dài. Trước khi trả lời, tự kiểm tra lại dãy số câu của từng phần liên tục, không thiếu số nào.
-- Ngay sau nội dung của mỗi trang viết dòng HINH_JSON của riêng trang đó; mỗi phần tử có thêm "trang": k (số trang trong tệp PDF) và "anh": 1; "khung" tính theo phần nghìn chiều rộng và chiều cao của CẢ trang k (0-1000, gốc trên trái). Trang không có hình cần cắt: HINH_JSON: [].
+- Ngay sau nội dung của mỗi trang viết dòng HINH_JSON của riêng trang đó; mỗi phần tử có "ma": "k.m" (khớp dòng [[HINH k.m]] trong bài chép), "trang": k (số trang trong tệp PDF), "anh": 1 và "box_2d": [ymin, xmin, ymax, xmax] theo thang 0–1000 của CẢ trang k (gốc trên trái). Trang không có hình cần cắt: HINH_JSON: [].
 - MỌI ảnh thực tế và hình lưới (ảnh chụp, mô hình vật thật, máy bay, mũi khoan, cậu bé, lưới ô vuông 3×5…) PHẢI có phần tử trong HINH_JSON với ĐÚNG "trang" gốc chứa hình — không bỏ sót hình nào.
 - Hình tích phân / diện tích (miền giới hạn bởi đồ thị): vẽ TikZ có TÔ MÀU miền đó (\\fill[gray!30] hoặc \\fill[cyan!20] theo đúng miền trong hình gốc), kèm lưới (\\draw[help lines]) nếu hình gốc có lưới.
 - Nếu sắp hết độ dài trả lời: dừng ở CUỐI một trang trọn vẹn và viết dòng "=== DỪNG Ở TRANG k ===" (người dùng sẽ yêu cầu chép tiếp).
@@ -117,8 +128,8 @@ QUY ƯỚC NHỊP (bắt buộc):
 		/* lệnh nhịp tiếp — dán vào CÙNG khung chat, không tải lại PDF; o = {tu, den, dau} theo số trang file gốc */
 		nhacNhipTiep(o) {
 			if (tlLoai(o) !== "dethi") return tlNhacNhipTiep(tlLoai(o), o);   // 20.7
-			return `Tiếp tục với CÙNG file PDF ở trên, đúng mọi quy tắc như trước: chép đủ trang ${o.tu}–${o.den} của file PDF (không tóm tắt, không bỏ câu); KHÔNG chép lại các trang trước (trang ${o.dau || 1}–${o.tu - 1} đã chép xong) — bắt đầu ngay bằng dòng "=== TRANG ${o.tu} ===", tuyệt đối không lặp lại nội dung các trang của nhịp trước. Liệt kê ĐỦ mọi câu theo đúng thứ tự (không nhảy cóc số câu); dòng "=== TRANG k ===" đứng riêng, có dòng trống trước và sau; mọi ảnh thực tế / lưới ô vuông đều có trong HINH_JSON với đúng "trang" gốc; hình tích phân / diện tích vẽ TikZ có tô màu miền (\\fill[gray!30]).
-Mỗi trang mở đầu bằng dòng "=== TRANG k ===" (k = số trang của file PDF gốc, nằm ngoài khối code) và kết thúc bằng dòng HINH_JSON có "trang": k; hình toán chuẩn tự vẽ TikZ thuần / tkz-tab ngay trong câu; bảng Đúng/Sai kẻ khung (cột Đúng | Sai, ô ☐) KHÔNG đưa vào HINH_JSON — chép 4 ý a) b) c) d) thành chữ, bỏ tiêu đề cột và ô ☐.`;
+			return `${o.nhipSo ? "NHỊP " + o.nhipSo + " — " : ""}KHÔNG cần gửi lại file PDF (file đã có ở đầu cuộc trò chuyện này). Tiếp tục với CÙNG file PDF ở trên, đúng mọi quy tắc như trước: chép đủ trang ${o.tu}–${o.den} của file PDF (không tóm tắt, không bỏ câu); KHÔNG chép lại các trang trước (trang ${o.dau || 1}–${o.tu - 1} đã chép xong) — bắt đầu ngay bằng dòng "=== TRANG ${o.tu} ===", tuyệt đối không lặp lại nội dung các trang của nhịp trước. Liệt kê ĐỦ mọi câu theo đúng thứ tự (không nhảy cóc số câu); dòng "=== TRANG k ===" đứng riêng, có dòng trống trước và sau; mọi ảnh thực tế / lưới ô vuông đều có trong HINH_JSON với đúng "trang" gốc; hình tích phân / diện tích vẽ TikZ có tô màu miền (\\fill[gray!30]).
+Mỗi trang mở đầu bằng dòng "=== TRANG k ===" (k = số trang của file PDF gốc, nằm ngoài khối code) và kết thúc bằng dòng HINH_JSON có "trang": k; mỗi hình cần cắt đặt dòng riêng [[HINH k.m]] ĐÚNG chỗ trong câu (sau đề bài, trước phương án; hình của riêng một phương án / ý thì sau phương án / ý đó) và phần tử HINH_JSON cùng "ma": "k.m" với "box_2d": [ymin, xmin, ymax, xmax] bao CHẶT quanh hình theo thang 0–1000 của cả trang k (không lấn chữ đề, phương án, hình khác); hình toán chuẩn tự vẽ TikZ thuần / tkz-tab ngay trong câu; bảng Đúng/Sai kẻ khung (cột Đúng | Sai, ô ☐) KHÔNG đưa vào HINH_JSON — chép 4 ý a) b) c) d) thành chữ, bỏ tiêu đề cột và ô ☐.`;
 		}
 	};
 	const gan = () => { [window.TDK, window.__TDK].forEach(T => { if (T && T._suaNhac !== KM.suaNhac) T._suaNhac = KM.suaNhac; }); };

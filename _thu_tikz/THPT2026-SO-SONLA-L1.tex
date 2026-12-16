@@ -1,0 +1,896 @@
+
+\tendethi{THI THỬ SỞ SƠN LA -- LẦN 1}
+\caulc
+\Opensolutionfile{ans}[ans/ansTN-Dung]
+%%%=============EX_1=============%%%
+\begin{ex}%[2D3H1-3]%[Tex đề thi thử THPT-Đợt 4]%[Văn Minh Thoại]
+	Mỗi ngày bác Sơn đều đi bộ để rèn luyện sức khỏe. Quãng đường đi bộ mỗi ngày (đơn vị: km) của bác Sơn được thống kê ở bảng sau
+	\begin{center}
+		\begin{tabular}{|l|c|c|c|c|c|}
+			\hline
+			Quãng đường (km) & $[2{,}7;3{,}0)$ & $[3{,}0;3{,}3)$ & $[3{,}3;3{,}6)$ & $[3{,}6;3{,}9)$ & $[3{,}9;4{,}2)$ \\
+			\hline
+			Số ngày & $3$ & $6$ & $5$ & $4$ & $2$ \\
+			\hline
+		\end{tabular}
+	\end{center}
+	Khoảng tứ phân vị của mẫu số liệu ghép nhóm trên là
+	\choice
+	{$0{,}975$}
+	{$0{,}5$}
+	{$0{,}9$}
+	{\True $0{,}575$}
+	\loigiai{
+		Cỡ mẫu $n=3+6+5+4+2=20$.
+		Gọi $x_1, x_2,\ldots, x_{20}$ là quãng đường đi bộ mỗi ngày của bác Sơn được xếp theo thứ tự không giảm.
+		Tứ phân vị thứ nhất $Q_1$ là trung bình cộng của $x_5$ và $x_6$. Do $x_5, x_6$ thuộc nhóm $[3{,}0;3{,}3)$ nên
+		\[Q_1=3{,}0+\dfrac{\dfrac{20}{4}-3}{6}\cdot0{,}3=3{,}1.\]
+		Tứ phân vị thứ ba $Q_3$ là trung bình cộng của $x_{15}$ và $x_{16}$. Do $x_{15}$ thuộc nhóm $[3{,}6;3{,}9)$ và $x_{16}$ thuộc nhóm $[3{,}6;3{,}9)$ nên
+		\[Q_3=3{,}6+\dfrac{\dfrac{3\cdot20}{4}-14}{4}\cdot0{,}3=3{,}675.\]
+		Khoảng tứ phân vị của mẫu số liệu ghép nhóm là $\Delta_Q=Q_3-Q_1=3{,}675-3{,}1=0{,}575$.
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_2=============%%%
+\begin{ex}%[2H2N2-3]%[Tex đề thi thử THPT-Đợt 4]%[Văn Minh Thoại]
+	Trong không gian $Oxyz$, cho vectơ $\overrightarrow{u}=2\overrightarrow{i}-5\overrightarrow{k}$. Tọa độ của vectơ $\overrightarrow{u}$ là
+	\choice
+	{$(2;-5;0)$}
+	{$(0;2;-5)$}
+	{$(2;0;5)$}
+	{\True $(2;0;-5)$}
+	\loigiai{
+		Ta có $\overrightarrow{u}=2\overrightarrow{i}-5\overrightarrow{k}=2\overrightarrow{i}+0\overrightarrow{j}-5\overrightarrow{k}\Rightarrow\overrightarrow{u}=(2;0;-5)$.
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_3=============%%%
+\begin{ex}%[1D2N3-4]%[Tex đề thi thử THPT-Đợt 4]%[Văn Minh Thoại]
+	Cho cấp số nhân $(u_n)$ có $u_1=2$ và $u_2=6$. Số hạng $u_4$ của cấp số nhân đó là
+	\choice
+	{$27$}
+	{\True $54$}
+	{$162$}
+	{$11$}
+	\loigiai{
+		Gọi $q$ là công bội của cấp số nhân. Ta có $q=\dfrac{u_2}{u_1}=\dfrac{6}{2}=3$.\\
+		Số hạng thứ tư của cấp số nhân là $u_4=u_1\cdot q^3=2\cdot3^3=54$.
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_4=============%%%
+\begin{ex}%[2H2N1-2]%[Tex đề thi thử THPT-Đợt 4]%[Văn Minh Thoại]
+	\immini[thm]{
+		Cho hình lập phương $ABCD.A_1B_1C_1D_1$ (tham khảo hình vẽ bên). Phát biểu nào sau đây đúng?
+		\choice
+		{$\overrightarrow{AC}_1=\overrightarrow{AA}_1+\overrightarrow{AB}$}
+		{\True $\overrightarrow{AC}_1=\overrightarrow{AA}_1+\overrightarrow{AB}+\overrightarrow{AD}$}
+		{$\overrightarrow{AC}_1=\overrightarrow{AA}_1+\overrightarrow{A_1C}$}
+		{$\overrightarrow{AC}_1=\overrightarrow{AA}_1+\overrightarrow{CA}_1$}
+	}{
+		\begin{tikzpicture}[declare function={goc=225; a=3; b=5; h=5;}, line join=round, line cap=round, >=stealth, scale=0.4]
+			\path 
+			(0,0) coordinate (A)--+(0,h) coordinate (A_1)
+			(b,0) coordinate (B)--+(0,h) coordinate (B_1)
+			(goc:a) coordinate (D)--+(0,h) coordinate (D_1)
+			($(D)+(B)-(A)$) coordinate (C)--+(0,h) coordinate (C_1);
+			\draw[dashed] (D)--(A)--(B) (A)--(A_1);
+			\draw (D)--(C)--(B)--(B_1)--(A_1)--(D_1)--(C_1)--(C) (D)--(D_1) (B_1)--(C_1);
+			\foreach \x/\g in {A/135, B/0, C/0, D/180, A_1/135, B_1/-30, C_1/-15, D_1/180 }{
+				\draw[fill=black] (\x) circle (1pt) node[shift={(\g:7pt)},font=\footnotesize]{$\x$};}
+		\end{tikzpicture}
+	}
+	\loigiai{
+		\immini{
+			Theo quy tắc hình hộp, ta có $\overrightarrow{AC}_1=\overrightarrow{AB}+\overrightarrow{AD}+\overrightarrow{AA}_1$.
+		}{
+			\begin{tikzpicture}[declare function={goc=225; a=3; b=5; h=5;}, line join=round, line cap=round, >=stealth, scale=0.4]
+				\path 
+				(0,0) coordinate (A)--+(0,h) coordinate (A_1)
+				(b,0) coordinate (B)--+(0,h) coordinate (B_1)
+				(goc:a) coordinate (D)--+(0,h) coordinate (D_1)
+				($(D)+(B)-(A)$) coordinate (C)--+(0,h) coordinate (C_1);
+				\draw[dashed] (D)--(A)--(B) (A)--(A_1) (A)--(C_1);
+				\draw (D)--(C)--(B)--(B_1)--(A_1)--(D_1)--(C_1)--(C) (D)--(D_1) (B_1)--(C_1);
+				\foreach \x/\g in {A/135, B/0, C/0, D/180, A_1/135, B_1/-30, C_1/-15, D_1/180 }{
+					\draw[fill=black] (\x) circle (1pt) node[shift={(\g:9pt)},font=\footnotesize]{$\x$};}
+			\end{tikzpicture}
+		}
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_5=============%%%
+\begin{ex}%[2D4N2-1]%[Tex đề thi thử THPT-Đợt 4]%[Văn Minh Thoại]
+	Cho hàm số $y=f(x)$ thỏa mãn $f(1)=-2$, $f(2)=1$ và có đạo hàm liên tục trên đoạn $[1; 2]$. Giá trị của tích phân $I=\displaystyle\int\limits_1^2f'(x)\mathrm{\,d}x$ là
+	\choice
+	{$I=-1$}
+	{$I=2$}
+	{$I=-3$}
+	{\True $I=3$}
+	\loigiai{
+		Ta có $I=\displaystyle\int\limits_1^2f'(x)\mathrm{\,d}x=f(x)\Big|_1^2=f(2)-f(1)=1-(-2)=3$.
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_6=============%%%
+\begin{ex}%[2D4N1-3]%[Tex đề thi thử THPT-Đợt 4]%[Văn Minh Thoại]
+	Họ tất cả các nguyên hàm của hàm số $y=\sin x+\cos x$ là
+	\choice
+	{$\displaystyle\int(\sin x+\cos x)\mathrm{\,d}x=\sin x+\cos x+C$}
+	{$\displaystyle\int(\sin x+\cos x)\mathrm{\,d}x=-\sin x-\cos x+C$}
+	{$\displaystyle\int(\sin x+\cos x)\mathrm{\,d}x=-\sin x+\cos x+C$}
+	{\True $\displaystyle\int(\sin x+\cos x)\mathrm{\,d}x=\sin x-\cos x+C$}
+	\loigiai{
+		Ta có $\displaystyle\int(\sin x+\cos x)\mathrm{\,d}x=\displaystyle\int\sin x\mathrm{\,d}x+\displaystyle\int\cos x\mathrm{\,d}x=-\cos x+\sin x+C=\sin x-\cos x+C$.
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_7=============%%%
+\begin{ex}%[2D1N4-1]%[Tex đề thi thử THPT-Đợt 4]%[Văn Minh Thoại]
+	Tiệm cận đứng của đồ thị hàm số $y=\dfrac{2x-1}{x-1}$ là đường thẳng có phương trình
+	\choice
+	{$y=1$}
+	{\True $x=1$}
+	{$y=2$}
+	{$x=2$}
+	\loigiai{
+		Tập xác định $\mathscr{D}=\mathbb{R}\setminus\{1\}$.\\
+		Ta có $\lim\limits_{x\to1^+}\dfrac{2x-1}{x-1}=+\infty$ và $\lim\limits_{x\to1^-}\dfrac{2x-1}{x-1}=-\infty$.\\
+		Vậy đường thẳng $x=1$ là tiệm cận đứng của đồ thị hàm số.
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_8=============%%%
+\begin{ex}%[2H5N1-2]%[Tex đề thi thử THPT-Đợt 4]%[Văn Minh Thoại]
+	Cho mặt phẳng $(P)\colon 3x-y+z-2=0$. Vectơ nào trong các vectơ dưới đây là một vectơ pháp tuyến của mặt phẳng $(P)$?
+	\choice
+	{\True $\overrightarrow{n}=(3;-1;1)$}
+	{$\overrightarrow{n}=(3;-1;2)$}
+	{$\overrightarrow{n}=(3;-1;-2)$}
+	{$\overrightarrow{n}=(3;-1;0)$}
+	\loigiai{
+		Mặt phẳng $(P)\colon 3x-y+z-2=0$ có một vectơ pháp tuyến là $\overrightarrow{n}=(3;-1;1)$.
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_9=============%%%
+\begin{ex}%[1D6N4-2]%[Tex đề thi thử THPT-Đợt 4]%[Văn Minh Thoại]
+	Nghiệm của phương trình $\log_2(x+1)=3$ là
+	\choice
+	{$x=9$}
+	{\True $x=7$}
+	{$x=8$}
+	{$x=5$}
+	\loigiai{
+		Ta có
+		\allowdisplaybreaks
+		\begin{eqnarray*}
+			&&\log_2(x+1)=3\\
+			&\Leftrightarrow& x+1=2^3\\
+			&\Leftrightarrow& x+1=8\\
+			&\Leftrightarrow& x=7.
+		\end{eqnarray*}
+		Vậy nghiệm của phương trình là $x=7$.
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_10=============%%%
+\begin{ex}%[1D1N5-3]%[Tex đề thi thử THPT-Đợt 4]%[Văn Minh Thoại]
+	Tập nghiệm của phương trình $\cos x=1$ là
+	\choice
+	{\True $S=\{k2\pi\mid k\in\mathbb{Z}\}$}
+	{$S=\left\{\dfrac{\pi}{2}+k2\pi\mid k\in\mathbb{Z}\right\}$}
+	{$S=\left\{-\dfrac{\pi}{2}+k2\pi\mid k\in\mathbb{Z}\right\}$}
+	{$S=\{k\pi\mid k\in\mathbb{Z}\}$}
+	\loigiai{
+		Ta có $\cos x=1\Leftrightarrow x=k2\pi$ $(k\in\mathbb{Z})$.\\
+		Vậy tập nghiệm của phương trình là $S=\{k2\pi\mid k\in\mathbb{Z}\}$.
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_11=============%%%
+\begin{ex}%[1H4N3-2]%[Tex đề thi thử THPT-Đợt 4]%[Văn Minh Thoại]
+	\immini[thm]{
+		Cho hình lăng trụ $ABC.A'B'C'$ như hình vẽ. Đường thẳng nào sau đây song song với mặt phẳng $(ACC'A')$?
+		\choice
+		{$AA'$}
+		{\True $BB'$}
+		{$AC$}
+		{$AB$}
+	}{
+		\begin{tikzpicture}[declare function={goc=-45; a=5; b=0.45*a; h=5;},line join=round,line cap=round,>=stealth,scale=0.5]
+			\path
+			(0,0) coordinate (A)
+			(a,0) coordinate (C)
+			(goc:b) coordinate (B)
+			(0,h) coordinate (A')
+			(a,h) coordinate (C')
+			($(B)+(0,h)$) coordinate (B');
+			\draw[dashed] (A)--(C);
+			\draw (A)--(B)--(C)--(C')--(A')--(B')--(B)
+			(A)--(A')
+			(B')--(C');
+			\foreach \x/\goc in {A/-180,B/-90,C/0,A'/-180,B'/-30,C'/0}
+			\fill (\x) node[shift={(\goc:7pt)},font = \footnotesize]{$\x$} circle (1pt);
+		\end{tikzpicture}
+	}
+	\loigiai{
+		Trong hình lăng trụ $ABC.A'B'C'$, ta có $BB'\parallel AA'$.\\
+		Mà $AA'\subset(ACC'A')$ và $BB'\notin(ACC'A')$.\\
+		Do đó $BB'\parallel(ACC'A')$.
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_12=============%%%
+\begin{ex}%[1H8H7-2]%[Tex đề thi thử THPT-Đợt 4]%[Văn Minh Thoại]
+Cho hình chóp $S.ABC$ có $SA\perp(ABC)$; $SA=3$; $\triangle ABC$ vuông cân tại $A$ với $AB=4$. Thể tích khối chóp $S.ABC$ bằng
+\choice
+{$48$}
+{$16$}
+{\True $8$}
+{$24$}
+\loigiai{
+\immini{
+Tam giác $ABC$ vuông cân tại $A$ nên $AC=AB=4$.\\
+Diện tích tam giác $ABC$ là $S_{\triangle ABC}=\dfrac{1}{2}\cdot AB\cdot AC=\dfrac{1}{2}\cdot4\cdot4=8$.\\
+Thể tích khối chóp $S.ABC$ là $V=\dfrac{1}{3}\cdot S_{\triangle ABC}\cdot SA=\dfrac{1}{3}\cdot8\cdot3=8$.
+}{
+\begin{tikzpicture}[declare function={goc=-45; a=5; b=0.45*a; h=5;},line join=round,line cap=round,>=stealth,scale=0.5]
+\path
+(0,0) coordinate (A)--+(0,h) coordinate (S)
+(a,0) coordinate (C)
+(goc:b) coordinate (B);
+\draw
+pic[angle radius=3mm,draw] {right angle = S--A--C}
+pic[angle radius=3mm,draw] {right angle = B--A--C}
+pic[angle radius=3mm,draw] {right angle = S--A--B};
+\draw[dashed] (A)--(C);
+\draw (S)--(B)
+(S)--(A)--(B)--(C)--cycle;
+\foreach \x/\goc in {S/90,A/240,C/-60,B/-90}
+\fill (\x) node[shift={(\goc:7pt)},font = \footnotesize]{$\x$} circle (1pt);
+\end{tikzpicture}
+}
+}
+\end{ex}
+%%%=============================%%%
+
+\Closesolutionfile{ans}
+
+
+\cauds
+\Opensolutionfile{ans}[ans/ansTN-DungSai]
+
+%%%=============EX_13=============%%%
+\begin{ex}%[2D1H5-1]%[Tex đề thi thử THPT-Đợt 4]%[Le Nam]
+	\immini[thm]{
+		Cho hàm số $f(x)=x^3+3x^2-4$.
+		\choiceTF
+		{\True Hàm số đã cho có đạo hàm là $f'(x)=3x^2+6x$}
+		{Hàm số đã cho đồng biến trên khoảng $(-1;+\infty)$}
+		{\True Hàm số đã cho đạt cực đại tại $x=-2$}
+		{\True Đồ thị của hàm số đã cho có dạng như hình vẽ bên}
+	}{\begin{tikzpicture}[line join=round,line cap=round,>=stealth,scale=0.6]
+			\tikzset{declare function={f (\x)={((\x)+2)^2 * ((\x)-1)};}}
+			\draw[help lines,line width=0.2pt,gray!50] (-4.5,-4.5) grid (2.5,2.5);
+			\draw[->] (-4.5,0) -- (2.5,0) node[shift={(-90:7pt)},font=\normalsize] {$x$};
+			\draw[->] (0,-4.5) -- (0,2.5) node[shift={(180:7pt)},font=\normalsize] {$y$};
+			\fill (0,0) circle (1pt) node[shift={(225:9pt)},font=\normalsize]{$O$};
+			\begin{scope}
+				\clip (-4.5,-4.5) rectangle (2.5,2.5);
+				\draw[samples=100,domain=-4:2] plot (\x,{f (\x)});
+			\end{scope}
+			\fill (-2,0) circle (1pt) node[above]{$-2$}
+			(0,-4) circle (1pt) node[below left]{$-4$}
+			(1,0) circle (1pt) node[below right]{$1$};
+		\end{tikzpicture}
+	}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Ta có $f'(x)=\left(x^3+3x^2-4\right)'=3x^2+6x$.
+			\itemch Xét $f'(x)=0\Leftrightarrow 3x(x+2)=0\Leftrightarrow x=0$ hoặc $x=-2$.\\
+			Bảng biến thiên
+			\begin{center}
+				\begin{tikzpicture}[font=\normalsize,t style/.style={style=solid}]
+					\tkzTabInit[nocadre=false,lgt=1.2,espcl=2.5,deltacl=0.5]
+					{$x$/0.75,$y'$/0.75,$y$/2.5}
+					{$-\infty$,$-2$,$0$,$+\infty$}
+					\tkzTabLine{,+,0,-,0,+}
+					\tkzTabVar{-/$-\infty$,+/$0$,-/$-4$,+/$+\infty$}
+				\end{tikzpicture}
+			\end{center}
+			Hàm số đồng biến trên các khoảng $(-\infty;-2)$ và $(0;+\infty)$, nghịch biến trên khoảng $(-2; 0)$.\\
+			Vì $(-1;+\infty)$ chứa khoảng nghịch biến $(-1; 0)$ nên hàm số không thể đồng biến trên $(-1;+\infty)$.
+			\itemch Do đạo hàm $f'(x)$ đổi dấu từ dương sang âm nên hàm số đạt cực đại tại $x=-2$.
+			\itemch Đồ thị hàm số bậc ba có hai điểm cực trị $(-2; 0)$ và $(0;-4)$, cắt trục hoành tại $x=1$, $x=-2$, đúng với dạng đồ thị hàm số đã cho.
+		\end{itemchoice}
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_14=============%%%
+\begin{ex}%[2D6V2-4]%[Tex đề thi thử THPT-Đợt 4]%[Le Nam]
+Tại tỉnh X, $20\%$ dân số thường xuyên chơi thể thao. Trong số những người thường xuyên chơi thể thao, có $70\%$ người có thể lực tốt. Trong số những người không thường xuyên chơi thể thao, có $15\%$ có thể lực tốt. Chọn ngẫu nhiên một người dân tỉnh X.
+\choiceTF
+{\True Xác suất người đó có thể lực tốt và thường xuyên chơi thể thao là $0{,}14$}
+{\True Xác suất người đó có thể lực tốt, biết rằng người đó không thường xuyên chơi thể thao là $0{,}15$}
+{Tỉ lệ người có thể lực tốt trong toàn tỉnh X là $36\%$}
+{Xác suất người đó thường xuyên chơi thể thao, biết rằng họ có thể lực tốt là $\dfrac{8}{13}$}
+\loigiai{
+Gọi $A$ là biến cố \lq\lq Người dân trong tỉnh X thường xuyên chơi thể thao\rq\rq,\\
+\phantom{Gọi $1$} $B$ là biến cố \lq\lq Người dân trong tỉnh X có thể lực tốt\rq\rq.\\
+Theo giả thiết, ta được $\mathrm{P}(A)=0{,}2$; $\mathrm{P}(\overline{A})=0{,}8$; $\mathrm{P}(B\mid A)=0{,}7$; $\mathrm{P}(B\mid\overline{A})=0{,}15$.\\
+Sơ đồ cây của bài toán.
+\begin{center}
+\begin{tikzpicture}[declare function={dai=2.5; cao=0.65;},>=stealth,font=\scriptsize]
+\tikzset{nhan/.style={minimum size=19pt,font=\small,inner sep=0pt}}
+\path (0,0) node[nhan] (G){}
+(dai,{1.5*cao}) node[nhan] (B) {$A$}
+(dai,{-1.5*cao}) node[nhan] (nB) {$\overline{A}$}
+({2*dai},{3*cao}) node[nhan] (BA) {$B$}
+({2*dai},{cao}) node[nhan] (BnA) {$\overline{B}$}
+({2*dai},{-cao}) node[nhan] (nBA) {$B$}
+({2*dai},{-3*cao}) node[nhan] (nBnA) {$\overline{B}$};
+%Phần mũi tên
+\draw[->] (G.0)--(B.200) node[sloped,pos=0.5,above]{$0{,}2$};
+\draw[->] (G.0)--(nB.160) node[sloped,pos=0.5,below]{$0{,}8$};
+\draw[->] (B.10)--(BA.190) node[sloped,pos=0.5,above]{$0{,}7$};
+\draw[->] (B.10)--(BnA.170) node[sloped,pos=0.5,below]{$0{,}3$};
+\draw[->] (nB.-10)--(nBA.190) node[sloped,pos=0.5,above]{$0{,}15$};
+\draw[->] (nB.-10)--(nBnA.170) node[sloped,pos=0.5,below]{$0{,}85$};
+\end{tikzpicture}
+\end{center}
+\begin{itemchoice}
+\itemch Biến cố người đó có thể lực tốt và thường xuyên chơi thể thao là $B\cap A$.\\
+Ta có $\mathrm{P}(B\cap A)=\mathrm{P}(A)\cdot\mathrm{P}(B\mid A)=0{,}2\cdot 0{,}7=0{,}14$.
+\itemch
+Biến cố người đó có thể lực tốt, biết rằng người đó \textbf{không} thường xuyên chơi thể thao là $B\mid\overline{A}$.\\
+Theo giả thuyết, ta có $\mathrm{P}(B\mid\overline{A})=0{,}15$.
+\itemch Theo công thức xác suất đầy đủ, ta có
+\begin{align*}
+\mathrm{P}(B) &= \mathrm{P}(A) \cdot \mathrm{P}(B\mid A) + \mathrm{P}(\overline{A}) \cdot \mathrm{P}(B\mid\overline{A})\\
+& = 0{,}2\cdot0{,}7 + 0{,}8 \cdot 0{,}15 = 0{,}26 = 26\% .
+\end{align*}
+\itemch Theo công thức Bayes, ta có
+\begin{align*}
+\mathrm{P}(A\mid B) &= \dfrac{\mathrm{P}(A \cap B)}{\mathrm{P}(B)} = \dfrac{0{,}14}{0{,}26} = \dfrac{7}{13} .
+\end{align*}
+\end{itemchoice}
+}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_15=============%%%
+\begin{ex}%[2D1V3-6]%[Tex đề thi thử THPT-Đợt 4]%[Le Nam]
+	Giả sử lợi nhuận biên (tính bằng triệu đồng) của một sản phầm được mô hình hóa bằng  $P'(x)=-0{,}008x+10{,}4$. Ở đây $P(x)$
+	là lợi nhuận (tính bằng triệu đồng) khi bán được $x$ đơn vị sản phẩm.
+	\choiceTF
+	{Lợi nhuận khi bán được $x$ đơn vị sản phẩm được tính bằng công thức\break  $P(x)=-0{,}0008x^2+10{,}4x$}
+	{Lợi nhuận khi bán được $50$ sản phẩm đầu tiên là $519$ triệu đồng}
+	{Sự thay đổi của lợi nhuận khi doanh số tăng từ $50$ lên $55$ đơn vị sản phẩm là $49{,}79$ triệu đồng}
+	{Biết sự thay đổi của lợi nhuận khi doanh số tăng từ $50$ lên $a$ đơn vị sản phẩm lớn hơn $517$ triệu đồng, khi đó giá trị nhỏ nhất của $a$ là $100$}
+	\loigiai{
+		Ta có hàm lợi nhuận $P(x)$ là một nguyên hàm của hàm lợi nhuận biên $P'(x)$ là
+		\[P(x) = \displaystyle \int P'(x) \mathrm{\,d}x = \displaystyle \int (-0{,}008x + 10{,}4) \mathrm{\,d}x = -0{,}004x^2 + 10{,}4x + C.\]
+		Vì khi không bán sản phẩm nào thì lợi nhuận bằng $0$, tức là $P(0)=0\Rightarrow C=0$.\\
+		Vậy hàm lợi nhuận là $P(x)=-0{,}004x^2+10{,}4x$.
+		\begin{itemchoice}
+			\itemch Theo tính toán ở trên, hệ số của $x^2$ phải là $-0{,}004$, không phải $-0{,}0008$.
+			\itemch Lợi nhuận khi bán được $50$ sản phẩm đầu tiên là
+			\[P(50) = -0{,}004 \cdot 50^2 + 10{,}4 \cdot 50 = -10 + 520 = 510 \text{ (triệu đồng).}\]
+			\itemch Sự thay đổi của lợi nhuận khi doanh số tăng từ $50$ lên $55$ đơn vị là
+			\[\Delta P = P(55) - P(50) = (-0{,}004 \cdot 55^2 + 10{,}4 \cdot 55) - 510 = 559{,}9 - 510 = 49{,}9 \text{ (triệu đồng).}\]
+			\itemch Ta có sự thay đổi lợi nhuận từ $50$ lên $a$ đơn vị là
+			\[P(a) - P(50) > 517 \Leftrightarrow -0{,}004a^2 + 10{,}4a - 510 > 517 \Leftrightarrow -0{,}004a^2 + 10{,}4a - 1\,027 > 0.\]
+			Giải bất phương trình bậc hai (với $a>50$), ta được $102{,}82<a<2497{,}12$.\\
+			Do đó, giá trị nguyên nhỏ nhất của $a$ thỏa mãn là $103$.
+		\end{itemchoice}
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_16=============%%%
+\begin{ex}%[2H5V2-6]%[Tex đề thi thử THPT-Đợt 4]%[Le Nam]
+	\immini[thm]{
+		Một chiếc máy bay thương mại Vietnam Airlines đang bay trên bầu trời theo một đường thẳng từ $D$ đến $E$ có hình chiếu trên mặt đất là đoạn $CB$. Tại vị trí $D$ thì máy bay bay cách mặt đất $9\,000$ m, tại vị trí $E$ thì máy bay cách mặt đất $12\,000$ m. Một ra đa được đặt trên mặt đất tại vị trí $O$ cách $C$ khoảng $20\,000$ m, cách $B$ khoảng $16\,000$ m và góc $\widehat{BOC}=90^\circ$; phạm vi theo dõi của ra đa là $20$ km. Xét hệ trục tọa độ $Oxyz$ (\textit{đơn vị trên mỗi trục là} $1\,000$ m) với $O$ là vị trí đặt ra đa, $B$ thuộc tia $Oy$, $C$ thuộc tia $Ox$.
+	}{
+		\begin{tikzpicture}[scale=0.7]
+			\def\maybay{
+				\tikz[line cap=round,line join=round]
+				\path (3.89,0).. controls +(0:0) and +(-104:0.01).. (3.91,0.15).. controls +(123:0.19) and +(0:0).. (3.57,0.61).. controls +(0:0) and +(-53:0.02).. (3.41,0.58).. controls +(131:0.02) and +(0:0).. (3.51,0.69) -- (3.43,0.8).. controls +(0:0) and +(-54:0.02).. (3.27,0.79).. controls +(130:0.02) and +(0:0).. (3.38,0.88).. controls +(0:0) and +(0:0).. (3.3,0.98).. controls +(180:0.01) and +(-81:0.04).. (3.13,0.95).. controls +(99:0.04) and +(-53:0.01).. (3.2,1.04).. controls +(117:0) and +(-27:0.02).. (3.07,1.11).. controls +(159:0.01) and +(11:0.02).. (3.04,1.11).. controls +(-166:0.04) and +(0:0).. (2.93,1.09).. controls +(-113:0.06) and +(-93:0.06).. (2.9,1.09).. controls +(178:0.06) and +(-8:0.06).. (2.74,1.09).. controls +(-115:0.01) and +(-21:0.01).. (2.71,1.03).. controls +(160:0.01) and +(22:0.08).. (2.66,1.09).. controls +(-157:0.31) and +(16:0.12).. (2.11,0.89).. controls +(-101:0.14) and +(-28:0.08).. (1.87,0.82).. controls +(153:0.02) and +(15:0.02).. (1.82,0.82).. controls +(-167:0.26) and +(90:0).. (1.4,0.76).. controls +(-90:0) and +(106:0.01).. (1.47,0.37).. controls +(-112:0.02) and +(19:0.02).. (1.39,0.34).. controls +(-164:0.01) and +(-47:0.4).. (1.06,0.69).. controls +(-151:0.07) and +(-29:0.04).. (0.86,0.66).. controls +(152:0.06) and +(0:0).. (0.89,0.82).. controls +(145:0.13) and +(-36:0.3).. (0,1.45).. controls +(90:0) and +(180:0.01).. (0.1,1.49).. controls +(0:0) and +(180:0.01).. (0.97,1.13).. controls +(0:0) and +(0:0).. (0.9,1.72) -- (1.09,1.8).. controls +(0:0) and +(127:0.19).. (1.49,1.35).. controls +(-52:0.04) and +(-161:0.05).. (1.6,1.33).. controls +(0:0) and +(-158:0.32).. (2.52,1.69).. controls +(18:0) and +(0:0).. (2.49,1.71).. controls +(0:0) and +(-33:0.02).. (2.33,1.67).. controls +(147:0.02) and +(0:0).. (2.42,1.78) -- (2.23,1.92).. controls +(0:0) and +(-40:0.02).. (2.04,1.88).. controls +(141:0.04) and +(0:0).. (2.14,1.99) -- (1.88,2.18).. controls +(0:0) and +(-40:0.02).. (1.71,2.14).. controls +(140:0.02) and +(0:0).. (1.79,2.24) -- (0.74,3.01) -- (0.37,3.19) -- (0.4,3.22) -- (0.97,3.1) -- (2.92,2.1).. controls +(0:0) and +(176:0.14).. (3.34,2.25).. controls +(-8:0.11) and +(88:0.1).. (3.47,2.06).. controls +(0:0) and +(0:0).. (3.8,2.19) -- (3.8,2.23) -- (3.87,2.26) -- (3.88,2.22) -- (4.01,2.27) -- (4.01,2.31) -- (4.08,2.34) -- (4.08,2.3).. controls +(0:0) and +(-167:0.18).. (4.98,2.61).. controls +(12:0.2) and +(134:0.22).. (5.8,2.53).. controls +(-46:0.14) and +(30:0.02).. (5.3,2.1).. controls +(-152:0.28) and +(0:0).. (3.77,1.46) -- (3.85,1.22).. controls +(0:0) and +(145:0.18).. (4.31,1.33).. controls +(-35:0.07) and +(78:0.06).. (4.4,1.13).. controls +(-101:0.02) and +(49:0.02).. (4.37,1.07).. controls +(-131:0.14) and +(0:0).. (3.96,0.92).. controls +(0:0) and +(85:0.23).. (4.1,0.23).. controls +(-121:0.08) and +(0:0).. (3.96,0) -- cycle
+				(4.36,1.1).. controls +(49:0.05) and +(-48:0.07).. (4.33,1.28).. controls +(131:0.02) and +(0:0.01).. (4.27,1.31).. controls +(180:0.02) and +(90:0.04).. (4.22,1.25).. controls +(-91:0.1) and +(-132:0.06).. (4.36,1.1) -- cycle
+				(3.43,1.99).. controls +(49:0.05) and +(-74:0.02).. (3.43,2.12).. controls +(109:0.06) and +(0:0.04).. (3.35,2.21).. controls +(180:0.06) and +(132:0.1).. (3.35,2).. controls +(-49:0.02) and +(-135:0.02).. (3.43,1.99) -- cycle;
+			}
+			\def\rada{
+				\tikz[line cap=butt,line join=round]{
+					\begin{scope}
+						\clip (1.9,2.11) -- +(70:2.5) -- +(-20:2.5)-- cycle;
+						\fill[even odd rule] (1.9,2.11) circle (0.5) circle (0.75) circle (1) circle (1.25)
+						circle (1.5) circle (1.75);
+					\end{scope}
+					\fill[shift={(25:0.2)}] (1.9,2.11) circle (0.15);
+					\fill (1.02,1.79) -- (1.12,1.6) -- (1.85,2.06).. controls +(162:0.05) and +(-106:0.05)..
+					(1.81,2.13) -- cycle
+					(0.57,2.71).. controls +(-107:0.25) and +(117:0.25)..
+					(0.92,1.56).. controls +(-62:0.25) and +(158:0.3)..
+					(1.6,0.7).. controls +(-173:0.35) and +(-59:0.7)..
+					(0.52,1.36).. controls +(121:0.75) and +(-150:0.35)..
+					(0.57,2.71) -- cycle
+					(1,0.1) -- (0.1,0.1) --
+					(0.36,1.59).. controls +(-71:0.3) and +(138:0.3).. (0.82,0.9) -- cycle;
+					\draw[line width=2.5pt] (1.27,1.98).. controls (1.08,2.31) and (0.77,2.77)..
+					(0.67,2.71).. controls (0.56,2.65) and (0.81,1.99)..
+					(0.98,1.66).. controls (1.14,1.33) and (1.55,0.73)..
+					(1.66,0.79).. controls (1.77,0.86) and (1.55,1.42)..
+					(1.41,1.69);
+					\fill (0,0) -- (1.1,0) arc (90:0:0.2)
+					-- (-0.2,-0.2) arc (180:90:0.2)--cycle;
+				}
+			}
+			\path (0,0) coordinate (O)
+			(215:1) coordinate (X)
+			(1,0) coordinate (Y)
+			(0,1) coordinate (Z)
+			($5*(X)+(0,3)$) coordinate (M)
+			(3,4) coordinate (E);
+			\draw[-stealth] (O)--(5.5,0) node[above]{$y$};
+			\draw[-stealth] (O)--($6*(X)$) node[above]{$x$};
+			\draw[-stealth] (O)--(0,5.5) node[right]{$z$};
+			\draw[cyan] (M)--(E);
+			\path[dashed,draw=teal] ($5*(X)$) coordinate (C) node[below=7pt,anchor=west]{$C(20; 0; 0)$}
+			--(M) node[above=11pt] {$D(20; 0; 9)$}
+			--(0,3) node[right]{$9$}
+			(3,0) coordinate (B) node[below] {$B(0; 16; 0)$}
+			|- (0,4) node[left]{$12$};
+			\path (45:1.4) node{\resizebox{!}{1.5cm}{\rada}}
+			(M) node[rotate=10]{\resizebox{!}{1.25cm}{\maybay}};
+			\fill (O) circle (2pt) node[below]{$O$};
+			\fill (E) circle (1pt) node[anchor=west]{$E(0; 16; 12)$}
+			(B) circle (1pt)
+			(C) circle (1pt)
+			(M) circle (1pt);
+		\end{tikzpicture}
+	}
+	\choiceTF
+	{Tại $D$, máy bay cách ra đa khoảng $21\,000$ m (\textit{làm tròn kết quả đến hàng nghìn theo đơn vị mét})}
+	{\True Khi máy bay bay đến điểm $I$ thỏa mãn $\overrightarrow{DI}=\dfrac{1}{4}\overrightarrow{DE}$, máy bay cách mặt đất $9\,750$ m}
+	{\True Trên hành trình bay từ $D$ đến $E$, máy bay sẽ đi qua điểm có tọa độ $P(16; 3{,}2; 9{,}6)$}
+	{Khoảng cách giữa vị trí đầu tiên và vị trí cuối cùng mà máy bay bay trong phạm vi theo dõi của ra đa là khoảng $22\,500$ m}
+	\loigiai{
+		Theo giả thiết, ta có tọa độ các điểm trong hệ trục $Oxyz$ (\textit{đơn vị}: km) là
+		$O(0;0;0)$, $C(20;0;0)$, $B(0;16;0)$.\\
+		Vì máy bay tại $D$ và $E$ có hình chiếu là $C$ và $B$ với độ cao tương ứng là $9$ km và $12$ km nên
+		$D(20;0;9)$ và $E(0;16;12)$.
+		\begin{itemchoice}
+			\itemch Khoảng cách từ máy bay tại $D$ đến ra đa tại $O$ là
+			\[OD=\sqrt{20^2+0^2+9^2}=\sqrt{481}\approx 21{,}932\;\text{km}=21\,932\;\text{m}.\]
+			\itemch Ta có $\overrightarrow{DE}=(-20; 16; 3)$.\\
+			Gọi $I(x_I; y_I; z_I)$. Vì $\overrightarrow{DI}=\dfrac{1}{4}\overrightarrow{DE}=(-5; 4; 0{,}75)$ nên
+			\begin{align*}
+				\heva{& x_I - 20 = -5 \\ &y_I - 0 = 4 \\ &z_I - 9 = 0{,}75}
+				\Rightarrow \heva{& x_I = 15 \\ & y_I = 4 \\ & z_I = 9{,}75}
+				\Rightarrow I(15; 4; 9{,}75).
+			\end{align*}
+			Độ cao của máy bay tại $I$ là $z_I=9{,}75$ km $=9\,750$ m.
+			\itemch Phương trình tham số của đường thẳng $DE\colon\heva{& x=20-20t\\& y=16t\\& z=9+3t}(0\le t\le 1)$.\\
+			Xét điểm $P(16; 3{,}2; 9{,}6)$, ta có hệ phương trình là
+			$\heva{& 16=20-20t\\& 3{,}2=16t\\& 9{,}6=9+3t}\Rightarrow t=0{,}2$ (thỏa mãn $0\le t\le 1$).\\
+			Suy ra, máy bay sẽ đi qua điểm $P$.
+			\itemch Gọi $M(20-20t; 16t; 9+3t)$ là vị trí máy bay tại thời điểm $t$.\\
+			Máy bay nằm trong phạm vi ra đa khi $OM\le 20\Leftrightarrow OM^2\le 400$.\\
+			Xét bất phương trình
+			\[(20-20t)^2 + (16t)^2 + (9+3t)^2 \le 400 \Leftrightarrow 665t^2 - 746t + 81 \le 0.\]
+			Giải bất phương trình ta được $\dfrac{81}{665}\le t\le 1$.\\
+			Vị trí đầu tiên vào vùng ra đa ứng với $t_1=\frac{81}{665}$, vị trí cuối cùng thoát ra (tại điểm $E$) ứng với $t_2=1$.\\
+			Khoảng cách cần tìm
+			\[L=(t_2-t_1)\cdot \left|\overrightarrow{DE}\right|=\left(1-\dfrac{81}{665}\right)\cdot\sqrt{665}=\dfrac{584}{\sqrt{665}}\approx 22{,}647\;\text{km}=22\,647\;\text{m}.\]
+		\end{itemchoice}
+	}
+\end{ex}
+%%%=============================%%%
+
+\Closesolutionfile{ans}
+
+
+\caukq
+\Opensolutionfile{ans}[ans/ansTN-DienKhuyet]
+
+%%%=============EX_17=============%%%
+\begin{ex}%%[0D0C2-9][Dự án đề Sở lần 3][Huỳnh Trí Thiện]
+	\immini[thm]{
+		Trong một cuộc thi đấu Robotics, sân đấu được thiết kế dạng lưới ô vuông như hình vẽ. Các robot xuất phát từ vị trí điểm $A$, di chuyển ngẫu nhiên theo cạnh của các ô vuông theo hướng xuống dưới hoặc sang phải đến vị trí điểm $B$. Tính xác suất robot đi từ $A$ đến $B$ mà không đi qua cả $M$ và $N$ (\textit{kết quả làm tròn đến hàng phần trăm}).}{
+		\begin{tikzpicture}[scale=0.8, line join=round, line cap=round, >=stealth]
+			\draw[step=1cm, black, thick] (0,0) grid (6,4);
+			\foreach \x in {0,...,6} {
+				\foreach \y in {0,...,4} {
+					\fill[black] (\x,\y) circle (3pt);
+				}
+			}
+			\node[above left] at (0,4) {$A$};
+			\node[above right] at (6,0) {$B$};
+			\node[above right] at (2,2) {$M$};
+			\node[above right] at (3,1) {$N$};
+	\end{tikzpicture}}
+	\par\shortans[oly]{0,42}
+	\loigiai{
+		\immini{
+			Ta gán hệ trục tọa độ với $A(0; 4)$, điểm $B(6; 0)$, điểm $M(2; 2)$ và điểm $N(3; 1)$ như hình vẽ.\\
+			Đường đi từ $A$ đến $B$ gồm tổng cộng $6$ bước sang phải và $4$ bước xuống dưới.\\
+			Số phần tử không gian mẫu là $n(\Omega)=\mathrm{C}_{10}^{6}=210$.\\
+			Gọi $X$ là biến cố \lq\lq Robot đi từ $A$ đến $B$ không đi qua cả $M$ và $N$\rq\rq.\\
+			Sử dụng biến cố đối để tìm số đường đi qua ít nhất một trong hai điểm $M$ hoặc $N$.
+		}{
+			\begin{tikzpicture}[scale=0.8, line join=round, line cap=round, >=stealth]
+				% Vẽ hệ trục tọa độ
+				\draw[->] (-0.5,0) -- (7,0) node[below] {$x$};
+				\draw[->] (0,-0.5) -- (0,5) node[left] {$y$};
+				\node[below left] at (0,0) {$O$};
+				
+				% Vẽ lưới
+				\draw[step=1cm, black, thick] (0,0) grid (6,4);
+				
+				% Vẽ các điểm
+				\foreach \x in {0,...,6} {
+					\foreach \y in {0,...,4} {
+						\fill[black] (\x,\y) circle (3pt);
+					}
+				}
+				
+				% Tên các điểm
+				\node[above right] at (0,4) {$A$};
+				\node[above right] at (6,0) {$B$};
+				\node[above right] at (2,2) {$M$};
+				\node[above right] at (3,1) {$N$};
+				
+				% Ghi chú tọa độ
+				\node[left] at (0,4) {$4$};
+				\node[below] at (6,0) {$6$};
+				\node[below] at (2,0) {$2$};
+				\node[left] at (0,2) {$2$};
+				\node[below] at (3,0) {$3$};
+				\node[left] at (0,1) {$1$};
+				
+				% Đường gióng nét đứt
+				\draw[dashed] (2,0) -- (2,2) -- (0,2);
+				\draw[dashed] (3,0) -- (3,1) -- (0,1);
+			\end{tikzpicture}
+		}
+		\noindent Số đường đi từ $A$ qua $M$ rồi đến $B$ là $\mathrm{C}_{4}^{2}\cdot\mathrm{C}_{6}^{2}=6\cdot 15=90$.\\
+		Số đường đi từ $A$ qua $N$ rồi đến $B$ là $\mathrm{C}_{6}^{3}\cdot\mathrm{C}_{4}^{1}=20\cdot 4=80$.\\
+		Số đường đi từ $A$ qua cả $M$ và $N$ rồi đến $B$ là $\mathrm{C}_{4}^{2}\cdot\mathrm{C}_{2}^{1}\cdot\mathrm{C}_{4}^{1}=6\cdot 2\cdot 4=48$.\\
+		Số đường đi từ $A$ đến $B$ qua $M$ hoặc $N$ là $90+80-48=122$.\\
+		Số đường đi thuận lợi cho biến cố $X$ là $n(X)=210-122=88$.\\
+		Xác suất cần tìm là
+		\[ \mathrm{P}(X) = \dfrac{n(X)}{n(\Omega)} = \dfrac{88}{210} = \dfrac{44}{105} \approx 0{,}42. \]
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_18=============%%%
+\begin{ex}%%[1H8V5-3][Dự án đề Sở lần 3][Huỳnh Trí Thiện]
+	Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình thoi tâm $O$, cạnh bằng $1$, góc $\widehat{ABC}=60^\circ$. Biết rằng $SO\perp(ABCD)$, $SO=\dfrac{3}{2}$. Tính khoảng cách từ $A$ đến mặt phẳng $(SCD)$ (\textit{không làm tròn kết quả ở các bước trung gian, làm tròn kết quả ở bước cuối cùng đến hàng phần trăm}).
+	\par\shortans[oly]{0,83}
+	\loigiai{
+		\immini{
+			Do $O$ là trung điểm của $AC$ nên $\mathrm{d}\big(A,(SCD)\big)=2\mathrm{d}\big(O,(SCD)\big)$.\\
+			Trong mặt phẳng $(ABCD)$, kẻ $OH\perp CD$ tại $H$.\\
+			Trong mặt phẳng $(SOH)$, kẻ $OK\perp SH$ tại $K$.\\
+			Ta chứng minh được $OK\perp(SCD)$ nên $\mathrm{d}\left(O,(SCD)\right)=OK$.\\
+			Vì $ABCD$ là hình thoi cạnh bằng $1$ và $\widehat{ABC}=60^\circ$ nên tam giác $ABC$ đều cạnh bằng $1$.\\
+			Diện tích tam giác $ABC$ là $S_{\triangle ABC}=\dfrac{1^2\cdot\sqrt{3}}{4}=\dfrac{\sqrt{3}}{4}$.\\
+			Diện tích tam giác $OCD$ là $S_{\triangle OCD}=\dfrac{1}{2}S_{\triangle ABC}=\dfrac{\sqrt{3}}{8}$.
+		}{
+			\begin{tikzpicture}[scale=0.8, line join=round, line cap=round, >=stealth]
+				\coordinate (A) at (0,0);
+				\coordinate (B) at (-2,-2);
+				\coordinate (D) at (4,0);
+				\coordinate (C) at ($(B)+(D)-(A)$);
+				\coordinate (O) at ($(A)!0.5!(C)$);
+				\coordinate (S) at ($(O)+(0,5)$);
+				\coordinate (H) at ($(C)!0.7!(D)$); 
+				\coordinate (K) at ($(S)!0.6!(H)$);
+				
+				\draw[dashed] (A) -- (B) (A) -- (D) (A) -- (C) (B) -- (D) (S) -- (A) (S) -- (O) (O) -- (H) (O) -- (K);
+				\draw (S) -- (B) -- (C) -- (D) -- (S) (S) -- (C) (S) -- (H);H
+				\draw[dashed] ($(O)!0.1!(H)$) -- ($(O)!0.1!(H)!0.1!(S)$) -- ($(O)!0.1!(S)$);
+				\draw[dashed] ($(K)!0.1!(O)$) -- ($(K)!0.1!(O)!0.1!(H)$) -- ($(K)!0.1!(H)$);
+				
+				\foreach \i/\g in {S/90,A/135,B/-135,C/-45,D/0,O/-90,H/0,K/180}{\draw[fill=black](\i) circle (1pt) ($(\i)+(\g:3mm)$) node[scale=1]{$\i$};}
+			\end{tikzpicture}
+		}
+		\noindent Mặt khác $S_{\triangle OCD}=\dfrac{1}{2}\cdot OH\cdot CD$, suy ra
+		\[ OH = \dfrac{2 \cdot S_{\triangle OCD}}{CD} = \dfrac{2 \cdot \dfrac{\sqrt{3}}{8}}{1} = \dfrac{\sqrt{3}}{4}. \]
+		Xét tam giác $SOH$ vuông tại $O$ có đường cao $OK$, ta có
+		\[ \dfrac{1}{OK^2} = \dfrac{1}{SO^2} + \dfrac{1}{OH^2} = \dfrac{1}{\left(\dfrac{3}{2}\right)^2} + \dfrac{1}{\left(\dfrac{\sqrt{3}}{4}\right)^2} = \dfrac{4}{9} + \dfrac{16}{3} = \dfrac{52}{9}. \]
+		Suy ra $OK=\dfrac{3}{\sqrt{52}}=\dfrac{3\sqrt{13}}{26}$.\\
+		Vậy $\mathrm{d}\left(A,(SCD)\right)=2\cdot OK=2\cdot\dfrac{3\sqrt{13}}{26}=\dfrac{3\sqrt{13}}{13}\approx 0{,}83$.
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_19=============%%%
+\begin{ex}%[2D1C3-6][Dự án đề Sở lần 3][Huỳnh Trí Thiện]
+	\immini[thm]{
+		Một nhà địa chất học đang ở địa điểm $A$ trên sa mạc. Anh ta muốn đến điểm $B$ (cũng ở trên sa mạc) và cách $A$ một khoảng bằng $70$ km. Trong sa mạc, xe anh ta chỉ có thể di chuyển với vận tốc $30$ km/h.
+	}{
+		\begin{tikzpicture}[scale=0.7,line join=round,line cap=round,>=stealth]
+			\path
+			(1,2) coordinate (A)
+			(8,2) coordinate (B)
+			(2.5,0) coordinate (C)
+			(6.5,0) coordinate (D);
+			\draw[dashed] (0,2) -- (9,2);
+			\draw[thick] (0,0) -- (9,0);
+			\draw[thick] (A) -- (C) -- (D) -- (B) -- (A);
+			\draw[<->] (0,0) -- (0,2) node[midway,left] {$10$ km};
+			\foreach \t/\g in {A/90,B/90,C/-90,D/-90}{
+				\draw[fill=black] (\t) circle (1pt) node[shift={(\g:9pt)},font=\scriptsize]{$\t$};
+			}
+			\node[below] at (4.5,2) {Sa mạc};
+			\node[below] at (4.5,0) {Đường nhựa};
+		\end{tikzpicture}
+	}\noindent
+	Nhà địa chất phải đến được điểm $B$ sau $2$ giờ, vì vậy nếu anh ta đi thẳng từ $A$ đến $B$ sẽ không thể đến đúng giờ được. Rất may, có một con đường nhựa song song với đường nối $A$ và $B$ và cách $AB$ một đoạn $10$ km (tham khảo hình vẽ). Trên đường nhựa đó, xe nhà địa chất có thể di chuyển với vận tốc $50$ km/h. Thời gian ngắn nhất để nhà địa chất di chuyển từ $A$ đến $B$ là bao nhiêu phút?
+	\par\shortans[oly]{116}
+	\loigiai{
+		\immini{
+			Gọi $A'$, $B'$ lần lượt là hình chiếu vuông góc của $A$, $B$ lên con đường nhựa.\\
+			Theo giả thiết ta có
+			\begin{itemize}
+				\item $A'B'=AB=70$;
+				\item $AA'=BB'=10$.
+			\end{itemize}
+		}{
+			\begin{tikzpicture}[scale=0.9,line join=round,line cap=round,>=stealth]
+				\path
+				(1,2) coordinate (A)
+				(8,2) coordinate (B)
+				(2.5,0) coordinate (C)
+				(6.5,0) coordinate (D)
+				(1,0) coordinate (A')
+				(8,0) coordinate (B');
+				\draw[thick] (0,0) -- (9,0)
+				(A) -- (C) -- (D) -- (B) -- cycle;
+				\draw[dashed] (0,2) -- (9,2)
+				(A) -- (A')
+				(B) -- (B');
+				\draw[<->] (0,0) -- (0,2) node[midway,left] {$10$ km};
+				\foreach \x/\y/\z in {A/A'/C,B/B'/D}{
+					\path (\y) pic[draw,angle radius=5pt]{right angle = \x--\y--\z};
+				}
+				\foreach \t/\g in {A/90,B/90,C/-90,D/-90,A'/-90,B'/-90}{
+					\draw[fill=black] (\t) circle (1pt) node[shift={(\g:9pt)},font=\scriptsize]{$\t$};
+				}
+				\node[below] at (1.75,0) {$x$};
+				\node[below] at (7.25,0) {$x$};
+			\end{tikzpicture}
+		}
+		\noindent Giả sử quỹ đạo tối ưu của nhà địa chất là $A\to C\to D\to B$ với $C$, $D$ nằm trên đường nhựa.\\
+		Để thời gian đi là ngắn nhất, do tính chất đối xứng ta đặt $A'C=B'D=x$ (điều kiện $0\le x\le 35$).\\
+		Khi đó quãng đường đi trên đường nhựa là $CD=70-2x$.\\
+		Quãng đường đi trên sa mạc là $AC+BD=2\sqrt{x^2+10^2}=2\sqrt{x^2+100}$.\\
+		Tổng thời gian di chuyển từ $A$ đến $B$ là
+		\[ T(x) = \dfrac{2\sqrt{x^2 + 100}}{30} + \dfrac{70 - 2x}{50} = \dfrac{\sqrt{x^2 + 100}}{15} - \dfrac{x}{25} + \dfrac{7}{5}. \]
+		Xét hàm số $T(x)$ trên đoạn $\left[0; 35\right]$. Đạo hàm
+		\[ T'(x) = \dfrac{x}{15\sqrt{x^2 + 100}} - \dfrac{1}{25}. \]
+		Cho $T'(x)=0\Leftrightarrow\dfrac{x}{3\sqrt{x^2+100}}=\dfrac{1}{5}\Leftrightarrow 5x=3\sqrt{x^2+100}$.\\
+		Bình phương hai vế ta được $25x^2=9\left(x^2+100\right)\Leftrightarrow 16x^2=900\Leftrightarrow x=7{,}5$ (thỏa mãn).\\
+		Tính giá trị hàm số tại các điểm đặc biệt
+		\begin{itemize}
+			\item Tại $x=0$ ta có $T(0)=\dfrac{31}{15}$ $(\text{giờ})$.
+			\item Tại $x=7{,}5$ ta có $T(7{,}5)=\dfrac{\sqrt{7{,}5^2+100}}{15}-0{,}3+1{,}4=\dfrac{12{,}5}{15}+1{,}1=\dfrac{29}{15}$ $(\text{giờ})$.
+			\item Tại $x=35$ ta có $T(35)=\dfrac{\sqrt{35^2+100}}{15}\approx 2{,}42$ (giờ).
+		\end{itemize}
+		So sánh ta được thời gian di chuyển ngắn nhất là $\min_{\left[0; 35\right]}T(x)=T(7{,}5)=\dfrac{29}{15}$ (giờ).\\
+		Đổi ra phút ta thu được số phút là $\dfrac{29}{15}\cdot 60=116$ (phút).
+	}
+\end{ex}
+%%%=============================%%%
+
+%%%=============EX_20=============%%%
+\begin{ex}%[0D2V2-3][Dự án đề Sở lần 3][Huỳnh Trí Thiện]
+	Trong một cuộc thi làm bánh, mỗi đội chỉ được sử dụng tối đa $6$ kg bột mì và $4$ kg đậu để làm ra bánh loại I và bánh loại II. Để làm ra một chiếc bánh loại I cần $0{,}06$ kg bột mì và $0{,}08$ kg đậu, để làm ra một chiếc bánh loại II cần $0{,}08$ kg bột mì và $0{,}04$ kg đậu. Mỗi chiếc bánh loại I được $8$ điểm, mỗi chiếc bánh loại II được $10$ điểm. Số điểm tối đa có thể đạt được của mỗi đội bằng bao nhiêu?
+	\par\shortans[oly]{760}
+	\loigiai{Gọi $x$, $y$ lần lượt là số lượng chiếc bánh loại I và loại II mỗi đội cần làm ($x\ge 0$, $y\ge 0$; $x$, $y\in\mathbb{N}$).\\
+		Số bột mì cần dùng là $0{,}06x+0{,}08y$ (kg).\\
+		Số đậu cần dùng là $0{,}08x+0{,}04y$ (kg).\\
+		Theo giả thiết ta có hệ bất phương trình
+		\[ \heva{&0{,}06x + 0{,}08y \le 6\\&0{,}08x + 0{,}04y \le 4\\&x \ge 0\\&y \ge 0} \Leftrightarrow \heva{&3x + 4y \le 300\\&2x + y \le 100\\&x \ge 0\\&y \ge 0} \]
+		\immini{Số điểm mỗi đội đạt được là $P=8x+10y$.\\
+			Tính giá trị của $P$ tại các đỉnh của miền nghiệm
+			\begin{itemize}
+				\item Tại $(0; 0)$ ta có $P=0$.
+				\item Tại $(50; 0)$ ta có $P=8\cdot 50+10\cdot 0=400$.
+				\item Tại $(20; 60)$ ta có $P=8\cdot 20+10\cdot 60=760$.
+				\item Tại $(0; 75)$ ta có $P=8\cdot 0+10\cdot 75=750$.
+			\end{itemize}
+			Biểu diễn miền nghiệm của hệ bất phương trình trên mặt phẳng tọa độ, ta được một tứ giác với các đỉnh tọa độ là $(0; 0)$, $(50; 0)$, $(20; 60)$ và $(0; 75)$.}{
+			\begin{tikzpicture}[scale=0.5, font=\footnotesize, line join=round, line cap=round, >=stealth]
+				% Vẽ các trục tọa độ
+				\draw[->] (-1,0) -- (11,0) node[below] {$x$};
+				\draw[->] (0,-1) -- (0,11) node[left] {$y$};
+				\draw (0,0) node[below left] {$O$};
+				
+				% Tô màu miền nghiệm (tỷ lệ 1/10)
+				\fill[cyan, opacity=0.2] (0,0) -- (5,0) -- (2,6) -- (0,7.5) -- cycle;
+				
+				% Vẽ các đường thẳng giới hạn
+				% Đường 3x + 4y = 300 đi qua (100,0) -> 10 và (0,75) -> 7.5
+				\draw[thick] (-1,8.25) -- (9.7,0.375) node[pos=0.7, above, sloped] {$3x+4y=300$};
+				% Đường 2x + y = 100 đi qua (50,0) -> 5 và (0,100) -> 10
+				\draw[thick] (-0.5,11) -- (5.5,-1) node[pos=0.85, right] {$2x+y=100$};
+				
+				% Đường gióng tọa độ điểm giao
+				\draw[dashed, thin] (2,0) node[below] {$20$} -- (2,6) -- (0,6) node[left] {$60$};
+				
+				% Đánh dấu các đỉnh của miền nghiệm
+				\fill (5,0) circle (2pt) node[below left] {$50$};
+				\fill (0,7.5) circle (2pt) node[left] {$75$};
+				\fill (2,6) circle (2pt);
+				\fill (0,0) circle (2pt);
+		\end{tikzpicture}}
+	\noindent
+		So sánh các kết quả, ta thấy giá trị lớn nhất của $P$ là $760$ đạt được khi $x=20$ và $y=60$.\\
+		Vậy số điểm tối đa có thể đạt được của mỗi đội là $760$ điểm.
+	}
+\end{ex}
+%%%=============================%%%
+
+\begin{ex}%[1H8C7-9][Dự án đề Sở lần 3][Huỳnh Trí Thiện]
+	\immini[thm]{
+		Từ một quả cầu bằng đá trắng bán kính bằng $1$ dm người ta khoan rút lõi ngay \lq\lq chính giữa\rq\rq\ quả cầu (trục đối xứng của lõi và quả cầu trùng nhau) như hình minh họa, đường kính lõi là $1$ dm. Thể tích còn lại của quả cầu bằng bao nhiêu dm$^3$? (\textit{không làm tròn kết quả ở các bước trung gian, làm tròn kết quả ở bước cuối cùng đến hàng phần trăm}).
+	}{
+		\begin{tikzpicture}[line join=round,font=\footnotesize,scale=0.66]
+			\draw[fill=gray!30] (0.519,0.734)
+			.. controls (0.474,0.613) and (0.502,0.576).. (0.632,0.618);
+			\draw[fill=gray!30] (1.787,0.412)
+			.. controls (1.831,0.363) and (1.872,0.313).. (1.915,0.265)
+			.. controls (1.967,0.206) and (2,0.211).. (2.063,0.231)
+			.. controls (2.276,0.301) and (2.281,0.289).. (2.216,0.5);
+			\draw[fill=gray!30] (0.488,1.157)
+			.. controls (0.488,1.072) and (0.488,1.072).. (0.488,0.84)
+			.. controls (0.488,0.597) and (0.96,0.4).. (1.544,0.4)
+			.. controls (2.128,0.4) and (2.601,0.597).. (2.601,0.84)
+			.. controls (2.601,0.98) and (2.601,0.98).. (2.601,1.158);
+			\draw[fill=gray!30] (0.725,1.411)
+			.. controls (0.57,1.335) and (0.488,1.265).. (0.488,1.157)
+			.. controls (0.488,0.914) and (0.961,0.718).. (1.544,0.717)
+			.. controls (2.128,0.717) and (2.601,0.914).. (2.601,1.157)
+			.. controls (2.601,1.258) and (2.486,1.349).. (2.348,1.424);
+			\draw[fill=gray!30] (0.723,1.7)
+			.. controls (0.724,1.533) and (0.724,1.533).. (0.726,1.411)
+			.. controls (1.13,0.994) and (2.233,1.094).. (2.348,1.424)
+			.. controls (2.363,1.549) and (2.363,1.549).. (2.377,1.668);
+			\draw[fill=gray!30] (0.759,1.769)
+			.. controls (0.734,1.746) and (0.641,1.67).. (0.909,1.517)
+			.. controls (1.291,1.332) and (1.929,1.376).. (2.193,1.507)
+			.. controls (2.458,1.639) and (2.371,1.723).. (2.335,1.74);
+			\draw[ball color = white!15,opacity=40] (1.57,3.03) circle (1.5);
+			\begin{scope}[shift={(5,1)}]
+				\draw[fill=gray!20] (0,0) to [bend left=35] (0,2)--(4,2) to [bend left=35] (4,0) -- cycle;
+				\draw[dashed] (0,0) arc (-90:90:.1 and 1)
+				(4,0) arc (-90:90:.1 and 1);
+				\draw (4,2) arc (90:270:.1 and 1)
+				(0,0) arc (-90:-270:.1 and 1);
+			\end{scope}
+		\end{tikzpicture}
+	}
+	\par\shortans[oly]{2,72}
+	\loigiai{	Chia vật thể thành hai phần bao gồm khối trụ và hai chỏm cầu.\\
+		Gọi $V_1$ là thể tích của khối trụ và $V_2$ là thể tích của chỏm cầu.\\
+		Nửa chiều cao của khối trụ là $\ell=\sqrt{1^2-(0{,}5)^2}=\dfrac{\sqrt{3}}{2}$ nên ta có thể suy ra chiều cao của chỏm cầu là $h=1-\dfrac{\sqrt{3}}{2}$.\\
+		Thể tích khối trụ là $V_1=\pi\cdot R^2\cdot H=\pi\cdot R^2\cdot 2\ell=\dfrac{\pi\sqrt{3}}{4}$ dm$^3$.\\
+		Thể tích chỏm cầu được tính bằng công thức $V_2=\pi h^2\left(R-\dfrac{h}{3}\right)$ dm$^3$.\\
+		Thay số ta suy ra được thể tích của chỏm cầu là $V_2=\pi\left(\dfrac{2}{3}-\dfrac{3\sqrt{3}}{8}\right)$ dm$^3$.
+		\immini{
+		
+			Khi đó thể tích của phần lõi là\\ $V=V_1+2V_2=\dfrac{\pi\sqrt{3}}{4}+2\pi\left(\dfrac{2}{3}-\dfrac{3\sqrt{3}}{8}\right)=\dfrac{4\pi}{3}-\dfrac{\pi\sqrt{3}}{2}$ dm$^3$.\\
+			Thể tích của quả cầu là $V_{\text{cầu}}=\dfrac{4}{3}\pi R^3=\dfrac{4\pi}{3}$ dm$^3$.\\
+			Thể tích phần còn lại là \\$V_{\text{còn lại}}=V_{\text{cầu}}-V_{\text{lõi}}=\dfrac{4\pi}{3}-\left(\dfrac{4\pi}{3}-\dfrac{\pi\sqrt{3}}{2}\right)=\dfrac{\pi\sqrt{3}}{2}\approx 2{,}72$ dm$^3$.
+		}{
+			\begin{tikzpicture}[scale=1.7, >=stealth, font=\footnotesize]
+				% Khai báo biến
+				\def\R{1.5} % Phóng to bán kính lên 1.5 lần để hình rõ nét
+				\def\r{0.75} % Bán kính lõi = R/2
+				\pgfmathsetmacro{\L}{sqrt(\R^2 - \r^2)}
+				
+				% Vẽ hình tròn nét đứt làm nền
+				\draw[dashed, gray] (0,0) circle (\R);
+				
+				% Tô màu khối trụ và chỏm cầu
+				\fill[cyan!10] (-\r, -\L) rectangle (\r, \L); % Khối trụ
+				\fill[red!15] (-\r, \L) arc (120:60:\R) -- cycle; % Chỏm cầu trên
+				\fill[red!15] (-\r, -\L) arc (-120:-60:\R) -- cycle; % Chỏm cầu dưới
+				
+				% Khung khối trụ
+				\draw[thick, blue!80] (-\r, -\L) rectangle (\r, \L);
+				\draw[thick, red!80] (-\r, \L) arc (120:60:\R);
+				\draw[thick, red!80] (-\r, -\L) arc (-120:-60:\R);
+				
+				% Trục đối xứng
+				\draw[dash dot] (0, -\R-0.2) -- (0, \R+0.2);
+				
+				% Tam giác vuông O H M
+				\coordinate (O) at (0,0);
+				\coordinate (H) at (0,\L);
+				\coordinate (M) at (\r,\L);
+				
+				\draw[thick, black!70] (O) -- (H) node[midway, left] {$\ell$};
+				\draw[thick, black!70] (H) -- (M) node[midway,below] {$r$};
+				\draw[thick, black!70] (O) -- (M) node[midway, below right] {$R$};
+				
+				% Ký hiệu góc vuông
+				\draw (0, \L-0.1) -- (0.1, \L-0.1) -- (0.1, \L);
+				
+				% Ghi chú chiều cao chỏm cầu
+				\draw[<->] (0.2, \L) -- (0.2, \R) node[midway, right] {$h$};
+				
+				% Điểm
+				\fill (O) circle (1pt) node[below left] {$O$};
+				\fill (H) circle (1pt) node[below left] {$H$};
+				\fill (M) circle (1pt) node[right] {$M$};
+			\end{tikzpicture}
+		}
+	}
+\end{ex}
+
+%%%=============EX_22=============%%%
+\begin{ex}%[0D8C2-5][Dự án đề Sở lần 3][Huỳnh Trí Thiện]
+	\immini[thm]{Cho hình vẽ bên gồm $4$ tam giác. Người ta chọn $3$ số phân biệt từ tập hợp $S=\left\{1; 2;\dots; 26\right\}$ để xếp vào $3$ tam giác ở $3$ góc. Sau đó, tính tổng bình phương của $3$ số đó rồi ghi kết quả vào tam giác còn lại ở giữa. Hỏi có bao nhiêu cách xếp sao cho số ghi ở tam giác giữa là một số chia hết cho $5$?}{
+		\begin{tikzpicture}[scale=1.8, line join=round, line cap=round, >=stealth]
+			\coordinate (A) at (0,0);
+			\coordinate (B) at (2,0);
+			\coordinate (C) at (1,1.732);
+			\coordinate (M) at (1,0);
+			\coordinate (N) at (1.5,0.866);
+			\coordinate (P) at (0.5,0.866);
+			
+			\draw[blue, thick] (A) -- (B) -- (C) -- cycle;
+			\draw[blue, thick] (M) -- (N) -- (P) -- cycle;
+		\end{tikzpicture}
+	}
+	\par\shortans[oly]{3360}
+	
+	\loigiai{
+		Tập hợp $S$ có tổng cộng $26$ phần tử.\\
+		Khi chia một số nguyên cho $5$, số dư chỉ có thể là $0$, $1$, $2$, $3$, $4$. Do đó bình phương của các số này khi chia cho $5$ sẽ có các số dư tương ứng là $0$, $1$, $4$, $4$, $1$.\\
+		Phân loại $26$ phần tử của tập $S$ theo số dư của bình phương chúng khi chia cho $5$
+		\begin{itemize}
+			\item Nhóm A gồm các số chia hết cho $5$ (bình phương chia $5$ dư $0$). Nhóm này gồm $5$ phần tử là \\ $\left\{5; 10; 15; 20; 25\right\}$.
+			\item Nhóm B gồm các số chia $5$ dư $1$ hoặc dư $4$ (bình phương chia $5$ dư $1$). Nhóm này gồm $11$ phần tử là $\left\{1; 4; 6; 9; 11; 14; 16; 19; 21; 24; 26\right\}$.
+			\item Nhóm C gồm các số chia $5$ dư $2$ hoặc dư $3$ (bình phương chia $5$ dư $4$). Nhóm này gồm $10$ phần tử là $\left\{2; 3; 7; 8; 12; 13; 17; 18; 22; 23\right\}$.
+		\end{itemize}
+		Gọi $x$, $y$, $z$ là $3$ số được chọn để xếp vào $3$ tam giác ở $3$ góc.\\
+		Yêu cầu bài toán tương đương với việc tổng $x^2+y^2+z^2$ chia hết cho $5$.\\
+		Ta xét các trường hợp chọn $3$ số sao cho tổng các số dư của bình phương chúng chia hết cho $5$
+		\begin{itemize}
+			\item \textbf{Trường hợp 1}. là cả ba số đều thuộc nhóm A (tổng số dư là $0+0+0=0$). Chọn $3$ số từ nhóm A và xếp vào $3$ góc phân biệt. Số cách thực hiện là $\mathrm{A}_5^3=60$.
+			\item \textbf{Trường hợp 2}. là một số thuộc nhóm A, một số thuộc nhóm B và một số thuộc nhóm C (Tổng số dư là $0+1+4=5\equiv 0\pmod 5$).\\
+			 Chọn mỗi nhóm $1$ số sau đó hoán vị vào $3$ vị trí góc. \\
+			Số cách thực hiện là $\mathrm{C}_5^1\cdot\mathrm{C}_{11}^1\cdot\mathrm{C}_{10}^1\cdot 3!=5\cdot 11\cdot 10\cdot 6=3\,300$.
+		\end{itemize}
+		Tổng số cách xếp thỏa mãn yêu cầu là $60+3\,300=3\,360$.
+	}
+\end{ex}
+%%%=============================%%%
+
+\Closesolutionfile{ans}
+
+
+\indapan[TN]{6}{ans/ansTN-Dung}
+\indapan[TF]{2}{ans/ansTN-DungSai}
+\indapan[SA]{3}{ans/ansTN-DienKhuyet}
+%%%%%%%%%%%%%%
+%%nhãn kết thúc đề (để đếm số trang tự động mỗi đề)
+\label{B\thedeso}
