@@ -162,7 +162,7 @@ onAuthStateChanged(auth, async user => {
 	if (LA_THI) {
 		$("taiKhoan").hidden = true;
 		// Học sinh đăng nhập Google (Gmail bất kỳ) ngay trên màn thi (app.js) — KHÔNG đăng nhập ẩn danh, KHÔNG kiểm tra duyệt/whitelist
-		if (user && !user.isAnonymous) { try { await taiBoLuat(); } catch (e) { console.warn("Bộ luật (chế độ thi):", e.message || e); } }
+		if (user && !user.isAnonymous) { try { await window.KFB.taiBoDocThi(); } catch (e) { console.warn("Bộ đọc đề (chế độ thi):", e.message || e); } }
 		return;
 	}
 	if (!user) { $("taiKhoan").hidden = true; man("manDangNhap"); return; }
@@ -219,14 +219,31 @@ async function taiBoLuat() {
 	try { snap = await getDoc(doc(db, "heThong", "boLuat")); }
 	catch (e) { throw new Error("Tài khoản không có quyền tải bộ luật (" + e.code + ")."); }
 	if (!snap.exists()) throw new Error("Quản trị viên chưa tải bộ luật lên. Vào trang Quản trị → Cập nhật bộ luật.");
-	const hop = {};
-	new Function("window", snap.data().ma)(hop);
-	if (!hop.TDK || typeof hop.TDK.chuanHoa !== "function") throw new Error("Bộ luật trên hệ thống bị lỗi, báo quản trị viên.");
-	boMay = hop.TDK;
-	window.__TDK = boMay;   // cho khu Chuyển đổi đề dùng chung bộ luật
+	ganBoLuat(snap.data().ma);
 	const pb = snap.data().phienBan;
 	if (pb) $("hanDung").textContent += " · bộ luật " + pb;
 }
+function ganBoLuat(ma) {
+	const hop = {};
+	new Function("window", ma)(hop);
+	if (!hop.TDK || typeof hop.TDK.chuanHoa !== "function") throw new Error("Bộ luật trên hệ thống bị lỗi, báo quản trị viên.");
+	boMay = hop.TDK;
+	window.__TDK = boMay;   // cho khu Chuyển đổi đề dùng chung bộ luật
+}
+// Chế độ thi: luật Firestore (từ Đợt 17) KHÔNG cho học sinh đọc heThong/boLuat → dùng engine.js đặt cùng trang web.
+// Không lấy được engine.js mới thử Firestore (chỉ tài khoản đã duyệt đọc được). app.js gọi lại hàm này khi học sinh bấm "Thử lại".
+let dangTaiThi = null;
+window.KFB.taiBoDocThi = () => {
+	if (boMay) return Promise.resolve();
+	if (!dangTaiThi) dangTaiThi = (async () => {
+		try {
+			const r = await fetch("engine.js?v=20261225a");
+			if (!r.ok) throw new Error("engine.js: HTTP " + r.status);
+			ganBoLuat(await r.text());
+		} catch (e) { console.warn("Bộ đọc đề trên web:", e.message || e); await taiBoLuat(); }
+	})().finally(() => { dangTaiThi = null; });
+	return dangTaiThi;
+};
 
 /* ---------- kho hình TikZ dùng chung (không giới hạn số hình) ----------
    khoTikz/{id}        : mỗi hình một tài liệu (mã TikZ đầy đủ, đề bài)

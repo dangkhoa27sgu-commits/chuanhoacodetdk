@@ -10231,7 +10231,14 @@ async function thiChay(ma) {
 		// chờ bộ đọc đề (engine) sẵn sàng
 		if (!(typeof bo === "function" && bo() && bo().docDe)) {
 			ov.innerHTML = '<div class="thiTop">' + thuongHieu(room) + '</div><div class="thiBoc"><div class="thiDN"><h1 style="font-size:17px">Đang tải bộ đề…</h1><div class="mon">Vui lòng chờ vài giây</div></div></div>';
+			if (window.KFB && window.KFB.taiBoDocThi) window.KFB.taiBoDocThi().catch(e => console.warn("Bộ đọc đề:", e.message || e));
 			let tg = 0; while (!(typeof bo === "function" && bo() && bo().docDe) && tg++ < 140) await new Promise(r => setTimeout(r, 150));
+		}
+		// chưa có bộ đọc đề thì KHÔNG vào thi (đề sẽ trắng, tính giờ và mất lượt oan)
+		if (!(typeof bo === "function" && bo() && bo().docDe)) {
+			ov.innerHTML = '<div class="thiTop">' + thuongHieu(room) + '</div><div class="thiBoc"><div class="thiDN"><h1 style="font-size:17px">Chưa tải được đề thi</h1><div class="canhBao">Bài thi chưa bắt đầu, bạn không bị tính giờ hay mất lượt. Kiểm tra mạng rồi bấm Thử lại; vẫn lỗi thì báo giáo viên.</div><button class="vao" id="thiThuLai">Thử lại</button></div></div>';
+			document.getElementById("thiThuLai").addEventListener("click", batDau);
+			return;
 		}
 		const nhom = chuanBiDe();
 		const tongCau = nhom.reduce((s, g) => s + g.length, 0);
@@ -10304,7 +10311,7 @@ async function thiChay(ma) {
 		window.scrollTo(0, 0);
 	}
 
-	const xongCau = a => !!(a && (a.loai === "ds" ? a.val.every(v => v) : a.loai === "tl" ? false : a.val !== "" && a.val != null));
+	const xongCau = a => !!(a && (a.loai === "ds" ? a.val.length > 0 && a.val.every(v => v) : a.loai === "tl" ? false : a.val !== "" && a.val != null));
 	const soDaLam = () => DA.filter(xongCau).length;
 	function capNhatTien() {
 		const n = soDaLam(), t = CAU.length, d = document.getElementById("thiDem"), b = document.getElementById("thiTien");
@@ -10364,7 +10371,7 @@ async function thiChay(ma) {
 		CAU.forEach((c, i) => {
 			const a = DA[i] || {};
 			if (c.loai === "tn") { n1++; const key = c.dung.indexOf(true); const ok = a.val === key && key >= 0; if (ok) d1 += td.tn; ct.push({ i, loai: "tn", ok }); }
-			else if (c.loai === "ds") { n2++; let dung = 0; for (let k = 0; k < 4; k++) { const hs = a.val && a.val[k] === "D"; if (hs === !!c.dung[k]) dung++; } const dd = kmDiemDS(td, dung); d2 += dd; ct.push({ i, loai: "ds", dung, diem: dd }); }
+			else if (c.loai === "ds") { n2++; let dung = 0; for (let k = 0; k < 4; k++) { const v = a.val && a.val[k]; if (v && k < c.dung.length && (v === "D") === !!c.dung[k]) dung++; } /* ý bỏ trống không được điểm */ const dd = kmDiemDS(td, dung); d2 += dd; ct.push({ i, loai: "ds", dung, diem: dd }); }
 			else if (c.loai === "tln") { n3++; const ok = soSanh(a.val, c.dapSo); if (ok) d3 += td.tln; ct.push({ i, loai: "tln", ok }); }
 			else ct.push({ i, loai: "tl" });
 		});
