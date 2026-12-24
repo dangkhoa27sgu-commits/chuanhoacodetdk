@@ -10156,11 +10156,11 @@ async function thiChay(ma) {
 
 	// ---- overlay ----
 	const ov = el("div"); ov.id = "thiOverlay"; document.body.appendChild(ov);
-	document.title = "Thi Online";
+	document.title = "K-Exam";
 	// Thương hiệu: GV có điền thông tin → góc trái là GV, cụm KMath.edu xuống dưới khung "Đang giám sát"; GV bỏ trống → cụm KMath.edu ở góc trái
 	
 	const coGV = t => !!(t && (t.ten1 || t.ten2 || t.logo || t.lienHe));
-	const khoiWeb = () => '<div class="logo web"><img src="' + LOGO_WEB + '" alt="KMath"></div><div class="th"><b class="kmw">KMath<i>.edu</i></b><span class="kms"><em></em>HỆ THỐNG THI ONLINE</span></div>';
+	const khoiWeb = () => '<div class="logo web"><img src="' + LOGO_WEB + '" alt="K-Exam"></div><div class="th"><b class="kmw">K-<i>Exam</i></b><span class="kms"><em></em>HỆ THỐNG THI ONLINE</span></div>';
 	const thuongHieu = r => {
 		const t = (r && r.thuongHieu) || {};
 		if (!coGV(t)) return khoiWeb();
