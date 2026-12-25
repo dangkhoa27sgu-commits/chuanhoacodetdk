@@ -413,6 +413,23 @@ function htmlKiem(r) {
 			: '<span class="the on">✓ ' + r.tong + " hình đều vẽ được · " + daTra + " hình bị chuẩn hoá làm lỗi đã tự trả về code gốc</span>")
 		+ '<ul class="ds kiemDs">' + ket.map(k => '<li><span class="ma">Hình #' + (k.i + 1) + "</span>" + dong(k) + "<span>" + moTa(k) + (k.mo ? ' <code class="moHinh">' + esc(k.mo) + "</code>" : "") + "</span></li>").join("") + "</ul>");
 }
+// 21.0: biên dịch thử ngầm từng câu; câu nào chuẩn hoá làm hỏng thì bộ luật tự làm lại nhẹ tay hơn hoặc trả bản gốc
+let luotNgam = 0;
+const coNgam = code => boMay && typeof boMay.chuanHoaVaKiem === "function" && /\\begin\{(?:ex|bt|vd)\}/.test(code);
+function htmlNgam(r) {
+	const kiem = r.soCau - r.khongKiem, dsC = ds => ds.slice(0, 12).join(", ") + (ds.length > 12 ? "…" : "");
+	return (r.gocLoi.length ? '<span class="the canh">⚠ Biên dịch thử: ' + r.dat + "/" + kiem + " câu đạt</span>" : '<span class="the on">✓ Biên dịch thử: ' + r.dat + "/" + kiem + " câu đạt, không lỗi</span>")
+		+ (r.suaLai.length ? '<span class="the sua">Câu ' + dsC(r.suaLai) + ": đã tự làm lại, giữ nguyên hình</span>" : "") + (r.giuGoc.length ? '<span class="the sua">Câu ' + dsC(r.giuGoc) + ": trả về bản gốc vì chuẩn hoá làm lỗi</span>" : "") + (r.khongKiem ? '<span class="the">' + r.khongKiem + " câu chưa kiểm được</span>" : "")
+		+ (r.gocLoi.length ? '<ul class="ds kiemDs">' + r.gocLoi.slice(0, 40).map(k => '<li><span class="ma">Câu ' + k.cau + "</span><span>bản gốc cũng báo lỗi (sai cú pháp, hoặc dùng lệnh / gói riêng mà bộ kiểm không có): " + esc(k.loi) + "</span></li>").join("") + "</ul>" : "");
+}
+async function kiemNgamChuan(src, data, tuyChon) {
+	const luot = ++luotNgam, box = $("kiemRa"); box.innerHTML = '<span class="the">⏳ Đang mở bộ biên dịch (lần đầu tải khoảng 10 MB)…</span>';
+	try {
+		const r = await boMay.chuanHoaVaKiem(src, tuyChon, { sau: data.ketQua, bao: (a, b) => { if (luot === luotNgam) box.innerHTML = '<span class="the">⏳ Đang biên dịch thử ' + a + "/" + b + " câu…</span>"; } });
+		if (luot !== luotNgam) return; if (r.khongKiem >= r.soCau) { box.innerHTML = ""; if (/\\begin\{tikzpicture\}/.test(data.ketQua)) kiemRenderChuan(); return; }
+		if (r.ketQua !== data.ketQua && $("ra").value === data.ketQua) { $("ra").value = r.ketQua; $("demRa").textContent = dem(r.ketQua); } box.innerHTML = htmlNgam(r);
+	} catch (e) { console.warn("[KMath] biên dịch thử ngầm:", e); if (luot !== luotNgam) return; box.innerHTML = '<span class="the canh">Không chạy được bộ biên dịch thử: ' + esc(e && e.message || e) + "</span>"; }
+}
 let dangKiem = false;
 async function kiemRenderChuan() {
 	if (dangKiem) return;
@@ -449,7 +466,8 @@ async function chay() {
 		veBaoCao(data);
 		$("kiemRa").innerHTML = "";
 		hien("Đã chuẩn hoá");
-		if (/\\begin\{tikzpicture\}/.test(data.ketQua)) kiemRenderChuan();      // tự kiểm hình ngay
+		if (coNgam(data.ketQua)) kiemNgamChuan(src, data, tuyChon);      // 21.0: biên dịch thử cả câu (gồm hình)
+		else if (/\\begin\{tikzpicture\}/.test(data.ketQua)) kiemRenderChuan();      // tự kiểm hình ngay
 	} catch (e) {
 		$("tomtat").innerHTML = '<span class="the canh">Máy gặp lỗi khi đọc đoạn code này. Gửi đoạn code cho quản trị viên để sửa luật.</span>';
 		return;
@@ -476,6 +494,7 @@ function taiTep(ten, noi) {
 function tenTexChuan(ten) { return ten.replace(/\.(tex|txt)$/i, "") + "_chuanhoa.tex"; }
 function theKiemNf(it) {
 	if (it.kiemTt) return '<span class="the">' + esc(it.kiemTt) + "</span>";
+	if (it.ngam) return htmlNgam(Object.assign({}, it.ngam, { gocLoi: [] })) .replace("không lỗi", it.ngam.gocLoi.length ? it.ngam.gocLoi.length + " câu bản gốc đã lỗi sẵn" : "không lỗi");
 	const k = it.kiem; if (!k) return "";
 	if (!k.tong) return '<span class="the on">Không có hình TikZ</span>';
 	const tra = k.ket.filter(x => x.tra === "goc").length, con = k.ket.length - tra;
@@ -496,8 +515,15 @@ function veNf() {
 }
 let nfDangKiem = false, nfDung = false;
 async function kiemHinhNhieu() {
-	const ds = nfKq.filter(it => !it.loi && /\\begin\{tikzpicture\}/.test(it.ketQua));
-	nfKq.forEach(it => { if (!it.loi && !ds.includes(it)) it.kiem = { moi: it.ketQua, ket: [], tong: 0 }; });
+	const ngam = nfKq.filter(it => !it.loi && coNgam(it.ketQua));
+	if (ngam.length) {
+		nfDangKiem = true; nfDung = false; $("nutDungNf").hidden = false; $("nutTaiHet").disabled = true; ngam.forEach(it => it.kiemTt = "Chờ biên dịch thử…"); veNf();
+		try { for (let f = 0; f < ngam.length; f++) { const it = ngam[f]; if (nfDung) { it.kiemTt = "Đã dừng, chưa biên dịch thử"; continue; } it.kiemTt = "⏳ File " + (f + 1) + "/" + ngam.length + " · đang biên dịch thử…"; veNf();
+			try { const r = await boMay.chuanHoaVaKiem(it.goc, layTuyChonChuan(), { sau: it.ketQua, bao: (a, b) => { it.kiemTt = "⏳ File " + (f + 1) + "/" + ngam.length + " · biên dịch thử " + a + "/" + b + " câu"; veNf(); } }); if (r.khongKiem < r.soCau) { it.ketQua = r.ketQua; it.ngam = r; } it.kiemTt = ""; } catch (e) { console.warn("[KMath] biên dịch thử ngầm:", e); it.kiemTt = ""; } veNf(); } }
+		finally { nfDangKiem = false; $("nutDungNf").hidden = true; $("nutTaiHet").disabled = false; veNf(); }
+	}
+	const ds = nfKq.filter(it => !it.loi && !it.ngam && !/^Đã dừng/.test(it.kiemTt || "") && /\\begin\{tikzpicture\}/.test(it.ketQua));
+	nfKq.forEach(it => { if (!it.loi && !it.ngam && !it.kiemTt && !ds.includes(it)) it.kiem = { moi: it.ketQua, ket: [], tong: 0 }; });
 	if (!ds.length) { veNf(); return; }
 	if (!boMay || typeof boMay.veTikz !== "function") { ds.forEach(it => it.kiemTt = "Bộ render hình chưa sẵn sàng, chưa kiểm hình"); veNf(); return; }
 	nfDangKiem = true; nfDung = false; $("nutDungNf").hidden = false; $("nutTaiHet").disabled = true;
@@ -539,11 +565,13 @@ $("chuanNap").addEventListener("change", async e => {
 		veNf();
 		await new Promise(r => setTimeout(r, 0));
 	}
-	hien("Đã chuẩn hoá " + nfKq.length + " file · đang render kiểm hình từng file…");
+	hien("Đã chuẩn hoá " + nfKq.length + " file · đang biên dịch thử từng file…");
 	await kiemHinhNhieu();
 	const tra = nfKq.reduce((a, it) => a + (it.kiem ? it.kiem.ket.filter(x => x.tra === "goc").length : 0), 0),
 		hong = nfKq.reduce((a, it) => a + (it.kiem ? it.kiem.ket.filter(x => x.tra !== "goc").length : 0), 0);
-	hien("Đã chuẩn hoá " + nfKq.length + " file" + (tra ? " · " + tra + " hình đã trả về code gốc" : "") + (hong ? " · " + hong + " hình không vẽ được" : " · mọi hình đều vẽ được"));
+	const lam = nfKq.reduce((a, it) => a + (it.ngam ? it.ngam.suaLai.length + it.ngam.giuGoc.length : 0), 0), cauLoi = nfKq.reduce((a, it) => a + (it.ngam ? it.ngam.gocLoi.length : 0), 0);
+	if (nfKq.some(it => it.ngam)) hien("Đã chuẩn hoá " + nfKq.length + " file" + (lam ? " · " + lam + " câu được làm lại hoặc trả về bản gốc" : "") + (cauLoi ? " · " + cauLoi + " câu bản gốc đã lỗi sẵn" : " · mọi câu biên dịch thử đều đạt"));
+	else hien("Đã chuẩn hoá " + nfKq.length + " file" + (tra ? " · " + tra + " hình đã trả về code gốc" : "") + (hong ? " · " + hong + " hình không vẽ được" : " · mọi hình đều vẽ được"));
 });
 $("nfDs").addEventListener("click", async e => {
 	const xem = e.target.closest("button[data-xem]"), tai = e.target.closest("button[data-tai]");
@@ -554,7 +582,7 @@ $("nfDs").addEventListener("click", async e => {
 		$("demVao").textContent = dem(it.goc);
 		$("demRa").textContent = dem(it.ketQua);
 		veBaoCao(it.r);
-		$("kiemRa").innerHTML = it.kiem ? htmlKiem(it.kiem) : (it.kiemTt ? '<span class="the">' + esc(it.kiemTt) + "</span>" : "");
+		luotNgam++; $("kiemRa").innerHTML = it.ngam ? htmlNgam(it.ngam) : it.kiem ? htmlKiem(it.kiem) : (it.kiemTt ? '<span class="the">' + esc(it.kiemTt) + "</span>" : "");
 		$("tabChuan").scrollIntoView({ behavior: "smooth", block: "start" });
 	}
 	if (tai) {
