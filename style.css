@@ -3172,3 +3172,38 @@ select option,select optgroup{background:#0F172A!important;color:#E2E8F0!importa
 #toTKLop .ktDe b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #toTKLop .ktDe.co{border-style:solid;border-color:rgba(47,207,143,.35);background:rgba(47,207,143,.08);color:var(--chu,#e6edf7)}
 #toTKLop .ktDe em{font-style:normal;font-weight:800;color:var(--luc,#2fcf8f);white-space:nowrap}
+
+/* 21.1: chuyển đổi không cần khoá — đầu trang có trạng thái bộ đọc, cách đọc, thẻ hướng dẫn khi bộ đọc chưa mở */
+#tabPdfTex > .cdO { grid-template-columns: minmax(0, 1fr); }
+.cdDau { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; }
+.cdDau .moTa { margin-top: 3px; }
+.chipAI .tenAI { font-weight: 400; }
+.cdO .loaiTL { margin: 0; }
+.cdO .loaiThe > span { height: 100%; align-content: center; }
+.cachDoc .loaiTLHang.bon { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.loaiThe[hidden] { display: none; }
+.cachGhi { margin: 0; font-size: 12.5px; color: var(--phu); }
+.canMay { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--vang); border-radius: 10px; background: var(--vangnhat); color: var(--chu); }
+.canMay[hidden] { display: none; }
+.canMay b { font-weight: 600; }
+.canMay .cmChu > b { font-size: 14px; }
+.canMay p { margin: 4px 0 0; font-size: 13px; max-width: 80ch; }
+.banDieuKhien .canMay { margin-block: 4px; }
+.wCachNhan select { font: inherit; }
+.mayTT { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; padding: 12px 14px; border: 1px solid var(--vien); border-radius: 10px; background: var(--code); }
+.mayTTChu { position: relative; flex: 1 1 260px; display: grid; gap: 2px; padding-left: 20px; font-size: 12.5px; color: var(--phu); }
+.mayTTChu b { font-size: 13.5px; font-weight: 600; color: var(--chu); }
+.mayTTChu::before { content: ""; position: absolute; left: 2px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--vang); }
+.mayTTChu[data-tt="chay"]::before { background: var(--xanh); }
+.mayTTChu[data-tt="tat"]::before { background: var(--do); }
+.cachKhac { border: 1px solid var(--vien); border-radius: 10px; }
+.cachKhac > summary { cursor: pointer; padding: 12px 14px; font-size: 13.5px; font-weight: 600; }
+.cachKhac > summary small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--phu); }
+.cachKhacThan { display: grid; gap: 14px; padding: 4px 14px 14px; }
+.veTikz { border-top: 1px solid var(--vien); padding-top: 10px; font-size: 13px; }
+.veTikz summary { cursor: pointer; font-weight: 600; }
+.veTikz summary small { font-weight: 400; color: var(--phu); margin-left: 6px; }
+.veTikz p { margin: 8px 0; color: var(--phu); font-size: 12.5px; }
+.veTikz .nut { margin-top: 8px; }
+@media (max-width: 560px) { .cachDoc .loaiTLHang, .cdO .loaiThe > span { height: 100%; align-content: center; }
+.cachDoc .loaiTLHang.bon { grid-template-columns: minmax(0, 1fr); } .cachDoc .loaiThe > span { text-align: left; } .cachDoc .loaiThe small { display: block; } .canMay .nut { flex: 1 1 100%; } }

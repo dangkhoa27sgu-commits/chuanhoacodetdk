@@ -8,7 +8,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 <title>KMath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="style.css?v=20261208m">
+<link rel="stylesheet" href="style.css?v=20261225e">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
 <link rel="stylesheet" href="suapdf.css?v=20261216a">
 
@@ -265,21 +265,21 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 <!-- TAB: PDF -> LaTeX -->
 <section class="manTab" id="tabPdfTex" role="tabpanel" aria-labelledby="nutTabPdfTex" hidden>
 	<div class="cdO">
-		<h2>PDF/Ảnh → LaTeX</h2>
+		<div class="cdDau"><div><h2>PDF/Ảnh → LaTeX</h2><p class="moTa">Không cần khoá API. Hình vẽ, đồ thị, bảng biến thiên được cắt đúng ảnh gốc.</p></div><button class="chipAI" id="ptMay" type="button" data-tt="chua" aria-haspopup="dialog"><span class="cham" aria-hidden="true"></span><span class="tenAI" id="ptMayTen"><b>Bộ đọc trên máy</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
 		<div class="loaiTL" role="radiogroup" aria-label="Loại tài liệu"><span class="loaiTLNhan">Loại tài liệu</span><div class="loaiTLHang"><label class="loaiThe"><input type="radio" name="ptLoaiTL" value="dethi" checked><span><b>Đề thi</b><small>Trắc nghiệm, Đúng/Sai, Trả lời ngắn</small></span></label><label class="loaiThe"><input type="radio" name="ptLoaiTL" value="decuong"><span><b>Đề cương</b><small>Chương, bài, lý thuyết, dạng, ví dụ</small></span></label><label class="loaiThe"><input type="radio" name="ptLoaiTL" value="vanban"><span><b>Văn bản</b><small>Giáo trình, báo cáo, luận văn</small></span></label></div></div>
 		<label class="cdTha" id="thaPdfTex">
 			<b>Chọn, kéo thả file PDF / ảnh vào đây — hoặc dán ảnh (Ctrl+V)</b>
-			<span id="tenPdfTex">PDF xuất từ LaTeX / Word đọc trực tiếp; PDF scan, ảnh chụp đọc bằng bộ đọc trên máy (không cần khoá) hoặc AI</span>
+			<span id="tenPdfTex">PDF xuất từ Word, LaTeX, bản scan hoặc ảnh chụp. Nhiều ảnh được ghép thành nhiều trang.</span>
 			<input type="file" id="pdfTex" accept="application/pdf,.pdf,image/*" multiple>
 		</label>
+		<div class="loaiTL cachDoc" role="radiogroup" aria-label="Cách đọc"><span class="loaiTLNhan">Cách đọc</span><div class="loaiTLHang" id="ptCachHang"><label class="loaiThe"><input type="radio" name="ptCach" value="tudong" checked><span><b>Tự động</b><small>Nên dùng</small></span></label><label class="loaiThe"><input type="radio" name="ptCach" value="may"><span><b>Bộ đọc trên máy</b><small>Đọc được cả bản scan, ảnh</small></span></label><label class="loaiThe"><input type="radio" name="ptCach" value="nhanh"><span><b>Đọc nhanh lớp chữ</b><small>Không cần cài gì</small></span></label><label class="loaiThe" id="ptCachAI" hidden><input type="radio" name="ptCach" value="ai"><span><b>Dịch vụ AI</b><small id="ptCachAITen"></small></span></label></div><p class="cachGhi" id="ptCachGhi"></p></div>
+		<div class="canMay" id="ptCanMay" role="alert" hidden></div>
 		<div class="cdHang">
 			<label title="Làm trắng nền và watermark màu nhạt trên ảnh, trang scan trước khi nhận dạng và cắt hình"><input type="checkbox" id="lamSachTex" checked> Làm sạch nền / watermark</label>
-			<label>Trang scan <select id="ptScan"><option value="ai">Đọc theo cấu hình AI</option><option value="khong">Bỏ qua</option></select></label>
-			<label title="Trang do AI đọc: bảng biến thiên, bảng xét dấu được viết lại bằng tkz-tab thay vì cắt ảnh. Đồ thị, hình hình học vẫn cắt ảnh."><input type="checkbox" id="ptVeBang"> BBT / bảng xét dấu → tkz-tab</label>
+			<label id="ptVeBangNhan" hidden title="Trang do AI đọc: bảng biến thiên, bảng xét dấu được viết lại bằng tkz-tab thay vì cắt ảnh. Đồ thị, hình hình học vẫn cắt ảnh."><input type="checkbox" id="ptVeBang"> BBT / bảng xét dấu → tkz-tab</label>
 			<label id="ptDotNhan" hidden title="PDF dài hơn 30 trang được chia đợt 10 trang. Các đợt đã làm của cùng một file được nối lại (lời giải ở đợt sau vẫn ghép vào câu ở đợt trước).">Chia đợt <select id="ptDot"></select></label>
-			<button class="nut nutCauHinh" id="ptCauHinh" type="button">Cấu hình AI</button>
 			<button class="nut chinh" id="nutPdfTex" type="button">Chuyển sang LaTeX</button>
-			<button class="nut" id="ptXoaNho" type="button" title="Xoá kết quả AI đã nhớ theo trang, các nhịp AI web đã dán, các đợt đã chuyển và kết quả hiện tại — lần bấm Chuyển sau sẽ chuyển lại toàn bộ file PDF">Xóa bộ nhớ tạm</button>
+			<button class="nut" id="ptXoaNho" type="button" title="Xoá các trang đã đọc, các đợt đã chuyển và kết quả hiện tại — lần bấm Chuyển sau sẽ đọc lại toàn bộ file PDF">Xóa bộ nhớ tạm</button>
 		</div>
 		<div class="cdTrangThai" id="ttPdfTex" role="status"></div>
 		<div class="ptDoiChieu" id="ptDoiChieu" hidden>
@@ -288,7 +288,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 			<div class="cdHang ptDCLai">
 				<label>Chuyển lại từ trang <input type="number" id="ptLaiTu" min="1" step="1" inputmode="numeric"></label>
 				<label>đến trang <input type="number" id="ptLaiDen" min="1" step="1" inputmode="numeric"></label>
-				<button class="nut chinh" id="ptChuyenLai" type="button" title="Đọc lại bằng AI chỉ các trang này (không dùng kết quả đã nhớ), giữ nguyên các trang khác rồi ghép lại thành bản hoàn chỉnh">Chuyển lại khoảng trang</button>
+				<button class="nut chinh" id="ptChuyenLai" type="button" title="Đọc lại chỉ các trang này (không dùng kết quả đã nhớ), giữ nguyên các trang khác rồi ghép lại thành bản hoàn chỉnh">Chuyển lại khoảng trang</button>
 				<button class="nut" id="ptDCLai" type="button">Đối chiếu lại</button>
 			</div>
 			<p class="ptDCGhi" id="ptDCGhi"></p>
@@ -336,7 +336,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 			<h2>PDF/Ảnh → Word <small>Công thức MathType hoặc Equation · hình cắt từ PDF · đúng mẫu trắc nghiệm, đúng sai, trả lời ngắn</small></h2>
 			<button class="chipAI" id="chipAI" type="button" data-tt="chua" aria-haspopup="dialog">
 				<span class="cham" aria-hidden="true"></span>
-				<span class="tenAI" id="chipAITen">Chưa cấu hình AI</span>
+				<span class="tenAI" id="chipAITen"><b>Bộ đọc trên máy</b></span>
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
 			</button>
 		</div>
@@ -345,7 +345,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 				<label class="thaTep" id="thaWord">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6"/><path d="m9.5 14.5 2.5-2.5 2.5 2.5"/></svg>
 					<b>Chọn, kéo thả file đề PDF / ảnh — hoặc dán ảnh (Ctrl+V)</b>
-					<span>PDF xuất từ Word, LaTeX đọc trực tiếp. PDF scan, ảnh chụp đọc bằng bộ đọc trên máy (không cần khoá) hoặc AI. Nhiều ảnh được ghép thành nhiều trang.</span>
+					<span>PDF xuất từ Word, LaTeX, bản scan hoặc ảnh chụp. Không cần khoá API. Nhiều ảnh được ghép thành nhiều trang.</span>
 					<input type="file" id="pdfWord" accept="application/pdf,.pdf,image/*" multiple>
 				</label>
 				<div class="daiDau" id="daiDau" hidden>
@@ -358,7 +358,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 						<button type="button" data-loc="tat">Tất cả</button>
 						<button type="button" data-loc="scan">Chỉ trang scan</button>
 						<button type="button" data-loc="bo">Bỏ chọn</button>
-						<button type="button" id="epAIW" aria-pressed="false" title="Đọc mọi trang đang chọn bằng AI, kể cả trang có lớp chữ — dùng khi lớp chữ của PDF bị lỗi phông hoặc sai mã">Ép đọc bằng AI</button>
+						<button type="button" id="epAIW" hidden aria-pressed="false" title="Đọc mọi trang đang chọn bằng dịch vụ AI, kể cả trang có lớp chữ — dùng khi lớp chữ của PDF bị lỗi phông hoặc sai mã">Đọc mọi trang bằng AI</button>
 					</div>
 				</div>
 				<ol class="dsTrang" id="dsTrang" aria-label="Trang PDF — bấm để chọn hoặc bỏ chọn" hidden></ol>
@@ -377,7 +377,9 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 						<div class="hangTD"><span class="chuTD" id="chuTD" role="status"></span><span class="dongHo" id="dongHo" aria-label="Thời gian đã chạy"></span></div>
 					</div>
 					<div class="tongKet" id="tongKet" hidden></div>
+					<div class="canMay" id="wCanMay" role="alert" hidden></div>
 					<div class="dinhDang" aria-label="Định dạng file Word">
+						<label class="wCachNhan">Cách đọc <select id="wCach"><option value="tudong">Tự động</option><option value="may">Bộ đọc trên máy</option><option value="nhanh">Đọc nhanh lớp chữ</option></select></label>
 						<span class="manhGhep" role="group" aria-label="Dạng công thức">
 							<button type="button" id="ctMT" aria-pressed="true" title="Mỗi công thức là một đối tượng MathType — nháy đúp để sửa trong MathType">MathType</button>
 							<button type="button" id="ctOmml" aria-pressed="false" title="Công thức là Equation có sẵn của Word">Equation</button>
@@ -524,7 +526,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 <section class="manTab" id="tabWordTex" role="tabpanel" aria-labelledby="nutTabWordTex" hidden>
 	<div class="xuong">
 		<div class="xuongDau">
-			<h2>Word → LaTeX <small>File .docx sang đề ex_test · công thức MathType / Equation · bảng biến thiên, hình học phẳng → TikZ · đồ thị, hình thực tế → chèn ảnh · tải .zip</small></h2>
+			<h2>Word → LaTeX <small>File .docx sang đề ex_test · công thức MathType / Equation · hình, đồ thị, bảng biến thiên chèn đúng ảnh gốc · tải .zip</small></h2>
 		</div>
 		<div class="xuongThan">
 			<aside class="khoi dai" aria-label="File Word nguồn">
@@ -536,9 +538,12 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 				</label>
 				<div class="hinhKem">
 					<h3>Hình trong đề</h3>
-					<p class="ttHinh" id="ttHinhWL"><b>Bảng biến thiên, bảng xét dấu, hình học phẳng, bảng số liệu</b>: AI chuyển sang TikZ/LaTeX. <b>Đồ thị, biểu đồ, hình không gian, hình thực tế</b>: cắt đúng ảnh trong Word, chèn bằng <code>\includegraphics</code> đúng câu, đúng kích thước. Tải về file <b>.zip</b> gồm <code>main.tex</code> và thư mục <code>hinh/</code>.</p>
-					<label class="bat"><input type="checkbox" id="wlAI" checked> Dùng AI để nhận loại hình và viết TikZ</label>
-					<button class="nut rong" id="wlCauHinh" type="button">Cấu hình AI</button>
+					<p class="ttHinh" id="ttHinhWL">Hình, đồ thị, bảng biến thiên được lấy <b>đúng ảnh gốc trong file Word</b>, chèn bằng <code>\includegraphics</code> đúng câu, đúng kích thước. Bảng số liệu gõ trong Word thành bảng LaTeX. File tải về dạng <b>.zip</b> gồm <code>main.tex</code> và thư mục <code>hinh/</code>. Không cần khoá API.</p>
+					<details class="veTikz"><summary>Vẽ lại hình bằng TikZ <small id="wlTikzTT">đang tắt</small></summary>
+						<p>Tuỳ chọn, cần dịch vụ AI của riêng bạn (Gemini có khoá miễn phí). AI viết lại bảng biến thiên, hình học phẳng thành code TikZ; phải đọc soát lại vì AI có thể vẽ sai.</p>
+						<label class="bat"><input type="checkbox" id="wlAI"> Bật vẽ lại bằng TikZ</label>
+						<button class="nut rong" id="wlCauHinh" type="button">Chọn dịch vụ AI</button>
+					</details>
 					<div hidden>
 						<select id="wlMucHinh"><option value="nhanh">Nhanh</option></select>
 						<select id="wlHinhKhac"><option value="anh">anh</option></select>
@@ -1989,31 +1994,29 @@ Lớp: ...</textarea></div>
 <dialog class="hopAI" id="hopAI" aria-labelledby="hopAITieuDe">
 	<form method="dialog" id="formAI">
 		<div class="dauHop">
-			<div><h2 id="hopAITieuDe">Cách đọc PDF, ảnh chụp</h2><p>Chọn <b>Bộ đọc trên máy</b> để không cần khoá API. Các lựa chọn còn lại chỉ dùng cho trang scan, ảnh chụp; PDF xuất từ Word, LaTeX đọc trực tiếp.</p></div>
+			<div><h2 id="hopAITieuDe">Bộ đọc trên máy</h2><p>Đọc chữ và công thức trong PDF, bản scan, ảnh chụp ngay trên máy Windows của bạn. Không cần khoá API, không giới hạn lượt, đề không gửi ra ngoài.</p></div>
 			<button class="dong" type="button" id="dongAI" aria-label="Đóng">×</button>
 		</div>
 		<div class="thanHop">
+			<div class="mayTT"><div class="mayTTChu" id="ttMay" role="status" data-tt="chua"></div><button class="nut" type="button" id="ktMay">Kiểm tra lại</button></div>
+			<details class="huongDan" id="hdMay" open>
+				<summary><span>Cài một lần rồi dùng mãi</span><small>Windows 10/11 · RAM 16 GB · trống 5 GB · tải khoảng 1,5–1,8 GB</small></summary>
+				<ol class="buocDai">
+					<li><div><b>Tải tệp cài đặt</b><p><a class="nutMo" href="bo-doc/cai-bo-doc.bat" download>Tải cai-bo-doc.bat</a></p></div></li>
+					<li><div><b>Nhấp đúp tệp vừa tải</b><p>Windows cảnh báo thì bấm <span class="giaNut">More info</span> → <span class="giaNut">Run anyway</span>. Chương trình tự nhận card đồ hoạ, tải mô hình phù hợp và tạo biểu tượng <b>KMath - Bo doc tren may</b> ngoài màn hình.</p></div></li>
+					<li><div><b>Mỗi lần dùng</b><p>Mở biểu tượng đó, để cửa sổ chạy rồi quay lại đây. Dùng xong đóng cửa sổ là tắt.</p></div></li>
+				</ol>
+				<p class="luuY">Tốc độ đo trên máy Intel Core Ultra (Arc 140V): khoảng 10 giây một trang với card đồ hoạ, 40 giây một trang khi chỉ có CPU. Kết quả vẫn cần đọc soát.</p>
+			</details>
+			<details class="cachKhac" id="cachKhac">
+				<summary><span>Dịch vụ AI</span><small>Không bắt buộc. Dùng khi máy không cài được bộ đọc (iPad, Mac) hoặc muốn AI vẽ lại hình bằng TikZ.</small></summary>
+				<div class="cachKhacThan">
+			<label class="chonAI"><input type="checkbox" id="aiDocPdf"> <span><b>Dùng dịch vụ này để đọc PDF, ảnh</b> thay cho bộ đọc trên máy. Trang đề sẽ được gửi ra ngoài.</span></label>
 			<div class="nguonAI" role="radiogroup" aria-label="Dịch vụ AI">
-				<label><input type="radio" name="nguonAI" value="may"><b>Bộ đọc trên máy</b><span>Không cần khoá · chạy trên máy tính của bạn</span></label>
 				<label><input type="radio" name="nguonAI" value="gemini"><b>Google Gemini</b><span>Khoá miễn phí của bạn</span></label>
 				<label><input type="radio" name="nguonAI" value="web"><b>AI web miễn phí</b><span>Không cần khoá · tự dán sang Gemini/ChatGPT…</span></label>
 				<label id="nhanClaude"><input type="radio" name="nguonAI" value="claude"><b>Claude</b><span id="moTaClaude">Tài khoản Claude, không cần khoá</span></label>
-				<label><input type="radio" name="nguonAI" value="tesseract"><b>Không dùng AI</b><span>Tesseract · chỉ đọc chữ</span></label>
-			</div>
-
-			<div class="phanAI" data-nguon="may" hidden>
-				<p class="ghiChuAI">Đọc chữ và công thức ngay trên máy tính Windows của bạn: không cần khoá, không giới hạn lượt, đề không gửi ra ngoài. Hình vẽ, đồ thị, bảng biến thiên được cắt nguyên ảnh gốc. Dùng cho <b>đề thi</b>; đề cương, văn bản vẫn cần Gemini hoặc AI web.</p>
-				<details class="huongDan" id="hdMay" open>
-					<summary><span>Cài một lần (tải khoảng 1,5–1,8 GB)</span><small>Windows 10/11, còn trống 5 GB ổ đĩa, RAM 16 GB</small></summary>
-					<ol class="buocDai">
-						<li><div><b>Tải tệp cài đặt</b><p><a class="nutMo" href="bo-doc/cai-bo-doc.bat" download>Tải cai-bo-doc.bat</a></p></div></li>
-						<li><div><b>Nhấp đúp tệp vừa tải</b><p>Windows cảnh báo thì bấm <span class="giaNut">More info</span> → <span class="giaNut">Run anyway</span>. Chương trình tự nhận card đồ hoạ, tải mô hình phù hợp và tạo biểu tượng <b>KMath - Bo doc tren may</b> ngoài màn hình.</p></div></li>
-						<li><div><b>Mỗi lần dùng</b><p>Mở biểu tượng đó, để cửa sổ chạy rồi quay lại đây. Dùng xong đóng cửa sổ là tắt.</p></div></li>
-					</ol>
-				</details>
-				<div class="hangNutKhoa"><button class="nut" type="button" id="ktMay">Kiểm tra kết nối</button></div>
-				<div class="ttKhoa" id="ttMay" role="status"></div>
-				<p class="ghiChuAI">Tốc độ đo trên máy Intel Core Ultra (Arc 140V): khoảng <b>10 giây/trang</b> khi dùng card đồ hoạ, <b>36 giây/trang</b> khi chỉ dùng CPU. Kết quả vẫn cần đọc soát.</p>
+				<label><input type="radio" name="nguonAI" value="tesseract"><b>Tesseract</b><span>Chỉ đọc chữ, không có công thức</span></label>
 			</div>
 
 			<div class="phanAI" data-nguon="gemini">
@@ -2024,7 +2027,7 @@ Lớp: ...</textarea></div>
 						<li><div><b>Đăng nhập bằng Gmail</b><p>Lần đầu vào, Google hỏi đồng ý điều khoản: tích ô đồng ý rồi bấm <span class="giaNut">Continue</span>.</p></div></li>
 						<li><div><b>Tạo khoá</b><p>Bấm nút <span class="giaNut xanh">+ Create API key</span> ở góc trên bên phải. Nếu Google hỏi chọn dự án (project), chọn dự án có sẵn hoặc tạo dự án mới với tên bất kì.</p></div></li>
 						<li><div><b>Sao chép khoá</b><p>Khoá hiện ra có dạng <span class="giaKhoa">AIzaSy…<i aria-hidden="true">⧉</i></span> — bấm biểu tượng sao chép bên cạnh.</p></div></li>
-						<li><div><b>Dán vào đây rồi kiểm tra</b><p>Bấm vào ô <b>Khoá API</b> bên dưới, dán (<kbd>Ctrl</kbd>+<kbd>V</kbd>; điện thoại: giữ ngón tay → Dán), bấm <span class="giaNut">Kiểm tra khoá</span>. Thấy dòng ✓ màu xanh là xong, bấm <span class="giaNut vang">Lưu cấu hình</span>.</p></div></li>
+						<li><div><b>Dán vào đây rồi kiểm tra</b><p>Bấm vào ô <b>Khoá API</b> bên dưới, dán (<kbd>Ctrl</kbd>+<kbd>V</kbd>; điện thoại: giữ ngón tay → Dán), bấm <span class="giaNut">Kiểm tra khoá</span>. Thấy dòng ✓ màu xanh là xong, bấm <span class="giaNut vang">Xong</span>.</p></div></li>
 					</ol>
 					<p class="luuY">Khoá miễn phí, không cần thẻ ngân hàng. Không gửi khoá cho người khác. Hết lượt trong ngày thì chờ 14–15 giờ chiều để Google cấp lại lượt, hoặc tạo khoá bằng một Gmail khác.</p>
 				</details>
@@ -2063,9 +2066,11 @@ Lớp: ...</textarea></div>
 				<label class="truong" id="nhanSongSong">Số lượt chạy cùng lúc (mỗi khoá)<select id="songSongAI"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
 				<label class="chonAI"><input type="checkbox" id="aiTikz" checked> <span>AI <b>tự vẽ TikZ thuần</b> cho hình toán chuẩn (bảng biến thiên/xét dấu, đồ thị hàm số đơn giản, hình chóp/lăng trụ/hộp) ngay trong câu; chỉ cắt ảnh hình thực tế.</span></label>
 			</div>
+				</div>
+			</details>
 		</div>
 		<div class="chanHop">
-			<button class="nut chinh" type="submit" id="luuAI">Lưu cấu hình</button>
+			<button class="nut chinh" type="submit" id="luuAI">Xong</button>
 		</div>
 	</form>
 </dialog>
@@ -2119,7 +2124,7 @@ Lớp: ...</textarea></div>
 <script src="casio.js?v=20261119"></script>
 <script src="kpado.js?v=20261119"></script>
 <script src="core.js?v=20261119"></script>
-<script type="module" src="core-firebase.js?v=20261225d"></script>
+<script type="module" src="core-firebase.js?v=20261225e"></script>
 <script src="shape3d-engine.js?v=20261120f"></script>
 <script src="shape3d-catalog.js?v=20261120f"></script>
 <script src="shape3d.js?v=20261120e"></script>
@@ -2127,13 +2132,13 @@ Lớp: ...</textarea></div>
 <script src="tronde-mau.js?v=20261124u"></script>
 <script src="tronde-goi.js?v=20261124u"></script>
 <script src="prompt-ai.js?v=20261206c"></script>
-<script src="tai-lieu.js?v=20261202d"></script>
-<script src="doi-chieu.js?v=20261206c"></script>
+<script src="tai-lieu.js?v=20261225e"></script>
+<script src="doi-chieu.js?v=20261225e"></script>
 <script src="sinhde.js?v=20261208m"></script>
 <script src="matran.js?v=20261208m"></script>
-<script src="doc-may.js?v=20261225d"></script>
-<script src="doi-ct.js?v=20261225d"></script>
-<script src="app.js?v=20261225d"></script>
+<script src="doc-may.js?v=20261225e"></script>
+<script src="doi-ct.js?v=20261225e"></script>
+<script src="app.js?v=20261225e"></script>
 
 </body>
 </html>

@@ -271,6 +271,8 @@
 	   - "n!=…" (giai thừa rồi dấu bằng) không bị hiểu là "khác"; dấu hai chấm giữa câu văn không bị đổi thành dấu chấm. */
 	function chuanHoa(t, fn) {
 		const c = che(t), le = []; let u = c.t;
+		// 21.1: số trong \setcounter{…}{n}, \begin{multicols}{n} là tham số, không phải công thức
+		u = u.replace(/\\setcounter\s*\{[^{}]*\}\s*\{[^{}]*\}/g, x => { le.push(x); return "\\kmle{" + chu(le.length - 1) + "}"; }).replace(/(\\begin\{multicols\})(\{\d+\})/g, (_, b, x) => { le.push(x); return b + "\\kmle{" + chu(le.length - 1) + "}"; });
 		u = u.replace(/\\(?:label|ref|eqref|pageref|cite|url|href|hyperref|includegraphics|bibitem|input|setcounter)\*?(?:\s*\[[^\]]*\])?\s*\{[^{}]*\}/g, x => { le.push(x); return "\\kmle{" + chu(le.length - 1) + "}"; });
 		u = u.replace(/\\(?:chapter|section|subsection|subsubsection|paragraph)\*?(?:\s*\[[^\]]*\])?\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}/g, x => { le.push(x); return "\\kmle{" + chu(le.length - 1) + "}"; });
 		u = u.replace(/!\s*=/g, "!\uE0F1=").replace(/:(?=[ \t]|\\\\|\n|$)/gm, "\uE0F2");
@@ -395,6 +397,8 @@
 		u = suaNgatDong(u); u = ngatLoiGiai(u); u = suaNgatDong(u);
 		u = m.ve(u).replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n");
 		t = tra(u, c.ds);
+		// "(\textit{(làm tròn …)}.)" → một lớp ngoặc; "kết quả … làm tròn kết quả đến" → bỏ chữ lặp
+		t = t.replace(/\(\s*\\textit\{\(([^(){}]*)\)\}\s*(\.?)\s*\)/g, "\\textit{($1)}$2").replace(/\(\s*\\textit\{\(([^(){}]*)\)\}/g, "(\\textit{$1}").replace(/([Kk]ết quả[^.()\n]{1,40}?)làm tròn kết quả đến/g, "$1làm tròn đến");
 		return canBang(t).t.replace(/^\s+|\s+$/g, "") + "\n";
 	}
 	/* xuLi: pages [{p, vb, hinh?:[{ma,ten,rong,chuThich,y}]}] → { tex, canhBao } ; fn = hàm chuẩn hoá chung (tuỳ chọn) */

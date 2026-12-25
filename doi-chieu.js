@@ -40,13 +40,15 @@
 	const RE_PHAN = /^PH[ẦA]N\s+(IV|III|II|I|[1-4])\b/i;
 	const RE_CAU = /^C[âa]u\s+(\d{1,3})\s*[.:)]\s*(.*)$/i;
 	const RE_LG = /^(?:LỜI\s+GIẢI|HƯỚNG\s+DẪN\s+(?:GIẢI|CHẤM)|BẢNG\s+ĐÁP\s+ÁN|ĐÁP\s+ÁN(?:\s+VÀ|\s+THAM|\s*$|\s*:))/;
+	// đề cương: sang mục mới thì các câu không còn thuộc PHẦN của mục trước
+	const RE_MUC = /^(?:BÀI\s+TẬP\s+(?:TỰ\s+LUẬN|TRẮC\s+NGHIỆM|RÈN\s+LUYỆN|VẬN\s+DỤNG|TỔNG\s+HỢP)|DẠNG(?:\s+TOÁN)?\s+\d+|CHƯƠNG\s+\d+)/;
 	const LA = { "1": "I", "2": "II", "3": "III", "4": "IV" };
 
 	/* gốc → câu: [{de, phan, so, p, nd}] (nd: chữ của câu tới câu kế); dòng đầu/chân trang lặp ≥ 3 trang bị bỏ */
 	function phanTichGoc(trang) {
 		const dem = new Map();
 		trang.forEach(t => new Set(t.dong.map(l => chu(l)).filter(x => x.length >= 6)).forEach(k => dem.set(k, (dem.get(k) || 0) + 1)));
-		const lap = (k, l) => trang.length >= 4 && (dem.get(k) || 0) >= 3 && !RE_CAU.test(l) && !RE_DE.test(l) && !RE_PHAN.test(l) && !RE_LG.test(l);
+		const lap = (k, l) => trang.length >= 4 && (dem.get(k) || 0) >= 3 && !RE_CAU.test(l) && !RE_DE.test(l) && !RE_PHAN.test(l) && !RE_LG.test(l) && !RE_MUC.test(l);
 		const cau = []; let de = 0, phan = null, cho = false, lg = false, cuoi = null, coCauDe = false;
 		const moiDe = () => { de++; phan = null; lg = false; coCauDe = false; cho = false; };
 		for (const t of trang) for (const l0 of t.dong) {
@@ -59,6 +61,7 @@
 				if (!de) moiDe();
 				phan = ph; lg = false; cuoi = null; continue;
 			}
+			if (RE_MUC.test(l)) { phan = null; lg = false; cuoi = null; continue; }
 			if (RE_LG.test(l)) { lg = true; cuoi = null; continue; }
 			if (lg) continue;
 			if ((m = l.match(RE_CAU))) {
@@ -85,7 +88,7 @@
 			const b = m[3];
 			const dang = /\\choiceTF(?![A-Za-z])/.test(b) ? "TF" : /\\choice(?![A-Za-z])/.test(b) ? "TN" : /\\shortans/.test(b) ? "TLN" : "TL";
 			const than = b.replace(/\\loigiai\s*\{[\s\S]*$/, "");
-			khoi.push({ de: coDe ? de : 0, phan, dang, w: tu(sachTex(than)), i: m.index });
+			khoi.push({ de: coDe ? de : 0, phan, dang, anh: /\\includegraphics|\[\[HINH/.test(than), w: tu(sachTex(than)), i: m.index });
 		}
 		return { khoi, coDe };
 	}
@@ -113,6 +116,8 @@
 				let d = 0; for (const x of bg) if (bgKhoi[i].has(x)) d++;
 				let s = d / bg.length;
 				if (s < .7) { let u = 0; for (const x of w) if (tuKhoi[i].has(x)) u++; if (u / w.length >= .85) s = .7; }
+				// bảng số liệu được cắt thành ảnh: chữ trong bảng không có ở bản chuyển, chỉ cần khớp trọn phần trước bảng
+				if (s < .7 && T.khoi[i].anh) { let n = 0; while (n < bg.length && bgKhoi[i].has(bg[n])) n++; if (n >= 5) s = .7; }
 				if (s >= .45) cap.push({ ci, i, s: s - Math.abs(i / Math.max(1, bgKhoi.length) - ci / Math.max(1, goc.cau.length)) * .05 });   // hoà điểm: ưu tiên khối ở vị trí tương ứng
 			}
 		});
