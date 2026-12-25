@@ -339,19 +339,55 @@ a.nut { text-decoration: none; display: inline-block; }
 .dsHinhCat .ttHinh { flex: 1 1 auto; display: grid; gap: 2px; min-width: 0; font-size: 13px; }
 .dsHinhCat .ttHinh span { color: var(--phu); font-size: 12px; }
 @media (max-width: 560px) { .dsHinhCat li { flex-wrap: wrap; } .dsHinhCat .anhNho { flex-basis: 100%; } }
-dialog.hopCat { border: 1px solid var(--vien); border-radius: 12px; padding: 0; width: min(940px, calc(100vw - 32px)); max-height: calc(100vh - 32px); background: var(--mat); color: var(--chu); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .45); overflow: auto; }
+/* 21.2: hộp duyệt hình */
+dialog.hopCat { border: 1px solid var(--vien); border-radius: 12px; padding: 0; width: min(1280px, calc(100vw - 24px)); max-width: none; height: calc(100vh - 24px); height: calc(100dvh - 24px); max-height: none; background: var(--mat); color: var(--chu); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .45); overflow: hidden; }
+dialog.hopCat[open] { display: flex; flex-direction: column; }
 dialog.hopCat::backdrop { background: rgba(14, 19, 26, .55); }
-.hopCat .dauHop { padding: 14px 18px 10px; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--vien); }
+.hopCat .dauHop { padding: 10px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--vien); }
+.hopCat .dauHop > div { flex: 1 1 auto; min-width: 0; }
 .hopCat h2 { margin: 0; font-size: 16px; }
-.hopCat .dauHop p { margin: 4px 0 0; font-size: 12.5px; color: var(--phu); }
-.hopCat .dong { font: inherit; border: 0; background: none; color: var(--phu); cursor: pointer; font-size: 20px; line-height: 1; padding: 2px 6px; }
-.hangCat { display: flex; gap: 14px; align-items: center; padding: 8px 18px; font-size: 13px; }
+.hopCat .dauHop p { margin: 2px 0 0; font-size: 13px; color: var(--phu); }
+.hopCat .dong { font: inherit; border: 0; background: none; color: var(--phu); cursor: pointer; font-size: 20px; line-height: 1; padding: 6px 8px; }
+.demCat { font-size: 13px; color: var(--phu); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hangCat { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 8px 16px; font-size: 13px; }
 .hangCat select { font: inherit; color: var(--chu); background: var(--mat); border: 1px solid var(--vien); border-radius: 6px; padding: 4px 6px; }
-.coCat { color: var(--phu); }
-.vungCat { position: relative; margin: 0 18px; width: max-content; max-width: calc(100% - 36px); touch-action: none; cursor: crosshair; user-select: none; }
-.vungCat canvas { display: block; max-width: none; border: 1px solid var(--vien); }
-.khungCat { position: absolute; border: 2px solid #e5484d; background: rgba(229, 72, 77, .08); pointer-events: none; }
-.hopCat .chanHop { padding: 12px 18px 16px; display: flex; justify-content: flex-end; gap: 10px; }
+.hangCat .nut { padding: 5px 10px; font-size: 13px; }
+.nhomPhong { display: inline-flex; align-items: center; gap: 4px; }
+.nhomPhong output { min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
+.coCat { color: var(--phu); font-variant-numeric: tabular-nums; }
+.thanCat { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 292px; border-top: 1px solid var(--vien); border-bottom: 1px solid var(--vien); }
+.vungCat { position: relative; overflow: auto; display: flex; background: #8b929b; user-select: none; overscroll-behavior: contain; }
+.nenCat { position: relative; margin: auto; padding: 0; flex: none; overflow: hidden; touch-action: none; cursor: crosshair; }
+.vungCat canvas { display: block; max-width: none; background: #fff; }
+.khungCat { position: absolute; box-sizing: border-box; outline: 2px solid #e5484d; box-shadow: 0 0 0 6000px rgba(16, 22, 30, .3); pointer-events: none; }
+.khungCat i { position: absolute; width: 10px; height: 10px; margin: -5px; background: #fff; border: 2px solid #e5484d; border-radius: 2px; box-sizing: border-box; }
+.khungCat i:nth-child(1) { left: 0; top: 0; } .khungCat i:nth-child(2) { left: 50%; top: 0; } .khungCat i:nth-child(3) { left: 100%; top: 0; } .khungCat i:nth-child(4) { left: 100%; top: 50%; }
+.khungCat i:nth-child(5) { left: 100%; top: 100%; } .khungCat i:nth-child(6) { left: 50%; top: 100%; } .khungCat i:nth-child(7) { left: 0; top: 100%; } .khungCat i:nth-child(8) { left: 0; top: 50%; }
+.benCat { min-height: 0; border-left: 1px solid var(--vien); padding: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.thuCatHop { display: grid; gap: 6px; }
+.thuCatHop canvas { width: 100%; height: auto; background: #fff; border: 1px solid var(--vien); border-radius: 6px; }
+.rongCat { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; }
+.rongCat input { grid-column: 1 / -1; width: 100%; accent-color: #e5484d; }
+.ghiCat { margin: 0; color: var(--phu); font-size: 12.5px; line-height: 1.45; }
+.dsCat { flex: 1 1 0; min-height: 84px; position: relative; overflow: auto; margin: 0; padding: 2px; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-content: start; }
+.dsCat button { position: relative; width: 100%; height: 58px; padding: 3px; display: grid; place-items: center; background: #fff; border: 1px solid var(--vien); border-radius: 6px; cursor: pointer; overflow: hidden; }
+.dsCat img { max-width: 100%; max-height: 50px; object-fit: contain; }
+.dsCat button[aria-current] { outline: 2px solid #e5484d; outline-offset: 0; }
+.dsCat button.xong::after, .dsCat button.bo::after { content: "✓"; position: absolute; right: 2px; bottom: 2px; width: 16px; height: 16px; border-radius: 50%; background: #0b7a3e; color: #fff; font: 700 11px/16px system-ui, sans-serif; text-align: center; }
+.dsCat button.bo::after { content: "×"; background: #6b7280; } .dsCat button.bo img { opacity: .35; }
+.hopCat .chanHop { padding: 10px 16px 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.gianCat { flex: 1 1 auto; }
+.nhanH { font-style: normal; font-weight: 600; font-size: 12px; } .nhanH.xong { color: #0b7a3e; } .nhanH.cho { color: #b45309; } .nhanH.bo { color: var(--phu); }
+:root[data-theme="dark"] .nhanH.xong { color: #4ade80; } :root[data-theme="dark"] .nhanH.cho { color: #fbbf24; }
+.ptHinhNut { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .ptHinhNut[hidden] { display: none; } .ptHinh .ptHinhNut { margin-top: 10px; } .ptHinhNut > span { color: var(--phu); }
+.ptHinh.conCho { border-color: #d97706; }
+@media (max-width: 760px) {
+	dialog.hopCat { width: 100vw; height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
+	.thanCat { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+	.benCat { border-left: 0; border-top: 1px solid var(--vien); display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px 10px; padding: 8px 12px; align-items: center; }
+	.thuCatHop b, .ghiCat { display: none; } .dsCat { grid-column: 1 / -1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; } .dsCat li { flex: 0 0 64px; } .dsCat button { height: 46px; } .dsCat img { max-height: 38px; }
+	.hangCat { padding: 6px 12px; } .coCat { display: none; } .hangCat .nut { padding: 8px 10px; } .hopCat .chanHop { padding: 8px 12px 10px; } .gianCat { display: none; } #dungCat { flex: 1 1 auto; }
+}
 
 /* hộp cấu hình AI */
 dialog.hopAI { border: 1px solid var(--vien); border-radius: 12px; padding: 0; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); background: var(--mat); color: var(--chu); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .45); }
@@ -2936,7 +2972,6 @@ select option,select optgroup{background:#0F172A!important;color:#E2E8F0!importa
 .ptHinhDs .anhNho { height: 150px; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 6px; overflow: hidden; }
 .ptHinhDs .anhNho img { max-width: 100%; max-height: 150px; object-fit: contain; }
 .ptHinhDs .ttHinh span { display: block; color: var(--phu); font-size: 12.5px; }
-.vungCat { touch-action: none; }
 
 /* ===== Sinh đề theo dạng (sinhde.js) ===== */
 @media (min-width: 761px) { .ttCheDo { grid-template-columns: repeat(4, 1fr); } }

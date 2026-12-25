@@ -44,6 +44,15 @@
 	const RE_MUC = /^(?:BÀI\s+TẬP\s+(?:TỰ\s+LUẬN|TRẮC\s+NGHIỆM|RÈN\s+LUYỆN|VẬN\s+DỤNG|TỔNG\s+HỢP)|DẠNG(?:\s+TOÁN)?\s+\d+|CHƯƠNG\s+\d+)/;
 	const LA = { "1": "I", "2": "II", "3": "III", "4": "IV" };
 
+	/* 21.2: bảng đáp án cuối đề và các dòng dặn dò (làm bài vào phiếu, không dùng tài liệu…) không phải nội dung câu hỏi → bỏ trước khi so */
+	const RE_KHOA = /^[^\p{L}]*(?:BẢNG\s+ĐÁP\s+ÁN|ĐÁP\s+ÁN\s+PHẦN)(?!\p{L})/u, RE_DAN = /^[^\p{L}]*(?:(?:Thí|Học)\s+sinh\s+(?:làm\s+bài\s+vào|(?:không\s+)?(?:được\s+)?(?:sử\s+dụng|dùng)\s+tài\s+liệu)|(?:Giám\s+thị|Cán\s+bộ\s+coi\s+thi)(?:\s+coi\s+(?:thi|kiểm\s+tra))?\s+không\s+giải\s+thích)/iu;
+	function boPhu(trang) {
+		let khoa = false; return trang.map(t => Object.assign({}, t, { dong: t.dong.filter(l0 => {
+			const l = NFKC(l0).trim(); if (RE_KHOA.test(l)) { khoa = true; return false; }
+			if (khoa) { const m = l.match(RE_CAU); if (RE_DE.test(l) || RE_LG.test(l) || (RE_PHAN.test(l) && l.length > 14) || (m && !/C[âa]u\s+\d/i.test(m[2]) && tu(m[2]).length >= 6)) khoa = false; }
+			return !khoa && !RE_DAN.test(l); }) }));
+	}
+
 	/* gốc → câu: [{de, phan, so, p, nd}] (nd: chữ của câu tới câu kế); dòng đầu/chân trang lặp ≥ 3 trang bị bỏ */
 	function phanTichGoc(trang) {
 		const dem = new Map();
@@ -101,7 +110,7 @@
 	function bigram(w) { const o = []; for (let i = 0; i + 1 < w.length; i++) o.push(w[i] + " " + w[i + 1]); return o; }
 	function soSanh(trang, tex, tuyChon) {
 		const op = Object.assign({ toiDaDoan: 40 }, tuyChon || {});
-		const goc = phanTichGoc(trang), T = phanTichTex(tex);
+		trang = boPhu(trang); const goc = phanTichGoc(trang), T = phanTichTex(tex);
 		const bgKhoi = T.khoi.map(k => new Set(bigram(k.w))), tuKhoi = T.khoi.map(k => new Set(k.w));
 		// bigram / từ của toàn văn bản chuyển (kể cả lời giải, chú thích, ngoài ex) — dùng cho đối chiếu đoạn / trang
 		const tuToan = tu(sachTex(tex)), bgToan = new Set(bigram(tuToan)), tuSet = new Set(tuToan);
