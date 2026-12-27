@@ -169,26 +169,35 @@ window.KHoatHinh = (() => {
 			M = nhanMT(M, T); } return M; }
 	const mauLuu = new Map(), mauChuan = c => { if (!c || c === "none") return ""; if (mauLuu.has(c)) return mauLuu.get(c); ctxDo.fillStyle = "#000"; ctxDo.fillStyle = c; const r = ctxDo.fillStyle; mauLuu.set(c, r); return r; };
 	function phanTich(svg) {
-		const D = new DOMParser().parseFromString(svg, "image/svg+xml"), goc = D.documentElement, vb = (goc.getAttribute("viewBox") || "0 0 1 1").split(/[\s,]+/).map(Number), muc = [], KEP = {};
+		const D = new DOMParser().parseFromString(svg, "image/svg+xml"), goc = D.documentElement, vb = (goc.getAttribute("viewBox") || "0 0 1 1").split(/[\s,]+/).map(Number), KEP = {}; let muc = [];
 		D.querySelectorAll("clipPath").forEach(c => { KEP[c.getAttribute("id")] = c; });
 		const doc = (el, ten) => { const s = el.getAttribute("style"); if (s) { const m = s.match(new RegExp("(?:^|;)\\s*" + ten + "\\s*:\\s*([^;]+)")); if (m) return m[1].trim(); } return el.getAttribute(ten); };
+		const theo = v => { const id = (String(v || "").match(/url\(["']?#([^)"']+)/) || [])[1]; return id ? D.getElementById(id) : null; };
+		const docHoa = (v, m) => { // nét gạch chéo, chấm…: một ô mẫu lặp lại
+			const p = theo(v); if (!p || p.tagName !== "pattern") return null; const goc2 = p.getAttribute("width") ? p : D.getElementById((p.getAttribute("xlink:href") || p.getAttribute("href") || "").slice(1)); if (!goc2) return null; const w = parseFloat(goc2.getAttribute("width")), h = parseFloat(goc2.getAttribute("height")); if (!(w > 0 && h > 0)) return null;
+			const g = p.querySelector("g") || p, dung = p.querySelector("use"), sy = dung && D.getElementById((dung.getAttribute("xlink:href") || dung.getAttribute("href") || "").slice(1)), cu = muc; muc = []; di(sy || p, { m: [1, 0, 0, 1, 0, 0], net: g.getAttribute("stroke") || "#000", to: g.getAttribute("fill") || "#000", lw: .4, dash: [], cap: "butt", join: "miter", a: 1, aN: 1, aT: 1, kep: [] }); const con = muc; muc = cu;
+			return { w, h, T: docMT(goc2.getAttribute("patternTransform")), con, m }; };
+		const docBong = v => { // tô chuyển sắc
+			const g = theo(v); if (!g || !/Gradient$/.test(g.tagName)) return null; const s = (t, md) => { const z = parseFloat(g.getAttribute(t)); return isFinite(z) ? z : md; }, moc = [...g.querySelectorAll("stop")].map(z => [kep(parseFloat(z.getAttribute("offset")) || 0, 0, 1), mauChuan((z.getAttribute("stop-color") || "#000").trim())]);
+			return moc.length ? { tia: g.tagName[0] === "r", fx: s("fx", .5), fy: s("fy", .5), x1: s("x1", 0), y1: s("y1", 0), x2: s("x2", 1), y2: s("y2", 0), moc } : null; };
 		const di = (el, st) => {
 			for (const c of el.children) {
 				const t = c.tagName; if (/^(style|defs|clipPath|symbol|pattern|radialGradient|linearGradient|title)$/.test(t)) continue;
 				const s = Object.assign({}, st), tf = c.getAttribute("transform"); if (tf) s.m = nhanMT(st.m, docMT(tf)); let v;
 				if ((v = doc(c, "stroke")) != null) s.net = v; if ((v = doc(c, "fill")) != null) s.to = v; if ((v = doc(c, "stroke-width")) != null) s.lw = parseFloat(v); if ((v = doc(c, "stroke-dasharray")) != null) s.dash = v === "none" ? [] : v.split(/[\s,]+/).map(Number); if ((v = doc(c, "stroke-linecap")) != null) s.cap = v; if ((v = doc(c, "stroke-linejoin")) != null) s.join = v;
 				if ((v = doc(c, "opacity")) != null) s.a = st.a * +v; if ((v = doc(c, "stroke-opacity")) != null) s.aN = +v; if ((v = doc(c, "fill-opacity")) != null) s.aT = +v;
-				if ((v = doc(c, "clip-path")) != null) { const id = (v.match(/#([^)"']+)/) || [])[1], ce = KEP[id]; if (ce) { const P = new Path2D(); ce.querySelectorAll("path").forEach(q => P.addPath(new Path2D(q.getAttribute("d")))); s.kep = st.kep.concat([{ P, m: s.m }]); } }
+				if ((v = doc(c, "clip-path")) != null) { const id = (v.match(/#([^)"']+)/) || [])[1], ce = KEP[id]; if (ce) { const P = new Path2D(); ce.querySelectorAll("path").forEach(q => P.addPath(new Path2D(q.getAttribute("d")))); s.kep = st.kep.concat([{ P, m: s.m, d: [...ce.querySelectorAll("path")].map(q => q.getAttribute("d")).join(" ") }]); } }
 				if (t === "g" || t === "svg" || t === "a") { di(c, s); continue; }
 				if (t === "text") {
 					const ho0 = (doc(c, "font-family") || "").replace(/^["']|["']$/g, ""), cm = daNap.has(ho0), fs = parseFloat(doc(c, "font-size")) || 10, dam = /bold|[6-9]00/.test(doc(c, "font-weight") || ""), ng = /italic/.test(doc(c, "font-style") || ""), txt = c.textContent, y = +c.getAttribute("y") || 0; let x = +c.getAttribute("x") || 0;
 					const font = (cm ? "" : (ng ? "italic " : "") + (dam ? "bold " : "")) + "§ " + (cm ? "\"ht-" + ho0 + "\"" : SERIF), tl = Math.hypot(s.m[0], s.m[1]);
 					(cm ? [...txt] : txt.split(/(\s+)/)).forEach(ch => { if (!ch) return; const w = rong1(font, ch) * fs; if (!/^\s+$/.test(ch)) { const X = s.m[0] * x + s.m[2] * y + s.m[4] - vb[0], Y = s.m[1] * x + s.m[3] * y + s.m[5] - vb[1]; muc.push({ k: "chu", ch, ho: ho0, font, fs, x, y, m: s.m, X, Y, S: fs * tl, W: w * tl, mau: mauChuan(s.to), a: s.a, kep: s.kep, khoa: (cm ? ho0.replace(/\d+$/, "") : "vn") + "|" + ch }); } x += w; });
 					continue; }
+				if (t === "circle" || t === "rect") { const b = docBong(doc(c, "fill")); if (b) { const z = n => +c.getAttribute(n) || 0, tron = t === "circle"; muc.push({ k: "bong", tron, x: tron ? z("cx") - z("r") : z("x"), y: tron ? z("cy") - z("r") : z("y"), w: tron ? 2 * z("r") : z("width"), h: tron ? 2 * z("r") : z("height"), b, m: s.m, a: s.a, aT: s.aT, kep: s.kep }); continue; } }
 				if (t === "rect") { const x = +c.getAttribute("x") || 0, y = +c.getAttribute("y") || 0, w = +c.getAttribute("width") || 0, h = +c.getAttribute("height") || 0, sx = Math.hypot(s.m[0], s.m[1]), P = s.m, x1 = P[0] * x + P[2] * y + P[4], y1 = P[1] * x + P[3] * y + P[5], x2 = P[0] * (x + w) + P[2] * (y + h) + P[4], y2 = P[1] * (x + w) + P[3] * (y + h) + P[5]; muc.push({ k: "gach", X: Math.min(x1, x2) - vb[0], Y: Math.min(y1, y2) - vb[1], W: Math.abs(x2 - x1) || w * sx, H: Math.abs(y2 - y1) || h * sx, mau: mauChuan(s.to), a: s.a, kep: s.kep, khoa: "gach" }); continue; }
 				if (t === "path") { const d = c.getAttribute("d") || "", to = s.to && s.to !== "none" ? s.to : "", net = s.net && s.net !== "none" ? s.net : ""; if (!to && !net) continue;
 					const con = []; if (net) (d.match(/M[^M]*/g) || []).forEach(z => { const e = document.createElementNS("http://www.w3.org/2000/svg", "path"); e.setAttribute("d", z); let L = 0; try { L = e.getTotalLength(); } catch (err) { } if (L > .01) con.push({ P: new Path2D(z), L }); });
-					muc.push({ k: "net", P: new Path2D(d), con, dai: Math.max(0, ...con.map(z => z.L)) * Math.hypot(s.m[0], s.m[1]), m: s.m, net: /^url/.test(net) ? "" : mauChuan(net), to: /^url/.test(to) ? "" : mauChuan(to), phuc: /^url/.test(to) || /^url/.test(net), lw: s.lw, dash: s.dash, cap: s.cap, join: s.join, a: s.a, aN: s.aN, aT: s.aT, kep: s.kep }); continue; }
+					const hoa = /^url/.test(to) ? docHoa(to, s.m) : null; muc.push({ k: "net", d, hoa, P: new Path2D(d), con, dai: Math.max(0, ...con.map(z => z.L)) * Math.hypot(s.m[0], s.m[1]), m: s.m, net: /^url/.test(net) ? "" : mauChuan(net), to: /^url/.test(to) ? "" : mauChuan(to), phuc: (/^url/.test(to) && !hoa) || /^url/.test(net), lw: s.lw, dash: s.dash, cap: s.cap, join: s.join, a: s.a, aN: s.aN, aT: s.aT, kep: s.kep }); continue; }
 				muc.push({ k: "khac", phuc: true, m: s.m, kep: s.kep });
 			}
 		};
@@ -217,6 +226,19 @@ window.KHoatHinh = (() => {
 			ctx.save(); ctx.font = it.font.replace("§", S.toFixed(3) + "px"); const D = S * 3.4 * Math.max(1, it.ch.length * .6), a = emIO(q / .75); ctx.strokeStyle = it.mau; ctx.lineWidth = Math.max(1.2, S * .035); ctx.setLineDash([D * a, D * 2]); ctx.strokeText(it.ch, X, Y); ctx.setLineDash([]);
 			const b = doan(q, .55, 1); if (b > 0) { ctx.globalAlpha *= b; ve1(ctx, it, X, Y, S, 0, 0, it.mau, dam); } ctx.restore(); });
 	}
+	const hopLuu = new Map(), hopChu = it => { if (it.k === "gach") return null; const k = it.font + "|" + it.ch; let h = hopLuu.get(k); if (!h) { ctxDo.font = it.font.replace("§", "100px"); ctxDo.textAlign = "left"; ctxDo.textBaseline = "alphabetic"; const m = ctxDo.measureText(it.ch); h = [-m.actualBoundingBoxLeft / 100, -m.actualBoundingBoxAscent / 100, m.actualBoundingBoxRight / 100, m.actualBoundingBoxDescent / 100]; hopLuu.set(k, h); } return h; };
+	const pBay = s => emIO(doan(s, .14, .8)); // ký tự cũ mờ hẳn rồi mới trượt, trượt xong ký tự mới mới hiện
+	function locCap(A, B, G, dy) { // bỏ (cho mờ đi – hiện lại) những cặp trượt sẽ đè lên nhau; dy: độ lệch hàng của B so với A (pt)
+		const cungCo = (a, b) => !a.S || Math.max(a.S, b.S) / Math.min(a.S, b.S) < 1.16, vt = (c, e) => { const a = A.muc[c[0]], b = B.muc[c[1]], X = lerp(a.X - A.w / 2, b.X - B.w / 2, e), D = Math.abs(b.X - B.w / 2 - a.X + A.w / 2), Y = lerp(a.Y, b.Y + dy, e) - (c[2] ? Math.sin(Math.PI * e) * Math.min(D * .28, 9) : 0), S = lerp(a.S, b.S, e), h = hopChu(a); return [X + h[0] * S, Y + h[1] * S, X + h[2] * S, Y + h[3] * S]; };
+		const de = (p, q) => { const w = Math.min(p[2], q[2]) - Math.max(p[0], q[0]), h = Math.min(p[3], q[3]) - Math.max(p[1], q[1]); if (w <= .15 || h <= .15) return 0; return w * h / Math.max(.01, Math.min((p[2] - p[0]) * (p[3] - p[1]), (q[2] - q[0]) * (q[3] - q[1]))); };
+		let cap = G.cap.filter(c => cungCo(A.muc[c[0]], B.muc[c[1]]));
+		const day = () => { const co = new Set(cap.map(c => c[0] + "," + c[1])); cap.forEach(c => { let n = 1; for (let t = 1; co.has((c[0] + t) + "," + (c[1] + t)); t++) n++; for (let t = 1; co.has((c[0] - t) + "," + (c[1] - t)); t++) n++; c.n = n; const a = A.muc[c[0]], b = B.muc[c[1]]; c.xa = Math.hypot(b.X - B.w / 2 - a.X + A.w / 2, b.Y + dy - a.Y); }); }; day();
+		cap = cap.filter(c => { const a = A.muc[c[0]]; return a.k === "gach" || c.n > 1 || /[a-zA-Z0-9]/.test(a.ch) && !/cmsy|cmex/.test(a.ho) || Math.abs(B.muc[c[1]].X - B.w / 2 - a.X + A.w / 2) < 7; }); day();
+		for (let v = 0; v < 200; v++) { let xau = null; const ch = cap.filter(c => A.muc[c[0]].k !== "gach"), K = [.12, .25, .38, .5, .62, .75, .88].map(e => ch.map(c => vt(c, e))), a0 = ch.map(c => vt(c, 0)), a1 = ch.map(c => vt(c, 1));
+			for (let i = 0; i < ch.length && !xau; i++) for (let j = i + 1; j < ch.length && !xau; j++) if (de(a0[i], a0[j]) < .08 && de(a1[i], a1[j]) < .08 && K.some(z => de(z[i], z[j]) > .1)) { const p = ch[i], q = ch[j]; xau = p[2] !== q[2] ? (p[2] ? p : q) : p.n !== q.n ? (p.n < q.n ? p : q) : p.xa > q.xa ? p : q; }
+			if (!xau) break; cap = cap.filter(c => c !== xau); day(); }
+		const da = new Set(cap.map(c => c[0])), db = new Set(cap.map(c => c[1])); return { cap, bo: A.muc.map((x, z) => z).filter(z => !da.has(z)), them: B.muc.map((x, z) => z).filter(z => !db.has(z)) };
+	}
 	function ghepKT(A, B) { // ghép ký tự chung của hai công thức: dãy con chung dài nhất, rồi phần còn lại cùng ký hiệu gần nhau
 		const a = A.muc, b = B.muc, n = a.length, m = b.length, T = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
 		for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = a[i].khoa === b[j].khoa ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
@@ -226,10 +248,12 @@ window.KHoatHinh = (() => {
 		return { cap, bo: a.map((x, z) => z).filter(z => !da.has(z)), them: b.map((x, z) => z).filter(z => !db.has(z)) };
 	}
 	function veBienDoi(ctx, A, B, G, xA, yA, xB, yB, k, s, dam, giuA) { // s: 0 → A, 1 → B
-		const e = emIO(s), aBo = 1 - doan(s, 0, .4), aThem = doan(s, .5, 1);
+		const e = pBay(s), aBo = 1 - doan(s, 0, .28), aThem = doan(s, .68, 1);
 		if (giuA) veCT(ctx, A, xA, yA, k, dam);
 		else if (aBo > 0) { ctx.save(); ctx.globalAlpha *= aBo; G.bo.forEach(i => { const z = A.muc[i], c = 1 - .35 * (1 - aBo); ve1(ctx, z, xA + z.X * k + z.W * k * (1 - c) / 2, yA + z.Y * k - 6 * (1 - aBo) * k * .4, z.S ? z.S * k * c : 0, z.W * k * c, (z.H || 0) * k, z.mau, dam); }); ctx.restore(); }
+		if (giuA) { ctx.save(); ctx.globalAlpha *= .2 + .8 * doan(e, .3, .7); } // bản sao rời dòng cũ: mờ lúc còn đè lên dòng cũ
 		G.cap.forEach(([i, j, xa]) => { const a = A.muc[i], b = B.muc[j], X = lerp(xA + a.X * k, xB + b.X * k, e), D = Math.abs((xB + b.X * k) - (xA + a.X * k)), Y = lerp(yA + a.Y * k, yB + b.Y * k, e) - (xa ? Math.sin(Math.PI * e) * Math.min(D * .28, 9 * k) : 0); ve1(ctx, a, X, Y, a.S ? lerp(a.S, b.S, e) * k : 0, lerp(a.W, b.W, e) * k, lerp(a.H || 0, b.H || 0, e) * k, tronMau(a.mau, b.mau, e), dam); });
+		if (giuA) ctx.restore();
 		if (aThem > 0) { ctx.save(); ctx.globalAlpha *= aThem; G.them.forEach(j => { const z = B.muc[j]; ve1(ctx, z, xB + z.X * k, yB + z.Y * k + (1 - em(aThem)) * 5 * k, z.S ? z.S * k : 0, z.W * k, (z.H || 0) * k, z.mau, dam); }); ctx.restore(); }
 	}
 	const datChu = ctx => { ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; };
@@ -249,8 +273,9 @@ window.KHoatHinh = (() => {
 		const c = docTS(v.ts, bao, (b, c2) => { if (/^(xep|xep dong|xuong dong|giu dong cu|tung dong)$/.test(b)) return c2.xep = true; if (/^(tai cho|thay|mot dong)$/.test(b)) { c2.xep = false; return true; } return false; }), ds = catNgoai(v.v.replace(/\$/g, ""), /^(?:->|→)/).filter(Boolean);
 		if (ds.length < 2 && /->|→/.test(v.v)) throw new Error("biendoi: thiếu một dấu } hoặc { trong công thức (mỗi dấu { phải có dấu } đi kèm)"); if (ds.length < 2) throw new Error("biendoi cần ít nhất hai công thức, ngăn bằng dấu -> (vd: x^2-4=0 -> x^2=4 -> x=\\pm 2)");
 		const F = []; for (let i = 0; i < ds.length; i++) try { F.push(await congThuc(ds[i])); } catch (e) { throw new Error("biendoi: công thức thứ " + (i + 1) + " (" + ds[i].slice(0, 40) + ") bị lỗi — " + (e.message || e)); }
-		const G = F.slice(1).map((f, i) => ghepKT(F[i], f)), n = G.length, u = o.u * (v.tile || 1) * c.co, W = Math.max(...F.map(f => f.w)); let k = Math.min(8.2 * u, (o.cw - 40 * u) / W);
+		const n = F.length - 1, u = o.u * (v.tile || 1) * c.co, W = Math.max(...F.map(f => f.w)); let k = Math.min(8.2 * u, (o.cw - 40 * u) / W);
 		const kc = 26 * u, cao = () => c.xep ? F.reduce((s, f) => s + f.h * k, 0) + kc * n : Math.max(...F.map(f => f.h)) * k; if (o.hMax && cao() > o.hMax) k *= Math.max(.3, (o.hMax - kc * n) / (cao() - (c.xep ? kc * n : 0)));
+		const G = F.slice(1).map((f, i) => locCap(F[i], f, ghepKT(F[i], f), c.xep ? F[i].h + kc / k : (F[i].h - f.h) / 2));
 		const toc = v.toc || 1, tV = Math.min(1.6, .5 + F[0].muc.length * .06) * toc, tB = 1.15 * toc; let tG = 1.0 * toc, tl = 1; if (c.giay) { tG = (c.giay - tV - n * tB) / n; if (tG < .25) { tG = .25; tl = c.giay / (tV + n * (tB + tG)); } }
 		const d = (tV + n * (tB + tG)) * tl, H = cao(), dam = CB.dam() ? Math.max(.4, k * .075) : 0, yHang = []; let yy = 0; F.forEach(f => { yHang.push(c.xep ? yy : (H - f.h * k) / 2); yy += f.h * k + kc; });
 		return { h: H + 16 * u, d, giu: c.giu, ve(ctx, x, y, w, h, tau) {
@@ -267,7 +292,7 @@ window.KHoatHinh = (() => {
 	}
 	async function taoHinhNet(v, o) { // hinh(net): dựng hình TikZ từng nét, từng điểm, từng nhãn theo thứ tự trong mã
 		const u = o.u * (v.tile || 1), a0 = await CB.napHinh(v.v, o.cw * .86, Math.min(o.doc ? 760 * u : 600 * u, o.hMax || Infinity)), sv = await CB.veTikz(v.v); if (sv.loi || !sv.svg) throw new Error("hình TikZ lỗi: " + String(sv.loi || "").slice(0, 100)); await napPhong(sv.svg);
-		const P = phanTich(sv.svg), k = a0.w / sv.wPt, vx = P.vb[0], vy = P.vb[1], sang = c => { if (!c) return c; const [r, g, b] = hex(c); if (Math.max(r, g, b) - Math.min(r, g, b) < 42) { const z = Math.round(255 - (r + g + b) / 3); return "rgb(" + z + "," + z + "," + z + ")"; } return "rgb(" + sangMau(r, g, b).join(",") + ")"; };
+		const P = phanTich(sv.svg), k = a0.w / sv.wPt, vx = P.vb[0], vy = P.vb[1];
 		const cv = document.createElement("canvas"); cv.width = a0.w; cv.height = a0.h; const cx = cv.getContext("2d"); cx.drawImage(a0.c, 0, 0); try { const id = cx.getImageData(0, 0, a0.w, a0.h), D = id.data; for (let i = 0; i < D.length; i += 4) if (D[i + 3] && Math.max(D[i], D[i + 1], D[i + 2]) - Math.min(D[i], D[i + 1], D[i + 2]) >= 42) { const m = sangMau(D[i], D[i + 1], D[i + 2], 1); D[i] = m[0]; D[i + 1] = m[1]; D[i + 2] = m[2]; } cx.putImageData(id, 0, 0); } catch (e) { } const a = { c: cv, w: a0.w, h: a0.h };
 		const muc = P.muc; let T = 0; muc.forEach(z => { z.w = z.k === "net" ? (z.con.length && z.net ? .35 + Math.sqrt(z.dai) * .055 : .3) : z.k === "khac" ? .1 : .16; z.t0 = T; z.t1 = T + z.w * 1.35; T += z.w * .8; }); const cuoi = Math.max(.1, ...muc.map(z => z.t1)), d = kep(cuoi * .75, 1.6, 7) * (v.toc || 1), tF = .3;
 		return { h: a.h + 10 * u, d: d + tF, ve(ctx, x, y, w, h, tau) {
@@ -275,16 +300,24 @@ window.KHoatHinh = (() => {
 			const T1 = tau / d * cuoi, lop = lopTam(a.w, a.h), c = lop.getContext("2d");
 			muc.forEach(z => { const q = doan(T1, z.t0, z.t1); if (q <= 0 || z.phuc || z.k === "khac") return; c.save(); c.setTransform(k, 0, 0, k, -vx * k, -vy * k);
 				z.kep.forEach(q2 => { c.save(); const M = q2.m, P2 = new Path2D(); P2.addPath(q2.P, new DOMMatrix(M)); c.restore(); c.clip(P2); }); c.globalAlpha = z.a;
-				if (z.k === "gach") { c.fillStyle = sang(z.mau); c.fillRect(z.X + vx, z.Y + vy, z.W * emIO(q), z.H); }
-				else if (z.k === "chu") { c.globalAlpha *= em(q); const m = z.m, s = .6 + .4 * em(q); c.transform(m[0], m[1], m[2], m[3], m[4], m[5]); c.translate(z.x + z.fs * .25, z.y - z.fs * .25); c.scale(s, s); c.translate(-z.fs * .25, z.fs * .25); c.font = z.font.replace("§", z.fs + "px"); c.fillStyle = sang(z.mau); c.textBaseline = "alphabetic"; c.fillText(z.ch, 0, 0); }
-				else { c.transform(...z.m); const coNet = z.net && z.con.length; if (z.to) { c.save(); c.globalAlpha *= z.aT * (coNet ? doan(q, .5, 1) : em(q)); c.fillStyle = sang(z.to); c.fill(z.P); c.restore(); }
-					if (coNet) { c.globalAlpha *= z.aN; c.strokeStyle = sang(z.net); c.lineWidth = z.lw; c.lineCap = z.cap; c.lineJoin = z.join; const e = emIO(q); z.con.forEach(t => { if (q >= 1) c.setLineDash(z.dash); else c.setLineDash(gachDo(z.dash, t.L * e, t.L)); c.stroke(t.P); }); } }
+				if (z.k === "gach") but(c, z.mau, () => c.fillRect(z.X + vx, z.Y + vy, z.W * emIO(q), z.H));
+				else if (z.k === "chu") { c.globalAlpha *= em(q); const m = z.m, s = .6 + .4 * em(q); c.transform(m[0], m[1], m[2], m[3], m[4], m[5]); c.translate(z.x + z.fs * .25, z.y - z.fs * .25); c.scale(s, s); c.translate(-z.fs * .25, z.fs * .25); c.font = z.font.replace("§", z.fs + "px"); c.textBaseline = "alphabetic"; but(c, z.mau, () => c.fillText(z.ch, 0, 0)); }
+				else if (z.k === "bong") { c.globalAlpha *= em(q) * z.aT; c.transform(...z.m); veBong(c, z); }
+				else { c.transform(...z.m); const coNet = z.net && z.con.length; if (z.to) { c.save(); c.globalAlpha *= z.aT * (coNet ? doan(q, .5, 1) : em(q)); but(c, z.to, () => c.fill(z.P)); c.restore(); }
+					if (z.hoa) { c.save(); c.globalAlpha *= z.aT * em(q); const mh = mauHoa(c, z.hoa, k); if (mh) { c.fillStyle = mh; c.fill(z.P); } c.restore(); }
+					if (coNet) { c.globalAlpha *= z.aN; c.lineWidth = z.lw; c.lineCap = z.cap; c.lineJoin = z.join; const e = emIO(q); but(c, z.net, () => z.con.forEach(t => { if (q >= 1) c.setLineDash(z.dash); else c.setLineDash(gachDo(z.dash, t.L * e, t.L)); c.stroke(t.P); }), 1); } }
 				c.restore(); });
 			ctx.save(); ctx.globalAlpha *= 1 - qF * .999; ctx.drawImage(lop, 0, 0, a.w, a.h, x0, y, a.w, a.h); ctx.restore(); if (qF > 0) { ctx.save(); ctx.globalAlpha *= qF; ctx.drawImage(a.c, x0, y); ctx.restore(); }
 		} };
 	}
 	// màu có sắc: sáng nhẹ; màu quá tối trên nền đen (xanh dương, tím…) thì pha thêm trắng cho đọc được
 	const sangMau = (r, g, b, f) => { const z = [r, g, b].map(v => Math.min(255, v * (f || 1.12))), L = .2126 * z[0] + .7152 * z[1] + .0722 * z[2], t = L < 105 ? (105 - L) / (255 - L) : 0; return z.map(v => Math.round(v + (255 - v) * t)); };
+	const sang = c => { if (!c) return c; const [r, g, b] = hex(c); if (Math.max(r, g, b) - Math.min(r, g, b) < 42) { const z = Math.round(255 - (r + g + b) / 3); return z < 20 ? "giay" : "rgb(" + z + "," + z + "," + z + ")"; } return "rgb(" + sangMau(r, g, b).join(",") + ")"; };
+	const but = (c, mau, ve, net) => { const s = sang(mau); if (s !== "giay") { c[net ? "strokeStyle" : "fillStyle"] = s; ve(); return; } const cu = c.globalCompositeOperation; c.globalCompositeOperation = "destination-out"; c[net ? "strokeStyle" : "fillStyle"] = "#000"; ve(); c.globalCompositeOperation = cu; };
+	function mauHoa(c, h, k, M) { // ô mẫu → CanvasPattern; M: phép biến hình cần nhân thêm (khi đã đổi toạ độ sang trang)
+		const R = Math.max(2, Math.min(12, k * 1.5)), W = Math.max(1, Math.round(h.w * R)), H = Math.max(1, Math.round(h.h * R)), kh = W + "x" + H; if (h.kh !== kh) { const o = document.createElement("canvas"); o.width = W; o.height = H; const x = o.getContext("2d"); x.scale(W / h.w, H / h.h); h.con.forEach(z => { if (z.k !== "net") return; x.save(); x.transform(...z.m); if (z.to) { x.fillStyle = sang(z.to) === "giay" ? "#fff" : sang(z.to); x.fill(z.P); } if (z.net) { x.strokeStyle = sang(z.net) === "giay" ? "#fff" : sang(z.net); x.lineWidth = z.lw; x.lineCap = "square"; x.stroke(z.P); } x.restore(); }); h.o = o; h.kh = kh; }
+		const p = c.createPattern(h.o, "repeat"); if (p) p.setTransform(new DOMMatrix(nhanMT(M || [1, 0, 0, 1, 0, 0], nhanMT(h.T, [h.w / W, 0, 0, h.h / H, 0, 0])))); return p; }
+	function veBong(c, z) { const b = z.b, X = t => z.x + z.w * t, Y = t => z.y + z.h * t, g = b.tia ? c.createRadialGradient(X(b.fx), Y(b.fy), 0, X(.5), Y(.5), z.w / 2) : c.createLinearGradient(X(b.x1), Y(b.y1), X(b.x2), Y(b.y2)); b.moc.forEach(m => g.addColorStop(m[0], m[1])); c.fillStyle = g; c.beginPath(); if (z.tron) c.arc(X(.5), Y(.5), z.w / 2, 0, TAU); else c.rect(z.x, z.y, z.w, z.h); c.fill(); }
 	let _lop = null; function lopTam(w, h) { if (!_lop) _lop = document.createElement("canvas"); if (_lop.width !== w || _lop.height !== h) { _lop.width = w; _lop.height = h; } else { const c = _lop.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); } return _lop; }
 	const gachDo = (dash, den, L) => { if (!dash.length) return [den, L * 2 + 10]; const ra = []; let s = 0, i = 0; while (s < den && ra.length < 4000) { const z = Math.min(dash[i % dash.length] || .01, den - s); ra.push(z); s += z; i++; } if (!ra.length) return [0, L * 2 + 10]; if (ra.length % 2) ra.push(L * 2 + 10); else ra[ra.length - 1] += L * 2 + 10; return ra; };
 
@@ -309,10 +342,10 @@ window.KHoatHinh = (() => {
 	// phần tử video: gọi từ app.js. v = {k, ts, v, tile, toc, vaos}, o = {cw, u, doc, hMax}
 	async function taoPhanTu(v, o, bao) {
 		if (!CB) throw new Error("bộ hoạt hình chưa sẵn sàng — tải lại trang"); bao = bao || (() => { });
-		const e = await (v.k === "biendoi" ? taoBienDoi(v, o, bao) : v.k === "hoathinh" ? taoHoatHinh(v, o, bao) : v.k === "ct" ? taoCTNet(v, o) : taoHinhNet(v, o));
+		const e = await (v.k === "biendoi" ? taoBienDoi(v, o, bao) : v.k === "hoathinh" ? taoHoatHinh(v, o, bao) : v.k === "hinhdong" ? window.KHoatHinh.taoHinhDong(v, o, bao) : v.k === "ct" ? taoCTNet(v, o) : taoHinhNet(v, o));
 		return { loai: "ht", ht: e, h: e.h, d: e.d, coDinh: true, giu: e.giu || 0 };
 	}
 
-	return { noi, taoPhanTu, dangKy, KHO, timMau, docLenh, viet, sanSang, phanTich, congThuc, ghepKT,
+	return { noi, taoPhanTu, dangKy, KHO, timMau, docLenh, viet, sanSang, phanTich, congThuc, ghepKT, trong: { nhanMT, docTS, napPhong, sang, but, mauHoa, veBong, lopTam, cb: () => CB },
 		cc: { TAU, kep, em, emIO, emSin, doan, lerp, MAU, CHU, MO, NEN, FONT, chuan, soVN, ham, docBT, so, soCo, dep, bang, depG, nghiem, tichPhan, chu, hangChu, doChu, hop, tronMau, phanSo } };
 })();
