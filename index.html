@@ -8,7 +8,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 <title>KMath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="style.css?v=20261227h">
+<link rel="stylesheet" href="style.css?v=20261227i">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
 <link rel="stylesheet" href="suapdf.css?v=20261216a">
 
@@ -777,7 +777,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 				<nav class="vdThe4" role="tablist" aria-label="Các bước">
 					<button type="button" role="tab" data-the="kb" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Kịch bản</span></button>
 					<button type="button" role="tab" data-the="giong" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Giọng đọc</span><i id="vdNhanGiong"></i></button>
-					<button type="button" role="tab" data-the="nhac" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Nhạc nền</span><i id="vdNhanNhac"></i></button>
+					<button type="button" role="tab" data-the="nhac" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Nhạc & tiếng</span><i id="vdNhanNhac"></i></button>
 					<button type="button" role="tab" data-the="hinh" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg><span>Hiệu ứng</span></button>
 				</nav>
 
@@ -974,6 +974,18 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 					</div>
 					<label class="vdCong"><input type="checkbox" id="vdNhacGiam" checked><i aria-hidden="true"></i>Tự hạ nhỏ nhạc khi đang có lời đọc</label>
 					<button class="vdNutNho" type="button" id="vdNgheNhac">▶ Nghe thử 8 giây</button>
+					<div class="vdMuc vdTiengMuc">
+						<label class="vdCong"><input type="checkbox" id="vdTieng"><i aria-hidden="true"></i><b>Tiếng hiệu ứng</b></label>
+						<p class="vdGhi">Web tự thêm tiếng đúng lúc chữ hiện, ra đáp số, sang trang. Không cần sửa kịch bản.</p>
+						<div id="vdTiengHop" hidden>
+							<div class="vdTiengDs">
+								<div><label class="vdCong"><input type="checkbox" id="vdTiengChu" checked><i aria-hidden="true"></i>Khi chữ hiện</label><button class="vdNutNho" type="button" data-tieng="chu" aria-label="Nghe thử tiếng khi chữ hiện">▶ Nghe</button></div>
+								<div><label class="vdCong"><input type="checkbox" id="vdTiengDung" checked><i aria-hidden="true"></i>Khi ra đáp số, dòng ĐÚNG</label><button class="vdNutNho" type="button" data-tieng="dung" aria-label="Nghe thử tiếng khi ra đáp số">▶ Nghe</button></div>
+								<div><label class="vdCong"><input type="checkbox" id="vdTiengChuyen" checked><i aria-hidden="true"></i>Khi chuyển trang</label><button class="vdNutNho" type="button" data-tieng="chuyen" aria-label="Nghe thử tiếng khi chuyển trang">▶ Nghe</button></div>
+							</div>
+							<div class="vdLuoi2"><label><span>Âm lượng tiếng hiệu ứng <output id="vdAmTiengSo">50</output></span><input type="range" id="vdAmTieng" min="0" max="100" value="50"></label></div>
+						</div>
+					</div>
 				</div>
 
 				<!-- 4. HIỆU ỨNG -->
@@ -2180,7 +2192,8 @@ Lớp: ...</textarea></div>
 <script src="video-mau11.js?v=20261227h"></script>
 <script src="video-mau12.js?v=20261227h"></script>
 <script src="video-hoathinh-ui.js?v=20261227h"></script>
-<script src="app.js?v=20261227h"></script>
+<script src="video-tieng.js?v=20261227i"></script>
+<script src="app.js?v=20261227i"></script>
 
 </body>
 </html>
