@@ -653,7 +653,7 @@ function ve(ctx, S, cam, W, H, k, o) {
     for (const it of cham) { ctx.fillStyle = pal.chu; ctx.strokeStyle = pal.vienChu; ctx.lineWidth = 1.1 * k; ctx.beginPath(); ctx.arc(it.x, it.y, 2.3 * k, 0, TAU); ctx.fill(); ctx.stroke(); }
     ctx.font = fnt; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
     for (const d of dat) { ctx.lineWidth = 2.6 * k; ctx.strokeStyle = pal.vienChuMong || pal.vienChu; ctx.strokeText(d.t, d.x, d.y + .5 * k); ctx.fillStyle = d.loai === "truc" ? PAL.giay.trucMau[d.t] : pal.chu; ctx.fillText(d.t, d.x, d.y + .5 * k);
-      F.nhanViTri.push({ t: d.t, i: d.i, loai: d.loai, goc: -d.g / DEG }); }
+      F.nhanViTri.push({ t: d.t, i: d.i, loai: d.loai, goc: -d.g / DEG, x: d.x, y: d.y + .5 * k, fnt }); }
   }
   // —— điểm đang xem toạ độ: vòng sáng, đường gióng xuống mặt Oxy và các trục, nhãn toạ độ
   for (const d of o.diem || []) {
@@ -1136,8 +1136,8 @@ function veVideo(ctx, k3, x, y, w, h, tau, u) {
   const cam = { q, xien, zoom, px: -dot(MT.r0, c) * zoom, py: dot(MT.r1, c) * zoom };
   const a = Math.min(1, Math.max(0, tau / vao)), sc = .9 + .1 * (1 - Math.pow(1 - a, 3));
   ctx.save(); ctx.globalAlpha *= a; ctx.translate(x + w / 2, y + h / 2); ctx.scale(sc, sc); ctx.translate(-w / 2, -h / 2);
-  ve(ctx, S, cam, w, h, kk, { che: tc.che, khuat: tc.khuat, nhan: tc.nhan, phu: !moT, luoiMat: tc.luoiMat, oxyz: tc.oxyz, luoiOxy: false, mau, hover: -1 });
-  ctx.restore();
+  const F3 = ve(ctx, S, cam, w, h, kk, { che: tc.che, khuat: tc.khuat, nhan: tc.nhan, phu: !moT, luoiMat: tc.luoiMat, oxyz: tc.oxyz, luoiOxy: false, mau, hover: -1 });
+  ctx.restore(); k3.nay = { S, MT, cam, kk, x, y, w, h, sc, moT, F: F3 }; // để “chỉ vào hình” biết đỉnh nào đang ở đâu
 }
 
 window.KHinh3D = {

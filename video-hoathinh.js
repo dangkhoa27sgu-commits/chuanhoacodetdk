@@ -295,7 +295,7 @@ window.KHoatHinh = (() => {
 		const P = phanTich(sv.svg), k = a0.w / sv.wPt, vx = P.vb[0], vy = P.vb[1];
 		const cv = document.createElement("canvas"); cv.width = a0.w; cv.height = a0.h; const cx = cv.getContext("2d"); cx.drawImage(a0.c, 0, 0); try { const id = cx.getImageData(0, 0, a0.w, a0.h), D = id.data; for (let i = 0; i < D.length; i += 4) if (D[i + 3] && Math.max(D[i], D[i + 1], D[i + 2]) - Math.min(D[i], D[i + 1], D[i + 2]) >= 42) { const m = sangMau(D[i], D[i + 1], D[i + 2], 1); D[i] = m[0]; D[i + 1] = m[1]; D[i + 2] = m[2]; } cx.putImageData(id, 0, 0); } catch (e) { } const a = { c: cv, w: a0.w, h: a0.h };
 		const muc = P.muc; let T = 0; muc.forEach(z => { z.w = z.k === "net" ? (z.con.length && z.net ? .35 + Math.sqrt(z.dai) * .055 : .3) : z.k === "khac" ? .1 : .16; z.t0 = T; z.t1 = T + z.w * 1.35; T += z.w * .8; }); const cuoi = Math.max(.1, ...muc.map(z => z.t1)), d = kep(cuoi * .75, 1.6, 7) * (v.toc || 1), tF = .3;
-		return { h: a.h + 10 * u, d: d + tF, ve(ctx, x, y, w, h, tau) {
+		return { h: a.h + 10 * u, d: d + tF, rong: a.w, ve(ctx, x, y, w, h, tau) {
 			const x0 = x + (w - a.w) / 2, qF = doan(tau, d, d + tF); if (qF >= 1) { ctx.drawImage(a.c, x0, y); return; }
 			const T1 = tau / d * cuoi, lop = lopTam(a.w, a.h), c = lop.getContext("2d");
 			muc.forEach(z => { const q = doan(T1, z.t0, z.t1); if (q <= 0 || z.phuc || z.k === "khac") return; c.save(); c.setTransform(k, 0, 0, k, -vx * k, -vy * k);
@@ -342,7 +342,7 @@ window.KHoatHinh = (() => {
 	// phần tử video: gọi từ app.js. v = {k, ts, v, tile, toc, vaos}, o = {cw, u, doc, hMax}
 	async function taoPhanTu(v, o, bao) {
 		if (!CB) throw new Error("bộ hoạt hình chưa sẵn sàng — tải lại trang"); bao = bao || (() => { });
-		const e = await (v.k === "biendoi" ? taoBienDoi(v, o, bao) : v.k === "hoathinh" ? taoHoatHinh(v, o, bao) : v.k === "hinhdong" ? window.KHoatHinh.taoHinhDong(v, o, bao) : v.k === "ct" ? taoCTNet(v, o) : taoHinhNet(v, o));
+		const e = await (v.k === "biendoi" ? taoBienDoi(v, o, bao) : v.k === "hoathinh" ? taoHoatHinh(v, o, bao) : v.k === "hinhdong" ? window.KHoatHinh.taoHinhDong(v, o, bao) : v.k === "chi" ? window.KHoatHinh.chi.taoXem(v, o, bao) : v.k === "ct" ? taoCTNet(v, o) : taoHinhNet(v, o));
 		return { loai: "ht", ht: e, h: e.h, d: e.d, coDinh: true, giu: e.giu || 0 };
 	}
 

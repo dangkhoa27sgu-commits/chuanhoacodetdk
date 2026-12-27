@@ -72,14 +72,17 @@
 		String(ts || "").split("|").map(z => z.trim()).filter(Boolean).forEach(z => { let m; const b = chuan(z);
 			if ((m = z.match(/^v[eếÉẾ]t\s+(.+)$/i))) m[1].split(/[,\s]+/).filter(Boolean).forEach(t => { if (T.diem.some(d => d.ten === t)) vet.push(t); else bao("vết: trong hình không có điểm “" + t + "”"); });
 			else if ((m = z.match(/^([^=]+)=(.+)$/))) chay.push(docChay(m[1], m[2], T, ma));
-			else if (/^(mot chieu|di mot chieu|khong quay ve)$/.test(b)) kieu = "di"; else if (/^(di roi ve|khu hoi|qua lai)$/.test(b)) kieu = "ve"; else if ((m = b.match(/^(\d+) (?:lan|vong)$/))) lan = kep(+m[1], 1, 20); else con.push(z); });
+			else if (/^(mot chieu|di mot chieu|khong quay ve)$/.test(b)) kieu = "di"; else if (/^(di roi ve|khu hoi|qua lai)$/.test(b)) kieu = "ve"; else if ((m = b.match(/^(\d+) (?:lan|vong)$/))) lan = kep(+m[1], 1, 20); else if (b !== "chi") con.push(z); });
 		if (!chay.length) throw new Error("hinhdong chưa biết cho cái gì chạy — thêm vào ngoặc, ví dụ: hinhdong(8 giây | M = B..C)." + (T.diem.length ? " Hình đang có điểm: " + T.diem.map(d => d.ten).join(", ") : " Trong hình chưa có điểm nào đặt tên bằng \\coordinate"));
 		return { T, chay, vet, con: con.join("|"), kieu: kieu || (chay.every(c => c.vong) ? "vong" : "ve"), lan };
 	}
 
 	// ================= một vị trí → danh sách nét dạng số =================
 	const KHUNG = "\n\\csname pgf@relevantforpicturesizetrue\\endcsname\\pgfresetboundingbox\\path[reset cm,use as bounding box] (-15cm,-15cm) rectangle (15cm,15cm);\n"; // khung cố định để các vị trí không xê dịch
-	const dauDiem = (t, i) => "\\path[draw={rgb,255:red,1;green,2;blue," + (3 + i) + "},line width=.1pt,solid,-] (" + t + ")--+(0.01pt,0);";
+	// dấu vô hình tại điểm (bỏ qua nếu hình không có điểm đó; không ảnh hưởng khung hình)
+	const dauDiem = (t, i) => "\\expandafter\\ifx\\csname pgf@sh@ns@" + t + "\\endcsname\\relax\\else\\path[overlay,draw={rgb,255:red,1;green,2;blue," + (3 + i) + "},line width=.1pt,solid,-] (" + t + ".center)--+(0.01pt,0);\\fi ";
+	const tenThu = (ma, it) => { const s = it ? [] : ["'", "1", "2"]; return [...new Set(timChay(ma).diem.map(d => d.ten).filter(t => /^[\w' ]+$/.test(t)).slice(0, 120).concat([..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].flatMap(c => [c].concat(s.map(z => c + z)))))].slice(0, 240); };
+	const themCuoi = (ma, chu) => { const i = ma.lastIndexOf("\\end{tikzpicture}"); return i < 0 ? ma : ma.slice(0, i) + "\n" + chu + "\n" + ma.slice(i); };
 	const maDoi = new Map(), maSo = k => { let v = maDoi.get(k); if (v == null) maDoi.set(k, v = maDoi.size + 1); return v; };
 	function duong(d, m, vx, vy) { const lenh = [], pt = [], t = d.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g) || []; let i = 0, x = 0, y = 0, x0 = 0, y0 = 0; const day = (a, b) => pt.push(m[0] * a + m[2] * b + m[4] - vx, m[1] * a + m[3] * b + m[5] - vy);
 		while (i < t.length) { let c = t[i]; if (/[A-Za-z]/.test(c)) i++; else c = lenh.length && lenh[lenh.length - 1] !== "M" ? lenh[lenh.length - 1] : "L"; const C = c.toUpperCase(), rel = c !== C, n = { M: 1, L: 1, C: 3, Q: 2 }[C];
@@ -138,32 +141,36 @@
 			const l = lechGiua(F, i, g); let ea, eb; if (l >= 0) ea = eb = l / 8; else { const d = (p, q) => { const x = ghep(p, q).lech; return x === 2 ? (h / 2 > 1 / 90 ? 1e3 * h : 0) : x === 1 ? (h / 2 > 1 / 20 ? 1e3 * h : 0) : 1 + h; }; ea = d(a, g); eb = d(g, b); }
 			F.splice(i + 1, 0, g); uoc.set(a, ea); uoc.set(g, eb); }
 		const hop = RONG(); F.forEach(f => { if (f.hop[0] <= f.hop[2]) noBien(f.hop, hop); }); if (!(hop[0] <= hop[2])) throw new Error("hình không có nét nào để vẽ");
-		return { F, hop: [hop[0] - 1.5, hop[1] - 1.5, hop[2] + 1.5, hop[3] + 1.5], la: Math.max(...F.map(f => f.la)), hong: loi };
+		return { F, hop: [hop[0] - 1.5, hop[1] - 1.5, hop[2] + 1.5, hop[3] + 1.5], la: Math.max(...F.map(f => f.la)), hong: loi, ten: C.dau };
 	}
 	const timKhoang = (F, u) => { let a = 0, b = F.length - 2; while (a < b) { const c = (a + b + 1) >> 1; if (F[c].u <= u) a = c; else b = c - 1; } return a; };
 	function viTri(F, u, t) { u = kep(u, F[0].u, F[F.length - 1].u); const i = timKhoang(F, u); if (!F[i].dau[t] || !F[i + 1].dau[t]) return null; return noiSuy(F, i, (u - F[i].u) / (F[i + 1].u - F[i].u), f => f.dau[t] || null); }
 
 	// ================= vẽ một khung hình =================
 	const noiDuong = (c, lenh, v, j) => { c.beginPath(); for (const L of lenh) { if (L === "M") { c.moveTo(v[j], v[j + 1]); j += 2; } else if (L === "L") { c.lineTo(v[j], v[j + 1]); j += 2; } else if (L === "C") { c.bezierCurveTo(v[j], v[j + 1], v[j + 2], v[j + 3], v[j + 4], v[j + 5]); j += 6; } else if (L === "Q") { c.quadraticCurveTo(v[j], v[j + 1], v[j + 2], v[j + 3]); j += 4; } else c.closePath(); } };
-	function veHinh(c, D, u, k) { // c: đã đặt gốc và tỉ lệ (đơn vị pt)
+	function mucTai(D, u) { // các nét ở vị trí u, đã nội suy
 		const F = D.F; u = kep(u, F[0].u, F[F.length - 1].u); const i = timKhoang(F, u), s = (u - F[i].u) / (F[i + 1].u - F[i].u), phia = s >= .5 ? 1 : 0, f = F[i + phia];
-		f.muc.forEach((o, x) => { const lay = layMuc(F, i, x, phia), v = lay ? noiSuy(F, i, s, lay) : o.v, z = o.z; c.save(); o.kep.forEach(q => { noiDuong(c, q[1], v, q[0]); c.clip(); }); const a = kep(v[0], 0, 1);
+		const r = f.muc.map((o, x) => { const lay = layMuc(F, i, x, phia); return { o, v: lay ? noiSuy(F, i, s, lay) : o.v }; }); r.f = f; return r;
+	}
+	function veHinh(c, D, u, k) { const m = mucTai(D, u); m.forEach(z => veMot(c, z.o, z.v, m.f, k, 1)); } // c: đã đặt gốc và tỉ lệ (đơn vị pt)
+	function veMot(c, o, v, f, k, nen) { // nen: độ đậm chung
+			const z = o.z; c.save(); o.kep.forEach(q => { noiDuong(c, q[1], v, q[0]); c.clip(); }); const a = kep(v[0], 0, 1) * nen;
 			if (o.k === "net") { const aN = kep(v[2], 0, 1), aT = kep(v[3], 0, 1); noiDuong(c, o.lenh, v, o.d0); if (z.to) { c.globalAlpha = a * aT; but(c, z.to, () => c.fill()); } if (z.hoa) { const mh = mauHoa(c, z.hoa, k * o.tl, nhanMT([1, 0, 0, 1, -f.vx, -f.vy], z.m)); if (mh) { c.globalAlpha = a * aT; c.fillStyle = mh; c.fill(); } }
 				if (z.net) { c.globalAlpha = a * aN; c.lineWidth = Math.max(0, v[1]); c.lineCap = z.cap; c.lineJoin = z.join; c.setLineDash(z.dash.map(q => q * o.tl)); but(c, z.net, () => c.stroke(), 1); } }
 			else if (o.k === "chu") { c.globalAlpha = a; c.transform(v[3], v[4], v[5], v[6], v[1], v[2]); c.font = z.font.replace("§", z.fs + "px"); c.textAlign = "left"; c.textBaseline = "alphabetic"; but(c, z.mau, () => c.fillText(z.ch, 0, 0)); }
 			else if (o.k === "gach") { c.globalAlpha = a; but(c, z.mau, () => c.fillRect(v[1], v[2], v[3], v[4])); }
 			else { c.globalAlpha = a * z.aT; c.translate(-f.vx, -f.vy); c.transform(v[1], v[2], v[3], v[4], v[5], v[6]); veBong(c, Object.assign({}, z, { x: v[7], y: v[8], w: v[9], h: v[10] })); }
-			c.restore(); });
+			c.restore();
 	}
 	async function taoHinhDong(v, o, bao) {
 		const ma = String(v.v || ""), N = docNgoac(v.ts, ma, bao), c = docTS(N.con, z => bao(z.replace(/ — trong ngoặc dùng[\s\S]*$/, " — trong ngoặc dùng: 8 giây, 1.2 (cỡ), giữ 3, @1, M = B..C, M = tròn O, t = 0.1..0.9, vết I, một chiều, 2 lần")));
-		const ds = [...new Set(N.chay.filter(z => z.diem).map(z => z.ten).concat(N.vet))], khoa = String(v.ts || "").split("|").map(z => z.trim()).filter(z => /=/.test(z)).join("|") + "\u0001" + ds.join(",");
+		const ds = [...new Set(N.chay.filter(z => z.diem).map(z => z.ten).concat(N.vet, tenThu(ma, true)))], khoa = String(v.ts || "").split("|").map(z => z.trim()).filter(z => /=/.test(z)).join("|") + "\u0001" + ds.join(",");
 		const D = await duLieu(ma, { chay: N.chay, dau: ds, vong: N.chay.some(z => z.vong), khoa }, o.huy, o.tienDo), F = D.F; if (D.la) bao("hình có " + D.la + " phần tô đặc biệt chưa cho chạy được — đã bỏ qua phần đó"); if (D.hong && F.length < 8) bao("một số vị trí không vẽ được, chuyển động có thể gượng — thử thu hẹp khoảng chạy");
 		const W = D.hop[2] - D.hop[0], H = D.hop[3] - D.hop[1], tl = (v.tile || 1) * c.co, u0 = o.u * tl; let k = Math.min(o.cw * .86 / W, (o.doc ? 760 : 600) * o.u / H, 5.5) * tl; k = Math.min(k, o.cw * .98 / W, o.hMax ? o.hMax / H : Infinity);
 		const w1 = Math.max(1, Math.round(W * k)), h1 = Math.max(1, Math.round(H * k)), d = c.giay || 8 * (v.toc || 1) * (N.lan > 1 ? 1 + (N.lan - 1) * .5 : 1), t0 = Math.min(.6, d * .1), t1 = Math.min(.4, d * .07);
 		const tai = tau => { const q = doan(tau, t0, d - t1), e = emSin(q); if (N.kieu === "ve") return (1 - Math.cos(2 * Math.PI * N.lan * q)) / 2; const z = e * N.lan; return z >= N.lan ? 1 : z % 1; };
 		const daQua = tau => { const q = doan(tau, t0, d - t1); return N.kieu === "ve" ? (q >= .5 / N.lan ? 1 : tai(tau)) : N.lan > 1 && emSin(q) * N.lan >= 1 ? 1 : tai(tau); };
-		return { h: h1 + 10 * u0, d, giu: c.giu, ve(ctx, x, y, w, h, tau) {
+		return { h: h1 + 10 * u0, d, giu: c.giu, D, trangThai: (x, y, w, tau) => ({ u: tai(tau), k, x0: x + (w - w1) / 2 - D.hop[0] * k, y0: y + 5 * u0 - D.hop[1] * k }), ve(ctx, x, y, w, h, tau) {
 			const x0 = x + (w - w1) / 2, y0 = y + 5 * u0, u = tai(tau), X = q => x0 + (q[0] - D.hop[0]) * k, Y = q => y0 + (q[1] - D.hop[1]) * k; ctx.save(); ctx.globalAlpha *= em(tau / .35);
 			const T = ctx.getTransform ? Math.hypot(ctx.getTransform().a, ctx.getTransform().b) || 1 : 1, R = kep(T, .25, 2), lw = Math.max(1, Math.round(w1 * R)), lh = Math.max(1, Math.round(h1 * R)), lop = lopTam(lw, lh), l = lop.getContext("2d"), kk = k * R; l.save(); l.setTransform(kk, 0, 0, kk, -D.hop[0] * kk, -D.hop[1] * kk); veHinh(l, D, u, kk); l.restore();
 			N.vet.forEach((t, i) => { const j = ds.indexOf(t), uM = daQua(tau), n = Math.max(2, Math.ceil(uM * 120)); if (uM <= .002) return; ctx.save(); ctx.strokeStyle = [MAU.cam, MAU.luc, MAU.hong, MAU.xanh][i % 4]; ctx.lineWidth = 5 * u0; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); for (let z = 0; z <= n; z++) { const q = viTri(F, uM * z / n, j); if (!q) continue; if (z) ctx.lineTo(X(q), Y(q)); else ctx.moveTo(X(q), Y(q)); } ctx.stroke(); ctx.restore(); });
@@ -171,5 +178,5 @@
 			N.chay.filter(z => z.diem).forEach(z => { const q = viTri(F, u, ds.indexOf(z.ten)); if (!q) return; const s = .5 + .5 * Math.sin(tau * 5); ctx.save(); ctx.strokeStyle = MAU.vang; ctx.lineWidth = 3 * u0; ctx.globalAlpha *= .9 - .5 * s; ctx.beginPath(); ctx.arc(X(q), Y(q), (11 + 7 * s) * u0, 0, 7); ctx.stroke(); ctx.restore(); });
 			ctx.restore(); } };
 	}
-	Object.assign(K, { taoHinhDong, timChay, phuThuoc, DUNG_HINH: DUNG, _hd: { duLieu, docNgoac, luu, viTri, lechGiua } });
+	Object.assign(K, { taoHinhDong, timChay, phuThuoc, DUNG_HINH: DUNG, _hd: { duLieu, docNgoac, luu, viTri, lechGiua, docKhung, dauDiem, tenThu, themCuoi, mucTai, veMot, noiDuong } });
 })();
