@@ -451,6 +451,20 @@ $("kiemRa").addEventListener("click", e => {
 	ta.focus(); ta.setSelectionRange(a, z);
 	const n = ta.value.slice(0, a).split("\n").length; ta.scrollTop = Math.max(0, (n - 3) * parseFloat(getComputedStyle(ta).lineHeight));
 });
+// 21.4: bảng tkz-tab thiếu / thừa ô (LaTeX không báo lỗi) → thêm vào "Cần sửa tay". Kiểm từng hình bằng Linter của bộ luật để số dòng luôn đúng, kể cả bảng nằm ngoài \begin{ex}
+function themCanhBang(r) {
+	if (!boMay || typeof boMay.lintLatex !== "function") return r;
+	try {
+		const ds = [];
+		for (const m of r.ketQua.matchAll(RE_HINH)) {
+			const i = m[0].indexOf("\\tkzTabInit"); if (i < 0) continue;
+			const dong = r.ketQua.slice(0, m.index + i).split("\n").length;
+			new Set(boMay.lintLatex("\\begin{ex}\n" + m[0] + "\n\\end{ex}\n").canhBao).forEach(x => { const k = /bảng tkz-tab \([^)]*\) — (.+?)(?: → .*)?$/.exec(x); if (k) ds.push({ ma: "BBT", mo: k[1] + " — bảng có thể bị lệch", dong }); });
+		}
+		if (ds.length) r.canhBao = r.canhBao.concat(ds);
+	} catch (e) { console.warn("[KMath] kiểm bảng tkz-tab:", e); }
+	return r;
+}
 async function chay() {
 	const src = $("vao").value;
 	if (!src.trim()) { hien("Chưa có code để chuẩn hoá"); return; }
@@ -460,7 +474,7 @@ async function chay() {
 	tuyChon.cheDoMau = $("cheDoMau").value;
 	if (!boMay) { hien("Bộ luật chưa sẵn sàng"); return; }
 	try {
-		const data = boMay.chuanHoa(src, tuyChon);
+		const data = themCanhBang(boMay.chuanHoa(src, tuyChon));
 		$("ra").value = data.ketQua;
 		$("demRa").textContent = dem(data.ketQua);
 		veBaoCao(data);
@@ -554,7 +568,7 @@ $("chuanNap").addEventListener("change", async e => {
 		const it = { ten: f.name, goc: "", ketQua: "", canh: 0, sua: 0, loi: "", r: null };
 		try {
 			it.goc = await f.text();
-			it.r = boMay.chuanHoa(it.goc, tuyChon);
+			it.r = themCanhBang(boMay.chuanHoa(it.goc, tuyChon));
 			it.ketQua = it.r.ketQua;
 			it.canh = it.r.canhBao.length;
 			it.sua = it.r.nhatKi.reduce((a, x) => a + x.n, 0);

@@ -907,10 +907,21 @@
 		return String(code || "").replace(/(\\includegraphics\s*(?:\[[^\]]*\])?\s*\{)\s*([^}]*?)\s*\}/g, (m, a, p) => /^hinh\//.test(p) ? m : a + "hinh/" + p.replace(/^.*[\\/]/, "") + "}");
 	}
 	// 20.2: không còn hộp cảnh báo Linter trên giao diện (lỗi thật hiện ở danh sách lỗi pdflatex dưới khung PDF) — cảnh báo chỉ ghi ra console
+	// 21.4: riêng bảng tkz-tab thiếu / thừa ô thì hiện trên khung mã — pdflatex không báo lỗi này nên người dùng không có cách nào khác để biết
+	const hopBang = document.createElement("div"); hopBang.id = "ptCanhBang"; hopBang.className = "cdKetQua ptDsLoi"; hopBang.setAttribute("role", "status"); hopBang.hidden = true; $("ptCotMa").prepend(hopBang);
+	hopBang.addEventListener("click", e => { const li = e.target.closest("li"); if (li && +li.dataset.d) nhayDong(+li.dataset.d); });
 	function capNhatLint() {
-		const ta = $("raPdfTex");
+		const ta = $("raPdfTex"); hopBang.hidden = true; hopBang.innerHTML = "";
 		if (!coBo("lintLatex") || !ta.value || laGoiTL()) return;
-		try { const L = bo().lintLatex(ta.value); if (L.canhBao.length) console.info("[KMath] Linter:", L.canhBao); } catch (e) { }
+		try {
+			const L = bo().lintLatex(ta.value); if (L.canhBao.length) console.info("[KMath] Linter:", L.canhBao);
+			const ds = [...new Set(L.canhBao)].map(x => /câu (\d+): bảng tkz-tab \([^)]*\) — (.+?)(?: → .*)?$/.exec(x)).filter(Boolean); if (!ds.length) return;
+			const ls = ta.value.split("\n"), dau = []; ls.forEach((x, i) => { for (const _ of x.matchAll(/\\begin\{ex\}/g)) dau.push(i); });
+			hopBang.innerHTML = "<b>⚠ " + ds.length + " bảng biến thiên / xét dấu sai số ô</b> — PDF vẫn tạo được nhưng bảng có thể bị lệch, bấm vào để tới chỗ sửa:<ul>" + ds.map(m => {
+				const a = dau[m[1] - 1], b = dau[+m[1]] ?? ls.length; let d = a === undefined ? 0 : a + 1; for (let i = a; i < b; i++) if (/\\tkzTabInit/.test(ls[i])) { d = i + 1; break; }
+				return "<li" + (d ? ' data-d="' + d + '"' : "") + ">Câu thứ " + m[1] + (d ? " (dòng " + d + ")" : "") + ": " + esc(m[2]) + "</li>";
+			}).join("") + "</ul>"; hopBang.hidden = false;
+		} catch (e) { console.warn("[KMath] kiểm bảng tkz-tab:", e); }
 	}
 	// iPad / màn hẹp: chuyển tab giữa khung mã và khung PDF
 	function chonKhungHai(k) { $("ptHai").dataset.tab = k; $("ptTabMa").setAttribute("aria-selected", k === "ma"); $("ptTabPdf").setAttribute("aria-selected", k === "pdf"); $("ptTabMa").classList.toggle("chinh", k === "ma"); $("ptTabPdf").classList.toggle("chinh", k === "pdf"); }
@@ -1327,7 +1338,7 @@
 			for (let lan = 0; laTL() && lan < 6; lan++) {
 				let d; try { d = await chuyenTaiLieu(f, loaiTL(), cach === "may"); } catch (e) { if (e && e.khoiDongLai) { bao("ttPdfTex", "Đổi cách đọc — chạy lại từ trang đầu…"); continue; } throw e; }
 				kqTex = { code: d.tex, anh: d.anh, loai: d.loai, tep: f }; tenTex = tenGoc(f); ansCuoi = null;
-				$("raPdfTex").value = d.tex; $("ptHai").hidden = false; $("nhomPdfTex").hidden = false;
+				$("raPdfTex").value = d.tex; $("ptHai").hidden = false; $("nhomPdfTex").hidden = false; capNhatLint();
 				napZip().catch(() => { });
 				console.info("[KMath] " + window.KM_TAILIEU.TEN[d.loai] + ":", { soTrang: d.soTrang, soAnh: Object.keys(d.anh).length, canhBao: d.canhBao });
 				const thieu = d.canhBao.filter(c => /không đọc được|Dừng giữa chừng/.test(c));
@@ -2110,7 +2121,7 @@
 	$("ptDuyet").addEventListener("click", () => moDuyetTex());
 	$("ptDuyetHet").addEventListener("click", () => { canDuyet(kqTex.anh).forEach(k => kqTex.anh[k].duyet = true); nhoDuyet(); veHinhTex(); toast("Đã duyệt tất cả hình"); });
 	$("ptTaiZip").addEventListener("click", () => { const n = kqTex && !$("ptHinh").hidden ? canDuyet(kqTex.anh).length : 0; if (n) toast("Còn " + n + " hình chưa duyệt trong file vừa tải"); });
-	$("raPdfTex").addEventListener("change", () => { if (!$("ptHinh").hidden) veHinhTex(); });
+	$("raPdfTex").addEventListener("change", () => { capNhatLint(); if (!$("ptHinh").hidden) veHinhTex(); });
 	const KQ_TAB = [["kqXem", "manXem"], ["kqMa", "manMa"], ["kqCB", "manCB"], ["kqHinh", "manHinh"]];
 	KQ_TAB.forEach(([n, m], i) => {
 		$(n).addEventListener("click", () => KQ_TAB.forEach(([n2, m2]) => { const on = n2 === n; $(n2).setAttribute("aria-selected", on); $(n2).tabIndex = on ? 0 : -1; $(m2).hidden = !on; }));
