@@ -292,4 +292,5 @@ khung(bung sang): $x=1$ hoặc $x=5$
 >> Kiểm tra lại trên đồ thị: parabol cắt trục hoành đúng tại hai điểm đó.
 hoathinh(8 giây): số giao điểm với y = m; y = x^2-6x+5; x = -0.5..6.5; m = -4.6..3`, "Các số hạng tự trượt sang vị trí mới, kiểm tra bằng đồ thị"]
 	]);
+	K.hinhVe = { heTruc, doThi, khoangY, anhMo, duong, cham, cungCo }; // cho video-dothi.js
 })();
