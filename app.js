@@ -5926,7 +5926,9 @@ Trả về DUY NHẤT JSON: {"mau":{…},"hinh":[…]} (nhân đôi mọi dấu 
 	const VD_API = (() => {
 		const $v = id => document.getElementById(id);
 		const MAU = { vang: "#FFC94D", do: "#FF5A5F", xanh: "#4FB3FF", luc: "#4ADE80", hong: "#FF7EB6", cam: "#FF9F43", tim: "#B794F6", trang: "#FFFFFF", xam: "#9AA4B2" };
-		const NEN = "#0e131b", VIEN = "#c9a24a", CHU = "#F2F4F8", FPS = 30, SR = 48000;
+		const NEN = "#0e131b", VIEN = "#c9a24a", CHU = "#F2F4F8", SR = 48000, DA = window.KVideoDuAn;
+		// khổ video: [rộng, cao, bố cục dọc, hệ số thu nội dung]
+		const KHO_VD = { doc: [1080, 1920, true, 1], ngang: [1920, 1080, false, 1], bonnam: [1080, 1350, true, 0.92], vuong: [1080, 1080, true, 0.8] };
 		const FONT = '"Be Vietnam Pro", "Segoe UI", Roboto, system-ui, sans-serif';
 		const MAU_LOGO = { do: "#E0332F", vang: "#E8B54A", trang: "#F5F5F5" };
 		const S = { tl: null, chay: false, t: 0, actx: null, nguon: null, tGoc: 0, amMix: null, giong: new Map(), amCau: new Map(), mayTho: new Map(), mayXL: new Map(), toan: new Map(), nhac: null, hen: 0, lan: 0, xuatDang: false };
@@ -6034,6 +6036,7 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 			["🎬 Cảnh & chuyển trang", [["Cảnh mới", "---\n>> "], ["Trang mới (xoá màn hình)", "===\n>> "], ["Trang: chuyển trượt", "=== truot\n>> "], ["Trang: chuyển xoay", "=== xoay\n>> "], ["Trang: vòng tròn", "=== tron\n>> "], ["Trang: rèm sáo", "=== rem\n>> "], ["Trang: nhoè mờ", "=== nhoe\n>> "]]],
 			["🗣️ Lời đọc & tiêu đề", [["Lời đọc", ">> "], ["Tiêu đề", "tieude: [vang]TỪ KHOÁ[/] NỘI DUNG"], ["Mục lục", "phan: Phần 1 | Phần 2 | Phần 3"], ["Chuyển mục", "muc: 2"]]],
 			["🧮 Phím Casio", [["Dãy phím (phím tắt)", "casio: MENU 9 2 2 ="], ["Dãy phím có hẹn giờ", "casio(1 | sau 1 | hiện 3 | giữ 5): MENU 9 2 2 ="], ["Dãy phím (macro casiovn)", "casio(1.2): \\shiftk \\calck \\equalk"], ["Phím ngay trong chữ", "dong: Bấm \\shiftk \\calck \\equalk"]]],
+			["📈 Hoạt hình toán", [["Biến đổi công thức (thay tại chỗ)", "biendoi: x^2-4=0 -> x^2=4 -> x=\\pm 2"], ["Biến đổi công thức (xếp từng dòng)", "biendoi(xếp): 2x-6=0 -> 2x=6 -> x=3"], ["Viết công thức từng nét", "ct(net): \\int_0^1 x^2\\,dx=\\dfrac13"], ["Dựng hình TikZ từng nét", "hinh(net):\n\\begin{tikzpicture}\n\\draw (0,0)--(3,0)--(1,2)--cycle;\n\\end{tikzpicture}"]].concat(window.KHoatHinh ? window.KHoatHinh.KHO.map(m => [m.ten.charAt(0).toUpperCase() + m.ten.slice(1), window.KHoatHinh.viet(m, Object.fromEntries(m.o.filter(t => t.mac !== "" && !t.phu).map(t => [t.k, t.mac])), (m.giay || 8) + " giây")]) : [])],
 			["◈ Khối 3D", [["Chóp đều: xoay 360° rồi trải phẳng", "khoi3d(xoay 360 5 | trải 3 | giữ 3): chóp tứ giác đều; a = 4; h = 5"], ["Chóp SA ⊥ đáy, tô mặt", "khoi3d(xoay 360 6 | trải 3 | gập 2): chóp tứ giác; a = 4; h = 5; tô SAB đỏ; tô đáy vàng"], ["Bát diện đều trải phẳng", "khoi3d(xoay 360 5 | trải 4 | giữ 3): bát diện đều; a = 3"], ["Hình trụ: quét tạo khối rồi trải phẳng", "khoi3d(quét 4 | xoay 360 4 | trải 3 | giữ 3): hình trụ; r = 2; h = 4"], ["Quay đồ thị quanh Ox (quét)", "khoi3d(quét 4 | xoay 360 5 | oxyz): quay Ox"], ["Xuyến, khung dây", "khoi3d(1.2 | xoay 720 8 | khung dây): xuyến"], ["Hình tĩnh, góc nhìn trên", "khoi3d(tĩnh | góc trên | giữ 4): chóp tứ giác"]]],
 			["🖼 Chèn hình", [["Ảnh: to giữa → thu nhỏ lên trên", "chenhinh(1.5->0.75 | giua | 3 | 0 | phóng to, thu nhỏ, di chuyển lên trên): hinh_1"], ["Ảnh tĩnh ở trên", "chenhinh(1 | tren | 0 | 0 | ): hinh_1"], ["Ảnh to giữa màn hình", "chenhinh(1.8 | giua | 5 | 0 | phóng to): hinh_1"]]],
 			["➗ Nội dung toán", [["Đề bài", "de: Giải phương trình $x^2-4=0$"], ["Dòng chữ + công thức", "dong: TỬ: $\\sqrt{x-3}=0\\iff x=3$"], ["Công thức lớn", "ct: \\int_0^1 x^2\\,dx=\\dfrac13"], ["Khung kết quả (bút chì)", "khung: $\\Leftrightarrow m=12$"], ["Đồ thị", "dothi: y=1/(x-1) ; x=-2..5 ; y=-3..3 ; lo=2 ; chu=CHÚ THÍCH"], ["Hình TikZ", "hinh:\n\\begin{tikzpicture}\n\\draw (0,0)--(3,0)--(1,2)--cycle;\n\\end{tikzpicture}"]]],
@@ -6048,7 +6051,8 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 			["<code>---</code> sang cảnh mới (giữ màn hình) · <code>===</code> sang trang mới (xoá màn hình).", "dong: Bước 1\n===\n>> Sang lời giải."],
 			["Mở <b>Viết kịch bản bằng Gemini</b> (dưới ô soạn): ① dán bài toán (code/chữ/ảnh) → <b>Copy prompt</b> → <b>Mở Gemini</b> dán vào → Gemini trả khung chữ, bấm Copy → về web bấm <b>Dán kết quả</b>.", ""],
 			["Thẻ <b>Giọng đọc</b>: chọn giọng, vùng miền (hoặc dùng giọng của mình qua <b>File lời đọc</b>). Lời đọc viết như đọc thành tiếng (“x bình phương”, “căn x”).", ""],
-			["Bấm <b>Dựng & lồng tiếng</b> → ▶ nghe thử có tiếng → <b>Xuất MP4</b> (dùng Chrome hoặc Edge trên máy tính).", ""],
+			["Bấm <b>Dựng & lồng tiếng</b> → ▶ nghe thử có tiếng → <b>Xuất MP4</b> (dùng Chrome hoặc Edge trên máy tính). Khổ video, 30/60 fps và chất lượng chọn ở thẻ <b>Hiệu ứng</b>. <b>Ảnh bìa</b> lấy đúng khung hình đang xem; <b>Phụ đề .srt</b> để tải kèm lên YouTube.", ""],
+			["Web tự lưu kịch bản, ảnh, nhạc, lời đọc trên máy này — tải lại trang vẫn còn. <b>Lưu dự án</b> tạo tệp <code>.kmvideo</code> gồm tất cả, mở được trên máy khác bằng nút <b>Mở</b>. Chưa biết bắt đầu: bấm <b>Mẫu</b>.", ""],
 			["Bật <b>Nhấn nhá tự nhiên</b> ở thẻ giọng trên máy, rồi đánh dấu trong lời đọc: <code>*từ*</code> nhấn mạnh (to &amp; chậm nhẹ), <code>…</code> ngắt nghỉ, cuối câu <code>?</code> lên giọng, đầu dòng <code>(nhanh)</code> hoặc <code>(chậm)</code> đổi tốc độ cả câu. Các ký hiệu này không bị đọc thành lời.", ">> Ta thấy ngay *tử số bằng 0*… vậy nghiệm là bao nhiêu?\n>> (chậm) Hãy quan sát thật kỹ nhé."],
 			{ nhom: "Tiêu đề & văn bản", ico: "🔤", mau: "#f5c046" },
 			["Đầu video: <code>tieude:</code> tiêu đề · <code>phan:</code> mục lục (ngăn bằng <code>|</code>). Giữa video <code>tieude: ẩn</code> để ẩn. Tiêu đề <b>giữ nguyên chữ hoa/thường</b> như anh gõ.", "tieude: TÌM [vang]GTLN[/] của hàm số\nphan: Đề | Giải | Kết luận"],
@@ -6067,6 +6071,12 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 ["<b>Hiệu ứng</b> ghép bằng dấu phẩy: <code>phóng to</code> (hiện to, nền tối), <code>thu nhỏ</code>, <code>di chuyển lên trên</code> / <code>di chuyển xuống dưới</code>; để trống = ảnh tĩnh. Khi ảnh lên trên hoặc xuống dưới, phần lời giải tự dồn và thu gọn theo cỡ nhỏ — chữ không bao giờ bị ảnh che.", "chenhinh(2->0.8 | giua | 4 | 0 | phóng to, di chuyển lên trên): hinh_1"],
 			["<b>Sticker nhân vật chibi</b>: bấm nút <b>☺ Sticker</b> chọn 1 trong 12 nhân vật (chao, cuoi, tuyetvoi, colen, nghingoi, ngacnhien, buon, chitro…). Dạng: <code>sticker: tên | lời thoại | giây</code>.", "sticker: tuyetvoi | Chuẩn luôn! | 3"],
 			["<b>Cỡ &amp; vị trí sticker</b> trong ngoặc: cỡ <b>to</b>/<b>nho</b> hoặc số 0.5–2; vị trí <b>trai</b>/<b>phai</b>/<b>giua</b>, <b>nang</b>/<b>ha</b>.", "sticker: colen (to phai) | Cố lên nào!\nsticker: nghingoi (nho trai nang) | Hmm…"],
+			{ nhom: "Hoạt hình toán", ico: "📈", mau: "#4ADE80" },
+			["Nhanh nhất: bấm <b>✨ Hoạt hình toán</b> phía trên ô soạn → chọn mẫu → điền ô → xem thử ngay tại chỗ → <b>Chèn vào kịch bản</b>. Muốn sửa: đặt con trỏ vào dòng đó rồi mở lại bảng, sửa ô và bấm <b>Cập nhật dòng</b>.", "hoathinh(8 giây): tiếp tuyến chạy; y = x^3-3x+1; x = -2..2"],
+			["<b>Biến đổi công thức</b>: các bước ngăn bằng <code>-&gt;</code>, viết LaTeX không cần <code>$</code>. Số hạng giống nhau tự trượt sang chỗ mới, số hạng mới hiện ra, số hạng thừa mờ đi. Thêm <code>xếp</code> để giữ lại các dòng cũ. Tô màu <code>[vang]…[/]</code> dùng được.", "biendoi: x^2-4=0 -> x^2=4 -> x=\\pm 2\nbiendoi(xếp | 9 giây): 2x-6=0 -> 2x=6 -> [vang]x=3[/]"],
+			["<b>Từng nét</b>: <code>ct(net)</code> viết công thức như viết tay; <code>hinh(net)</code> dựng hình TikZ theo đúng thứ tự trong mã — từng đoạn thẳng, từng điểm, từng nhãn.", "ct(net): S=\\pi r^2\nhinh(net):\n\\begin{tikzpicture}…\\end{tikzpicture}"],
+			["Trong ngoặc của <code>hoathinh</code>, <code>biendoi</code> (ngăn bằng <code>|</code>): <code>8 giây</code> độ dài · <code>1.2</code> cỡ · <code>giữ 3</code> xong thì giữ 3 giây rồi mờ đi · <code>@2</code>, <code>sau 1</code>, <code>nhanh</code>, <code>chậm</code> như các lệnh khác. Dòng viết sau chờ hoạt hình chạy xong.", "hoathinh(6 giây | 0.8 | @1): phép quay; góc = 120"],
+			["Hàm số gõ như máy tính: <code>x^3-3x+1</code>, <code>(2x+1)/(x-1)</code>, <code>sqrt(x)</code>, <code>sin(x)</code>, <code>e^x</code>, <code>ln(x)</code>, <code>|x|</code>. Khoảng: <code>-2..3</code>, <code>0..pi</code>. Các hoạt hình có sẵn: " + (window.KHoatHinh ? window.KHoatHinh.KHO.map(m => "<i>" + m.ten + "</i>").join(", ") : "") + ".", "hoathinh: bảng biến thiên; y = (2x+1)/(x-1)"],
 			{ nhom: "Khối 3D xoay & trải phẳng", ico: "◈", mau: "#5EEBFF" },
 			["<code>khoi3d(tùy chọn): tên hình; tham số; tô …</code> dựng khối không gian <b>xoay 360°</b> và <b>trải phẳng</b> ngay trong video. Nhanh nhất: bấm <b>◈ Khối 3D</b> dưới ô soạn, hoặc ở tab <b>Hình 3D</b> bấm <b>Đưa hình này vào video</b>.", "khoi3d(xoay 360 5 | trải 3 | giữ 3): chóp tứ giác đều; a = 4; h = 5"],
 			["Tùy chọn (ngăn bằng <code>|</code>): số đầu = cỡ (1 = chuẩn) · <code>xoay 360 5</code> (độ, giây; <code>-360</code> quay ngược, <code>tĩnh</code> = không xoay) · <code>quét 4</code> (quét tạo khối tròn xoay từ 0° đến 360°) · <code>trải 3</code>, <code>gập 2</code> (giây; mọi khối đa diện, hình trụ, nón, nón cụt) · <code>giữ 4</code> · <code>góc sgk/trước/trên/nghiêng</code> hoặc <code>góc 30 20</code> · <code>xiên</code> (phép chiếu song song kiểu SGK) · <code>trong suốt</code>, <code>khung dây</code>, <code>oxyz</code>, <code>không nhãn</code>, <code>lưới</code> · <code>@3</code>, <code>sau 1</code>, <code>nhanh</code>, <code>chậm</code> như các lệnh khác.", "khoi3d(1.2 | xoay 360 6 | trải 3 | gập 2 | oxyz): chóp tứ giác"],
@@ -6089,7 +6099,7 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 		// ---------- chuyển trang & tốc độ ----------
 		const CHUYEN = [["mo", "Mờ dần"], ["truot", "Trượt ngang"], ["day", "Đẩy lên"], ["phong", "Phóng to"], ["lat", "Lật trang"], ["quet", "Quét"], ["xoay", "Xoay"], ["tron", "Vòng tròn"], ["rem", "Rèm sáo"], ["nhoe", "Nhoè mờ"], ["cuon", "Cuộn lên"], ["ngaunhien", "Ngẫu nhiên"]];
 		const CHUYEN_AL = { mo: "mo", modan: "mo", fade: "mo", truot: "truot", truotngang: "truot", slide: "truot", day: "day", daylen: "day", push: "day", phong: "phong", phongto: "phong", zoom: "phong", lat: "lat", lattrang: "lat", flip: "lat", quet: "quet", wipe: "quet", xoay: "xoay", tron: "tron", vongtron: "tron", circle: "tron", rem: "rem", remsao: "rem", blinds: "rem", nhoe: "nhoe", nhoemo: "nhoe", blur: "nhoe", cuon: "cuon", cuonlen: "cuon", ngaunhien: "ngaunhien", random: "ngaunhien" };
-		const VAO_AL = { bay: "bay", baylen: "bay", truot: "truot", bung: "bung", pop: "bung", nay: "nay", roi: "nay", xoay: "xoay", rung: "rung", lac: "rung", sang: "sang", nhay: "sang", mo: "mo", hienmo: "mo", ve: "ve", vedan: "ve", vehinh: "ve", but: "ve", phongto: "phongto", zoom: "phongto",
+		const VAO_AL = { bay: "bay", baylen: "bay", truot: "truot", bung: "bung", pop: "bung", nay: "nay", roi: "nay", xoay: "xoay", rung: "rung", lac: "rung", sang: "sang", nhay: "sang", mo: "mo", hienmo: "mo", ve: "ve", vedan: "ve", vehinh: "ve", but: "ve", net: "net", tungnet: "net", tung: "net", viet: "net", phongto: "phongto", zoom: "phongto",
 			// hiệu ứng kiểu CapCut (mới)
 			dam: "zoomdam", zoomdam: "zoomdam", dampunch: "zoomdam", nhun: "nhun", bounce: "nhun", chop: "chop", flash: "chop", loe: "chop", glitch: "glitch", nhieu: "glitch", rgb: "glitch", danhmay: "danhmay", gochu: "danhmay", type: "danhmay" };
 		// nhóm hiệu ứng: 1 hiệu ứng "chuyển động" chính + nhiều hiệu ứng "trang trí" chồng lên
@@ -6127,9 +6137,9 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 					const so = m[2].match(/(\d+(?:[.,]\d+)?)\s*(?:s|giây|giay)?\b/i), tu = boDauVD(m[2].replace(/(\d+(?:[.,]\d+)?)\s*(?:s|giây|giay)?\b/i, "")), ck = tu ? CHUYEN_AL[tu] : "";
 					if (tu && !ck) kb.canhBao.push("dòng " + (i + 1) + ": chưa có kiểu chuyển “" + m[2].trim() + "” — dùng kiểu mặc định");
 					moiCanh(l[0] === "=" || !kb.canh.length, so ? +so[1].replace(",", ".") : 0, ck); continue; }
-				if ((m = l.match(/^khoi3d\s*(?:\(([^)]*)\))?\s*:\s*(.*)$/i))) {
+				if ((m = l.match(/^(khoi3d|hoathinh|biendoi)\s*(?:\(([^)]*)\))?\s*:\s*(.*)$/i))) { const k3 = m[1].toLowerCase(); m.splice(1, 1);
 					let luc = null, toc = null, cho = 0; const ts = String(m[1] || "").split("|").filter(z => { const q = z.match(/^\s*@\s*(\d+(?:[.,]\d+)?)\s*(?:s|giây|giay)?\s*$/i); if (q) { luc = +q[1].replace(",", "."); return false; } const b = z.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d"); if (/^nhanh$/.test(b)) { toc = 0.6; return false; } if (/^cham$/.test(b)) { toc = 1.6; return false; } const q2 = b.match(/^(?:sau|tre|doi|cho)\s*(\d+(?:[.,]\d+)?)\s*(?:s|giay)?$/); if (q2) { cho = +q2[1].replace(",", "."); return false; } return true; }).join("|");
-					if (!doan) moiDoan(""); doan.viec.push({ k: "khoi3d", ts, v: m[2].trim(), dong: i + 1, luc, toc, cho }); continue; }
+					if (!doan) moiDoan(""); doan.viec.push({ k: k3, ts, v: m[2].trim(), dong: i + 1, luc, toc, cho }); continue; }
 				if ((m = l.match(/^casio\s*(?:\(([^)]*)\))?\s*:\s*(.*)$/i))) {
 					let luc = null, toc = null, cho = 0; const ts = String(m[1] || "").split("|").filter(z => { const q = z.match(/^\s*@\s*(\d+(?:[.,]\d+)?)\s*(?:s|giây|giay)?\s*$/i); if (q) { luc = +q[1].replace(",", "."); return false; } const b = z.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d"); if (/^nhanh$/.test(b)) { toc = 0.6; return false; } if (/^cham$/.test(b)) { toc = 1.6; return false; } const q2 = b.match(/^(?:sau|tre|doi|cho)\s*(\d+(?:[.,]\d+)?)\s*(?:s|giay)?$/); if (q2) { cho = +q2[1].replace(",", "."); return false; } return true; }).join("|");
 					if (!doan) moiDoan(""); doan.viec.push({ k: "casio", ts, v: m[2].trim(), dong: i + 1, luc, toc, cho }); continue; }
@@ -6139,7 +6149,7 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 				if (l.startsWith(">>")) { const t = l.slice(2).trim(); if (doan && !doan.viec.length && doan.loi) doan.loi += " " + t; else moiDoan(t, i + 1); continue; }
 				if ((m = l.match(/^([a-zA-Z]+)\s*(?:\(\s*([^)]*)\))?\s*:\s*([\s\S]*)$/)) && KHOA.includes(m[1].toLowerCase())) {
 					const k = m[1].toLowerCase(), thamSo = m[2] || "", so = thamSo.replace(/@\s*\d+(?:[.,]\d+)?/, " ").match(/\d+(?:[.,]\d+)?/), luc = (thamSo.match(/@\s*(\d+(?:[.,]\d+)?)/) || [])[1], thamSo2 = thamSo.replace(/@\s*\d+(?:[.,]\d+)?/, " "), tu = thamSo2.replace(/[\d.,]+/g, " ").split(/\s+/).map(boDauVD).filter(Boolean), tile = so ? kep(+so[0].replace(",", ".") || 1, 0.4, 2.5) : 1; let toc = 0, vaos = [], la = []; tu.forEach(w => { if (TOC_AL[w]) toc = TOC_AL[w]; else if (VAO_AL[w]) { const vv = VAO_AL[w]; if (!vaos.includes(vv)) vaos.push(vv); } else la.push(w); }); const vao = vaos.find(x => VAO_CHUYENDONG.has(x)) || vaos[0] || ""; let v = m[3].trim();
-					if (la.length) kb.canhBao.push("dòng " + (i + 1) + ": chưa hiểu “" + la.join(", ") + "” — dùng tốc độ nhanh, cham, ngay; kiểu hiện bay, truot, bung, nay, xoay, rung, sang; @1.5 (hẹn giờ) hoặc cỡ chữ như 1.3");
+					if (la.length) kb.canhBao.push("dòng " + (i + 1) + ": chưa hiểu “" + la.join(", ") + "” — dùng tốc độ nhanh, cham, ngay; kiểu hiện bay, truot, bung, nay, xoay, rung, sang, net; @1.5 (hẹn giờ) hoặc cỡ chữ như 1.3");
 					if (k === "hinh" && !/\\end\{tikzpicture\}/.test(v)) { const ds = [v]; while (++i < L.length) { ds.push(L[i]); if (/\\end\{tikzpicture\}/.test(L[i])) break; } v = ds.join("\n").trim(); }
 					if (!canh && (k === "tieude" || k === "phan")) { if (k === "tieude") { kb.tieude = v; kb.tieudeTile = tile; } else kb.phan = v.split("|").map(x => x.trim()).filter(Boolean); continue; }
 					if (!doan) moiDoan("");
@@ -6214,6 +6224,8 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 			})();
 			S.toan.set(key, p); p.catch(() => S.toan.delete(key)); return p;
 		}
+
+		if (window.KHoatHinh) window.KHoatHinh.noi({ bienDich: bienDichToan, veTikz: code => xepHang(() => bo().veTikz(code, { doPhanGiai: 1 })), napToan: (tex, pxPt, mau) => napToan(tex, pxPt, mau), napHinh, dam: () => $v("vdDam").checked, mauTex: t => { const m = tachMau("$" + t + "$"); return m.length === 1 && m[0].toan ? m[0].nd : t; } }), window.KHoatHinh.bao = t => toast(t);
 
 		// ---------- dàn dòng chữ + công thức, ngắt dòng theo bề rộng ----------
 		const boc = tex => "$" + tex + "$";
@@ -6517,7 +6529,9 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 			S.loiKey = key; return S.loiDs;
 		}
 		// ---------- trạm giọng trên máy (TDK Giọng / VieNeu-TTS) ----------
-		const MAY = "http://127.0.0.1:8765";
+		// trạm giọng dùng cổng 8767 (8765 là của cầu nối pdflatex); trạm bản cũ còn ở 8765 thì vẫn tự nhận
+		const MAY_CONG = [8767, 8765]; let MAY = "http://127.0.0.1:" + MAY_CONG[0];
+		async function doMay() { let loi = null; for (const c of MAY_CONG) { MAY = "http://127.0.0.1:" + c; try { const j = await (await goiMay("/health", null, 4000)).json(); if (Array.isArray(j.giongMau) || /TDK Gi/.test(j.ten || "")) return j; } catch (e) { loi = loi || e; } } MAY = "http://127.0.0.1:" + MAY_CONG[0]; throw loi || new Error("chưa thấy trạm giọng (cổng 8765 đang là cầu nối TeX)"); }
 		function docWav(buf) {
 			const v = new DataView(buf); if (v.getUint32(0, false) !== 0x52494646) throw new Error("tệp âm thanh không đúng dạng WAV");
 			let p = 12, sr = 24000, bit = 16, kenh = 1, fmt = 1, dau = -1, dai = 0;
@@ -6531,7 +6545,7 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 			for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-32768, Math.min(32767, Math.round(pcm[i] * 32767))), true); return new Uint8Array(b); }
 		async function goiMay(duong, body, ms) { const ac = new AbortController(), hen = setTimeout(() => ac.abort(), ms || 120000);
 			try { const r = await fetch(MAY + duong, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ac.signal } : { signal: ac.signal }); if (!r.ok) { const j = await r.json().catch(() => null); throw new Error((j && j.loi) || "trạm giọng báo lỗi " + r.status); } return r; }
-			catch (e) { if (e.name === "AbortError") throw new Error("trạm giọng không phản hồi"); if (e instanceof TypeError) throw new Error("chưa kết nối được trạm giọng trên máy. Kiểm tra: (1) cửa sổ ChayGiong đang mở; (2) trạm bản cũ chỉ cho phép trang *.github.io — tạo tệp nguon_cho_phep.txt cạnh tdk_giong.py, ghi dòng https://kmath.io.vn, rồi tắt và bật lại ChayGiong (hoặc tải gói trạm mới); (3) Chrome/Edge hỏi “Truy cập mạng cục bộ / thiết bị trong mạng” thì bấm Cho phép (biểu tượng ổ khoá cạnh địa chỉ web → Cài đặt trang web). Safari/Firefox có thể chặn — dùng Chrome hoặc Edge"); throw e; } finally { clearTimeout(hen); } }
+			catch (e) { if (e.name === "AbortError") throw new Error("trạm giọng không phản hồi"); if (e instanceof TypeError) throw new Error("chưa kết nối được trạm giọng trên máy. Kiểm tra: (1) cửa sổ ChayGiong đang mở (trạm bản cũ dùng chung cổng 8765 với cầu nối TeX — đang chạy cầu nối thì tắt đi hoặc tải gói trạm mới); (2) trạm bản cũ chỉ cho phép trang *.github.io — tạo tệp nguon_cho_phep.txt cạnh tdk_giong.py, ghi dòng https://kmath.io.vn, rồi tắt và bật lại ChayGiong (hoặc tải gói trạm mới); (3) Chrome/Edge hỏi “Truy cập mạng cục bộ / thiết bị trong mạng” thì bấm Cho phép (biểu tượng ổ khoá cạnh địa chỉ web → Cài đặt trang web). Safari/Firefox có thể chặn — dùng Chrome hoặc Edge"); throw e; } finally { clearTimeout(hen); } }
 		// lọc âm sắc + nén (dùng chung cho giọng trên máy và mẫu nhân bản)
 		async function eqNen(x, srVao, srRa, am, nen) {
 			const n = Math.ceil(x.length * srRa / srVao), o = new OfflineAudioContext(1, n, srRa), b = o.createBuffer(1, x.length, srVao); b.copyToChannel(x, 0); const src = o.createBufferSource(); src.buffer = b; let nut = src; const noi = z => { nut.connect(z); nut = z; };
@@ -6591,7 +6605,7 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 
 		// ---------- dựng dòng thời gian ----------
 		async function dung(opt) {
-			const kb = docKB(chuanKB($v("vdKB").value).kb), doc = $v("vdKho").value !== "ngang", W = doc ? 1080 : 1920, H = doc ? 1920 : 1080, u = 1;
+			const kb = docKB(chuanKB($v("vdKB").value).kb), [W, H, doc, kNho] = KHO_VD[$v("vdKho").value] || KHO_VD.doc, u = 1;
 			S.canhBao = kb.canhBao.slice(); const m = 34 * u, khung = { x: m, y: m, w: W - 2 * m, h: H - 2 * m }, coPhu = $v("vdPhuDe").checked, moDau = $v("vdMoDau").checked;
 			const cx0 = khung.x + 54 * u, cw = khung.w - 108 * u, giong = $v("vdGiong").value, bao = opt.bao || (() => { });
 			try { await document.fonts.load("800 44px " + FONT); await document.fonts.load("900 60px " + FONT); } catch (e) { }
@@ -6601,7 +6615,7 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 				if (!s || /^(ẩn|an|tắt|tat|không|khong|none|-)$/i.test(s.trim())) return null;
 				const ra = { dong: [], w: 0, h: 0, o: null }; let y = 0;
 				for (const L of tachDongTD(s)) {
-					const k = L.co || sc || 1, co = (doc ? 64 : 56) * u * k;
+					const k = (L.co || sc || 1) * kNho, co = (doc ? 64 : 56) * u * k;
 					const dd = await danDong(L.chu, { co, nang: L.coKieu ? (L.dam ? "900" : "500") : "900", nghieng: !!L.nghieng, mauChu: CHU, pxPt: 6.2 * k, wMax: cw - (doc ? 60 : 300) * u });
 					if (!ra.o) ra.o = dd.o; dd.dong.forEach(l => ra.dong.push(Object.assign({}, l, { y: l.y + y }))); ra.w = Math.max(ra.w, dd.w); y += dd.h + co * 0.22;
 				}
@@ -6660,11 +6674,12 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 						if (v.k === "cho") { const n = Math.max(0, parseFloat(String(v.v).replace(",", ".")) || 1); them += n; lechCH += n; continue; }
 						if (v.k === "trang") { T = Math.max(T, tA); sangTrang(tA, CHUYEN_AL[boDauVD(v.v)] || ""); continue; }
 						let e;
-						try { e = await taoPhanTu(v, { cw, u, doc }); } catch (err) { S.canhBao.push("dòng " + v.dong + ": " + (err.message || err) + " — đã bỏ qua"); continue; }
-						if (!e.coDinh) e.d *= v.toc || tocMD; e.dong = v.dong; e.vao = v.vao || ($v("vdSinhDong").checked && VAO_TU_DONG[v.k] ? VAO_TU_DONG[v.k][tl.pt.length % VAO_TU_DONG[v.k].length] : ""); e.vaos = (v.vaos && v.vaos.length) ? v.vaos : (e.vao ? [e.vao] : []);
+						try { e = await taoPhanTu(kNho === 1 ? v : Object.assign({}, v, { tile: (v.tile || 1) * kNho }), { cw, u, doc, hMax: kNho === 1 ? 0 : yDay - yDau() - 16 * u }); } catch (err) { S.canhBao.push("dòng " + v.dong + ": " + (err.message || err) + " — đã bỏ qua"); continue; }
+						if (!e.coDinh) e.d *= v.toc || tocMD; else if (e.loai === "ht") tl.moc[tl.moc.length - 1].t = tA + e.d * 0.55; e.dong = v.dong; e.vao = v.vao || ($v("vdSinhDong").checked && VAO_TU_DONG[v.k] ? VAO_TU_DONG[v.k][tl.pt.length % VAO_TU_DONG[v.k].length] : ""); e.vaos = (v.vaos && v.vaos.length) ? v.vaos : (e.vao ? [e.vao] : []);
 						if (y + e.h > yDay && trang.pt.length) { const lui = sangTrang(tA); e.t0 = tA + lui; } else e.t0 = tA;
 						e.x = cx0; e.y = y; e.w = cw; y += e.h + 30 * u; trang.pt.push(e); tl.pt.push(e); tCuoi = Math.max(tCuoi, e.t0 + Math.min(e.d, 0.7)); i++;
-						if (e.loai === "khoi3d") { lechCH += (v.cho || 0) + Math.max(0, e.d - 0.7); tCuoi = Math.max(tCuoi, e.t0 + e.d + (e.giu ? e.giu + 0.45 : 0)); }
+						if (e.loai === "ht") { e.vaos = (v.vaos || []).filter(z => z !== "net"); e.vao = e.vaos[0] || ""; }
+						if (e.loai === "khoi3d" || e.loai === "ht") { lechCH += (v.cho || 0) + Math.max(0, e.d - 0.7); tCuoi = Math.max(tCuoi, e.t0 + e.d + (e.giu ? e.giu + 0.45 : 0)); }
 						if (e.loai === "casio") { lechCH += (v.cho || 0) + Math.max(0, e.d - 0.7); tCuoi = Math.max(tCuoi, e.t0 + e.d + (e.giu ? e.giu + 0.45 : 0)); }
 					}
 					T = Math.max(S0 + V + NHIP.nghi, tCuoi + NHIP.cho) + them; if (them) tl.choVung.push([T - them - 0.1, T]); tl.hoat.push([S0, S0 + V, d.dong]);
@@ -6689,6 +6704,9 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 			return tl;
 		}
 		async function taoPhanTu(v, o) {
+			const coNet = (v.vaos || []).includes("net");
+			if (v.k === "hoathinh" || v.k === "biendoi" || (coNet && (v.k === "ct" || v.k === "hinh"))) return window.KHoatHinh.taoPhanTu(v, o, t => S.canhBao.push("dòng " + v.dong + ": " + t));
+			if (coNet) S.canhBao.push("dòng " + v.dong + ": kiểu “net” (từng nét) chỉ dùng cho ct và hinh");
 			const { cw } = o, u = o.u * (v.tile || 1), k = v.k, s = v.v;
 			const D = { co: (o.doc ? 54 : 50) * u, nang: "800", mauChu: CHU, pxPt: (o.doc ? 6.1 : 5.6) * u, wMax: cw - 40 * u };
 			if (k === "dong" || k === "chu") { const dd = await danDong(s, k === "chu" ? Object.assign({}, D, { co: 42 * u, nang: "600", mauChu: "#c9d1dc", pxPt: 5 * u }) : D); return { loai: "dong", dd, h: dd.h, d: 0.9 }; }
@@ -6712,9 +6730,9 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 				if (cur.ds.length) hang.push(cur);
 				return { loai: "casio", hang, n: ds.length, hk, co, h: hang.length * hk * 1.3 + 16 * o.u, d: hien || Math.max(0.9, ds.length * 0.34), coDinh: !!hien, giu };
 			}
-			if (k === "dothi") { const g = docDoThi(s), gw = Math.min(cw * 0.9, o.doc ? cw * 0.9 : 980 * u), gh = Math.min(gw * 0.68, 620 * u); return { loai: "dothi", g, gw, gh, h: gh + 80 * u, d: 2.4 }; }
-			if (k === "hinh") { const a = await napHinh(s, cw * 0.86, o.doc ? 760 * u : 600 * u); return { loai: "hinh", a, h: a.h + 10 * u, d: 0.9 }; }
-			if (k === "khoi3d") { if (!window.KHinh3D) throw new Error("chưa nạp hinh3d-loi.js"); return window.KHinh3D.taoPhanTuVideo(v.ts, s, { u: o.u, doc: o.doc, toc: v.toc, bao: t => S.canhBao.push("dòng " + v.dong + ": " + t) }); }
+			if (k === "dothi") { const g = docDoThi(s), gw = Math.min(cw * 0.9, o.doc ? cw * 0.9 : 980 * u), gh = Math.min(gw * 0.68, 620 * u, o.hMax ? o.hMax - 80 * u : Infinity); return { loai: "dothi", g, gw, gh, h: gh + 80 * u, d: 2.4 }; }
+			if (k === "hinh") { const a = await napHinh(s, cw * 0.86, Math.min(o.doc ? 760 * u : 600 * u, o.hMax || Infinity)); return { loai: "hinh", a, h: a.h + 10 * u, d: 0.9 }; }
+			if (k === "khoi3d") { if (!window.KHinh3D) throw new Error("chưa nạp hinh3d-loi.js"); const e3 = window.KHinh3D.taoPhanTuVideo(v.ts, s, { u: o.u, doc: o.doc, toc: v.toc, bao: t => S.canhBao.push("dòng " + v.dong + ": " + t) }); if (o.hMax) e3.h = Math.min(e3.h, o.hMax); return e3; }
 			throw new Error("chưa hỗ trợ “" + k + "”");
 		}
 
@@ -6803,6 +6821,7 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 				const tw = 230 * u; bo2(ctx, x + 30 * u, y, tw, 36 * u, 10 * u); ctx.fillStyle = "#0b1b2b"; ctx.fill(); ctx.strokeStyle = MAU.xanh; ctx.stroke(); ctx.fillStyle = MAU.xanh; ctx.font = "900 " + 22 * u + "px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("CÂU HỎI GỢI MỞ", x + 30 * u + tw / 2, y + 19 * u);
 				const ix = x + 70 * u, iy = y + 16 * u + bh / 2, nh = 1 + .08 * Math.sin(p * e.d * 7); ctx.fillStyle = MAU.xanh; ctx.beginPath(); ctx.arc(ix, iy, 36 * u * nh, 0, 7); ctx.fill(); ctx.fillStyle = "#08121d"; ctx.font = "900 " + 46 * u + "px " + FONT; ctx.fillText("?", ix, iy + 2 * u); ctx.textAlign = "left";
 				veDong(ctx, Object.assign({}, dd, { o: Object.assign({}, dd.o, { trai: true }) }), x + 130 * u, y + 16 * u + (bh - dd.h) / 2, w - 160 * u, kep((p - 0.25) / 0.75, 0, 1)); ctx.restore(); return; }
+			if (e.loai === "ht") { e.ht.ve(ctx, x, y, w, e.h, e._t != null ? e._t : p * e.d, u); return; }
 			if (e.loai === "khoi3d") { window.KHinh3D.veVideo(ctx, e.k3, x, y, w, e.h, e._t != null ? e._t : p * e.d, u); return; }
 			if (e.loai === "casio") {
 				const rowH = e.hk * 1.3, k = e.co;
@@ -6851,7 +6870,7 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 
 		// ---------- xem trước ----------
 		const cv = $v("vdCanvas"), cx = cv.getContext("2d");
-		function capCanvas(tl) { if (cv.width !== tl.W || cv.height !== tl.H) { cv.width = tl.W; cv.height = tl.H; } $v("vdManHinh").classList.toggle("ngang", !tl.doc); }
+		function capCanvas(tl) { if (cv.width !== tl.W || cv.height !== tl.H) { cv.width = tl.W; cv.height = tl.H; } $v("vdManHinh").classList.toggle("ngang", !tl.doc); cv.style.aspectRatio = tl.W * 16 === tl.H * 9 || !tl.doc ? "" : tl.W + " / " + tl.H; }
 		function veTai(t) { if (!S.tl) return; S.t = kep(t, 0, S.tl.tong); veKhung(cx, S.tl, S.t); $v("vdTua").value = Math.round(S.t / S.tl.tong * 1000); $v("vdGio").textContent = gio(S.t) + " / " + gio(S.tl.tong); $v("vdCanhDs").querySelectorAll("button").forEach((b, i) => { const c = S.tl.canh[i], c2 = S.tl.canh[i + 1]; b.classList.toggle("dang", S.t >= c.t && (!c2 || S.t < c2.t)); }); }
 		function dungPhat() { S.chay = false; if (S.nguon) { try { S.nguon.stop(); } catch (e) { } S.nguon = null; } $v("vdPhat").innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'; $v("vdPhat").setAttribute("aria-label", "Phát"); }
 		async function phat() {
@@ -6866,7 +6885,10 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 		$v("vdCanhDs").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (!b || !S.tl) return; const chay = S.chay; dungPhat(); veTai(S.tl.canh[+b.dataset.i].t + 0.01); if (chay) phat(); });
 		const tt = (s, loi) => { $v("vdTT").textContent = s || ""; $v("vdTT").classList.toggle("loi", !!loi); };
 		const tien = q => { $v("vdTien").hidden = q == null; if (q != null) $v("vdTien").firstElementChild.style.width = Math.round(q * 100) + "%"; };
-		async function dungLai(coGiong) {
+		// xuất MP4 phải chờ lần dựng đang chạy, nếu không sẽ xuất nhầm bản cũ
+		function dungLai(coGiong) { return S.dungP = dungLai0(coGiong); }
+		async function choDung() { if (S.hen) { clearTimeout(S.hen); S.hen = 0; dungLai(false); } for (let p; (p = S.dungP);) { await p; if (S.dungP === p) S.dungP = null; } }
+		async function dungLai0(coGiong) {
 			const lan = ++S.lan; dungPhat(); if (coGiong) $v("vdDung").disabled = true;
 			try {
 				const tl = await dung({ khongGiong: !coGiong, bao: (s, q) => { if (coGiong && lan === S.lan) { tt(s); tien(q); } } });
@@ -6955,7 +6977,7 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 			if (!blob || !/^image\//.test(blob.type)) return;
 			try {
 				const bmp = await createImageBitmap(blob), id = idSan || taoIdCH(), cu = S.hinhCH.get(id); if (cu) URL.revokeObjectURL(cu.url);
-				S.hinhCH.set(id, { bmp, url: URL.createObjectURL(blob) }); veDsCH();
+				S.hinhCH.set(id, { bmp, url: URL.createObjectURL(blob), blob }); luuPhan("hinh:" + id, { blob }); veDsCH();
 				if (idSan) { $v("vdKB").dispatchEvent(new Event("input")); toast("Đã nạp ảnh " + id); } else { chenDongCH(id); toast("Đã thêm " + id + " và chèn dòng chenhinh"); }
 			} catch (e) { toast("Không đọc được ảnh: " + (e.message || e)); }
 		}
@@ -6965,7 +6987,7 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 		$v("vdCHDs").addEventListener("click", e => { const b = e.target.closest("[data-l]"); if (!b) return; const id = b.closest("[data-id]").dataset.id;
 			if (b.dataset.l === "chen") chenDongCH(id);
 			else if (b.dataset.l === "thay") { idThay = id; $v("vdCHTep").removeAttribute("multiple"); $v("vdCHTep").click(); }
-			else if (b.dataset.l === "xoa") { const a = S.hinhCH.get(id); if (a) URL.revokeObjectURL(a.url); S.hinhCH.delete(id); veDsCH(); $v("vdKB").dispatchEvent(new Event("input")); toast("Đã xoá ảnh " + id + " — dòng chenhinh gọi ảnh này sẽ được bỏ qua"); } });
+			else if (b.dataset.l === "xoa") { const a = S.hinhCH.get(id); if (a) URL.revokeObjectURL(a.url); S.hinhCH.delete(id); DA.xoa("hinh:" + id); veDsCH(); $v("vdKB").dispatchEvent(new Event("input")); toast("Đã xoá ảnh " + id + " — dòng chenhinh gọi ảnh này sẽ được bỏ qua"); } });
 		const hopCH = $v("vdCHHop");
 		[hopCH, $v("vdKB")].forEach(el => { el.addEventListener("dragover", e => { if ([...(e.dataTransfer.items || [])].some(x => x.type.startsWith("image/"))) { e.preventDefault(); hopCH.classList.add("keo"); } }); el.addEventListener("dragleave", () => hopCH.classList.remove("keo"));
 			el.addEventListener("drop", async e => { const fs = [...(e.dataTransfer.files || [])].filter(x => x.type.startsWith("image/")); hopCH.classList.remove("keo"); if (!fs.length) return; e.preventDefault(); for (const f of fs) await themHinhCH(f); }); });
@@ -6999,12 +7021,39 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 		$v("vdCKBan").addEventListener("mousedown", e => e.preventDefault());   // giữ con trỏ trong ô kịch bản
 		$v("vdCKDong").addEventListener("click", () => { const ta = $v("vdKB"), [a] = viTriKB || [ta.value.length], dau = ta.value.slice(0, a); ta.setRangeText((dau && !dau.endsWith("\n") ? "\n" : "") + "casio(1 | mũi tên): ", a, a, "end"); viTriKB = [ta.selectionStart, ta.selectionEnd]; ta.focus(); ta.dispatchEvent(new Event("input")); });
 		veDsCH();
+		// ----- dự án: tự lưu ảnh, nhạc, lời đọc trên máy (kịch bản và thiết lập đã lưu ở localStorage) + tệp .kmvideo
+		let daBaoLuu = false; async function luuPhan(k, v) { if (await DA.luu(k, v)) return; if (!daBaoLuu) { daBaoLuu = true; toast("Trình duyệt không cho lưu ảnh/âm thanh trên máy — bấm Lưu dự án để giữ lại"); } }
+		const TEP_TO = 40 * 1048576, gonTep = (f, pcm, sr) => f.size > TEP_TO ? new Blob([taoWav(pcm, sr)], { type: "audio/wav" }) : f;   // tệp lớn (video) chỉ giữ phần tiếng
+		const luuNhac = () => { if (S.nhacTep) luuPhan("nhac", { blob: S.nhacTep.blob, ten: S.nhacTep.ten, bd: +$v("vdNhacBD").value || 0 }); };
+		const luuLoi = () => { if (S.loiTep) luuPhan("loi", { blob: S.loiTep.blob, ten: S.loiTep.ten, lech: Array.from(S.loiLech || [], x => x || 0), cauLuc: S.loiCauLuc || [] }); };
+		const docCai = () => { const o = {}; CAI.forEach(id => { const e = $v(id); o[id] = e.type === "checkbox" ? e.checked : e.value; }); return o; };
+		function goiDuAn() { return DA.dong({ kb: $v("vdKB").value, cai: docCai(), hinh: [...S.hinhCH.entries()].filter(z => z[1].blob).map(([id, a]) => ({ id, blob: a.blob })), nhac: S.nhac && S.nhacTep ? { blob: S.nhacTep.blob, ten: S.nhacTep.ten, bd: +$v("vdNhacBD").value || 0 } : null, loi: S.loiGoc && S.loiTep ? { blob: S.loiTep.blob, ten: S.loiTep.ten, lech: Array.from(S.loiLech || [], x => x || 0), cauLuc: S.loiCauLuc } : null }); }
+		async function napPhan(d) { // ảnh + nhạc + lời đọc (từ máy hoặc từ tệp)
+			let hong = 0; for (const h of d.hinh) { try { const bmp = await createImageBitmap(h.blob); S.hinhCH.set(h.id, { bmp, url: URL.createObjectURL(h.blob), blob: h.blob }); } catch (e) { hong++; } }
+			veDsCH(); if (d.nhac && !await napNhac(new File([d.nhac.blob], d.nhac.ten, { type: d.nhac.blob.type }), { im: true, bd: d.nhac.bd })) hong++;
+			if (d.loi && !await napLoi(new File([d.loi.blob], d.loi.ten, { type: d.loi.blob.type }), { im: true, lech: d.loi.lech, cauLuc: d.loi.cauLuc })) hong++;
+			return hong; }
+		async function moLaiPhan() { const o = await DA.layTat(), hinh = Object.keys(o).filter(k => k.startsWith("hinh:") && o[k] && o[k].blob).map(k => ({ id: k.slice(5), blob: o[k].blob })); if (!hinh.length && !o.nhac && !o.loi) return; const hong = await napPhan({ hinh, nhac: o.nhac, loi: o.loi }); if (hong) toast("Có " + hong + " tệp của lần trước không mở lại được"); }
+		async function moDuAn(f) {
+			const d = await DA.moTep(f); if (($v("vdKB").value.trim() || S.hinhCH.size || S.nhac || S.loiGoc) && !confirm("Mở dự án “" + f.name + "”? Kịch bản, ảnh, nhạc và lời đọc đang có sẽ được thay.")) return;
+			S.hinhCH.forEach(a => URL.revokeObjectURL(a.url)); S.hinhCH.clear(); await DA.xoaHet(); xoaNhac(); xoaLoi();
+			const cai = {}; CAI.forEach(id => { const v = d.cai[id]; if (typeof v === (($v(id).type === "checkbox") ? "boolean" : "string")) cai[id] = v; }); try { localStorage.setItem("tdk_video_cai", JSON.stringify(cai)); } catch (e) { } napCai();
+			$v("vdKB").value = d.kb; try { localStorage.setItem("tdk_video_kb", d.kb); } catch (e) { } capTo(); const hong = await napPhan(d);
+			for (const h of d.hinh) if (S.hinhCH.has(h.id)) luuPhan("hinh:" + h.id, { blob: h.blob }); luuNhac(); luuLoi();
+			S.t = 0; await dungLai(false); toast("Đã mở dự án " + f.name + (hong ? " — " + hong + " tệp đính kèm không đọc được" : "")); }
+		$v("vdLuuDA").addEventListener("click", async () => { if (!$v("vdKB").value.trim() && !S.hinhCH.size) { toast("Chưa có gì để lưu"); return; } try { const ten = "video-" + DA.tenTep($v("vdKB").value) + ".kmvideo"; await taiVe(goiDuAn(), ten); toast("Đã lưu " + ten + " (kịch bản, ảnh, nhạc, lời đọc, thiết lập)"); } catch (e) { toast("Chưa lưu được: " + (e.message || e)); } });
+		// ----- kho kịch bản mẫu
+		// đặt menu ngay dưới nút vừa bấm (trước đây luôn nằm đầu thẻ, xa nút khi có dải ảnh)
+		function neoMenu(m, nut) { if (m.hidden || !m.offsetParent) return; const a = nut.getBoundingClientRect(), b = m.offsetParent.getBoundingClientRect(); m.style.top = Math.round(a.bottom - b.top + 6) + "px"; }
+		const dsMau = () => MAU_KB.concat(window.KVideoMau || []);
+		$v("vdMau").addEventListener("click", () => { const m = $v("vdMauMenu"), mo = m.hidden; if (mo) m.innerHTML = '<div class="vdChenNhom">Kịch bản mẫu — bấm để mở, rồi sửa theo ý</div><div class="vdMauDs">' + dsMau().map((z, i) => '<button type="button" data-i="' + i + '"><b>' + esc(z[0]) + "</b><span>" + esc(z[2] || "") + "</span></button>").join("") + "</div>"; m.hidden = !mo; neoMenu(m, $v("vdMau")); $v("vdMau").setAttribute("aria-expanded", String(mo)); });
+		$v("vdMauMenu").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (!b) return; const z = dsMau()[+b.dataset.i], cu = $v("vdKB").value; $v("vdMauMenu").hidden = true; $v("vdMau").setAttribute("aria-expanded", "false"); if (cu.trim() && !dsMau().some(x => x[1].trim() === cu.trim()) && !confirm("Thay kịch bản đang có bằng mẫu “" + z[0] + "”?")) return; $v("vdKB").value = z[1]; S.t = 0; $v("vdKB").dispatchEvent(new Event("input")); toast("Đã mở mẫu: " + z[0]); });
 		$v("vdLuuKB").addEventListener("click", () => {
 			const kb = $v("vdKB").value; if (!kb.trim()) { toast("Kịch bản đang trống"); return; }
-			const td = ((kb.match(/^\s*tieude\s*:\s*(.+)$/mi) || [])[1] || "kich-ban").replace(/\[\/?[a-z]*\]|\$[^$]*\$/gi, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 50) || "kich-ban";
+			const td = DA.tenTep(kb);
 			const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + kb.replace(/\r?\n/g, "\r\n")], { type: "text/plain;charset=utf-8" })); a.download = "video-" + td + ".txt"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Đã lưu " + a.download); });
 		$v("vdMoKB").addEventListener("click", () => { $v("vdTepKB").value = ""; $v("vdTepKB").click(); });
-		$v("vdTepKB").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; const t = (await f.text()).replace(/^\ufeff/, "").replace(/\r\n?/g, "\n");
+		$v("vdTepKB").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; if (/\.kmvideo$/i.test(f.name)) { try { await moDuAn(f); } catch (x) { toast("Chưa mở được: " + (x.message || x)); } return; } const t = (await f.text()).replace(/^\ufeff/, "").replace(/\r\n?/g, "\n");
 			if ($v("vdKB").value.trim() && $v("vdKB").value !== t && !confirm("Thay kịch bản đang có bằng tệp “" + f.name + "”?")) return;
 			$v("vdKB").value = t; $v("vdKB").dispatchEvent(new Event("input")); toast("Đã mở " + f.name); });
 		const phatNhanh = async (pcm, sr, giay) => { S.actx = S.actx || new (window.AudioContext || window.webkitAudioContext)(); await S.actx.resume(); if (S.nguonThu) { try { S.nguonThu.stop(); } catch (e) { } } const n = Math.min(pcm.length, Math.round((giay || 99) * sr)), b = S.actx.createBuffer(1, n, sr); b.copyToChannel(pcm.subarray(0, n), 0); const src = S.actx.createBufferSource(); src.buffer = b; src.connect(S.actx.destination); src.start(); S.nguonThu = src; return src; };
@@ -7042,20 +7091,21 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 			x.fillStyle = mau; x.fillRect(xa - 1, 0, 3, H);
 			if (can > dai - bd) { x.fillStyle = "rgba(201,162,74,.85)"; x.font = "600 22px sans-serif"; x.fillText("↻ lặp lại " + Math.ceil(can / Math.max(1, dai - bd)) + " lần", 12, 28); }
 		}
-		async function napNhac(f) {
+		async function napNhac(f, o) { o = o || {};
 			if (!f) return; const laVideo = /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name);
 			if (f.size > 600 * 1048576) { tt("Tệp quá lớn (" + Math.round(f.size / 1048576) + " MB). Hãy chọn tệp dưới 600 MB hoặc cắt ngắn video trước.", true); return; }
 			tt(laVideo ? "Đang tách âm thanh từ video…" : "Đang nạp nhạc nền…");
 			try { const ac = new OfflineAudioContext(1, SR, SR), b = await ac.decodeAudioData(await f.arrayBuffer()); const o = new OfflineAudioContext(1, Math.ceil(b.duration * SR), SR), s2 = o.createBufferSource(); s2.buffer = b; s2.connect(o.destination); s2.start(); S.nhac = (await o.startRendering()).getChannelData(0); S.nhacDinh = 0; $v("vdTha").querySelector("b").textContent = "Đổi tệp nhạc khác";
-				$v("vdNhacTen").textContent = f.name; $v("vdNhacDai").textContent = gio(b.duration) + (laVideo ? " · lấy từ video" : ""); $v("vdNhacBD").max = Math.max(0, Math.floor(b.duration - 2)); $v("vdNhacBD").value = 0; $v("vdNhacBDSo").textContent = "0";
-				toast((laVideo ? "Đã lấy âm thanh từ video làm nhạc nền " : "Đã nạp nhạc nền ") + gio(b.duration)); veSong(); dungLai(false); }
+				$v("vdNhacTen").textContent = f.name; $v("vdNhacDai").textContent = gio(b.duration) + (laVideo ? " · lấy từ video" : ""); $v("vdNhacBD").max = Math.max(0, Math.floor(b.duration - 2)); $v("vdNhacBD").value = o.bd || 0; $v("vdNhacBDSo").textContent = o.bd ? gio(o.bd) : "0"; S.nhacTep = { blob: gonTep(f, S.nhac, SR), ten: f.name };
+				if (o.im) { veSong(); return true; } luuNhac(); toast((laVideo ? "Đã lấy âm thanh từ video làm nhạc nền " : "Đã nạp nhạc nền ") + gio(b.duration)); veSong(); dungLai(false); return true; }
 			catch (e) { tt(laVideo ? "Không tách được âm thanh từ video này (video không có tiếng hoặc định dạng trình duyệt chưa hỗ trợ). Hãy thử tệp MP4 hoặc WebM khác." : "Không đọc được tệp nhạc này — thử MP3 hoặc M4A khác.", true); }
 		}
 		$v("vdNhac").addEventListener("change", () => napNhac($v("vdNhac").files[0]));
 		["dragover", "dragenter"].forEach(k => $v("vdTha").addEventListener(k, e => { e.preventDefault(); $v("vdTha").classList.add("keo"); }));
 		["dragleave", "drop"].forEach(k => $v("vdTha").addEventListener(k, () => $v("vdTha").classList.remove("keo")));
 		$v("vdTha").addEventListener("drop", e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) napNhac(f); });
-		$v("vdNhacXoa").addEventListener("click", () => { S.nhac = null; $v("vdTha").querySelector("b").textContent = "Kéo thả hoặc bấm để chọn nhạc nền"; $v("vdNhac").value = ""; veSong(); dungLai(false); });
+		function xoaNhac() { S.nhac = S.nhacTep = null; $v("vdTha").querySelector("b").textContent = "Kéo thả hoặc bấm để chọn nhạc nền"; $v("vdNhac").value = ""; veSong(); }
+		$v("vdNhacXoa").addEventListener("click", () => { xoaNhac(); DA.xoa("nhac"); dungLai(false); });
 		$v("vdNhacBD").addEventListener("input", () => { $v("vdNhacBDSo").textContent = gio(+$v("vdNhacBD").value); veSong(); });
 		$v("vdAmNhac").addEventListener("input", () => { $v("vdAmNhacSo").textContent = $v("vdAmNhac").value; });
 		$v("vdNgheNhac").addEventListener("click", async () => { if (!S.nhac) { toast("Chọn tệp nhạc nền trước"); return; } const vol = (+$v("vdAmNhac").value || 0) / 100, bd = Math.round((+$v("vdNhacBD").value || 0) * SR), n = Math.min(S.nhac.length - bd, SR * 8), p = new Float32Array(n); for (let i = 0; i < n; i++) p[i] = S.nhac[bd + i] * vol * Math.min(1, (n - i) / SR); await phatNhanh(p, SR); tt("Đang phát thử 8 giây nhạc nền ở âm lượng đã chọn."); });
@@ -7096,12 +7146,13 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 			$v("vdLoiBao").textContent = !cau.length ? "Kịch bản chưa có dòng >> nào." : khac ? "⚠ Lời đọc trong kịch bản đã thay đổi sau khi tải file (từ câu " + ((doi >= 0 ? doi : Math.min(luc.length, cau.length)) + 1) + "). Hãy bấm Copy lời đọc, tạo lại giọng trong CapCut rồi tải file mới." : "Đã cắt thành " + cau.length + " câu, khớp " + cau.length + " dòng >> trong kịch bản. Vạch vàng là điểm bắt đầu mỗi câu." + (ct && ct.yeu ? " ⚠ Có " + ct.yeu + " chỗ chuyển câu chưa rõ (nghỉ quá ngắn) — nghe thử các câu và chỉnh bằng nút ◀ ▶ nếu lệch." : "");
 			$v("vdLoiDs").innerHTML = cau.map((t, i) => '<li' + (S.loiNghi && S.loiNghi.has(i) ? ' class="nghi" title="Chỗ chuyển sang câu này chưa rõ — nghe thử và chỉnh nếu lệch"' : "") + '><button type="button" class="vdNghe" data-loi="' + i + '" aria-label="Nghe câu ' + (i + 1) + '">' + SONG_TRANG + '</button><span class="vdLoiChu">' + esc(t) + '</span><span class="vdLoiGio">' + (ds[i] ? ds[i].dai.toFixed(1) + "s" : "") + "</span>" + (i ? '<span class="vdLoiDoi"><button type="button" data-doi="' + (i - 1) + '" data-d="-0.15" title="Bắt đầu sớm hơn 0,15 giây">◀</button><button type="button" data-doi="' + (i - 1) + '" data-d="0.15" title="Bắt đầu muộn hơn 0,15 giây">▶</button></span>' : '<span class="vdLoiDoi"></span>') + "</li>").join("");
 		}
-		$v("vdLoiDs").addEventListener("click", async e => { const b = e.target.closest("[data-loi]"); if (b) { const a = (S.loiDs || [])[+b.dataset.loi]; if (a) { await phatNhanh(a.pcm, a.sr); } return; } const d = e.target.closest("[data-doi]"); if (d) { const i = +d.dataset.doi; S.loiLech = S.loiLech || []; S.loiLech[i] = Math.round(((S.loiLech[i] || 0) + +d.dataset.d) * 100) / 100; await dungLai(false); const a = (S.loiDs || [])[i + 1]; if (a) phatNhanh(a.pcm, a.sr, 2.5); } });
+		$v("vdLoiDs").addEventListener("click", async e => { const b = e.target.closest("[data-loi]"); if (b) { const a = (S.loiDs || [])[+b.dataset.loi]; if (a) { await phatNhanh(a.pcm, a.sr); } return; } const d = e.target.closest("[data-doi]"); if (d) { const i = +d.dataset.doi; S.loiLech = S.loiLech || []; S.loiLech[i] = Math.round(((S.loiLech[i] || 0) + +d.dataset.d) * 100) / 100; luuLoi(); await dungLai(false); const a = (S.loiDs || [])[i + 1]; if (a) phatNhanh(a.pcm, a.sr, 2.5); } });
 		async function xuLyLoi() { if (!S.loiGoc) return; tt("Đang làm đẹp giọng…"); await ngu(30); S.loiXL = await lamDepGiong(S.loiGoc); S.loiPhien = (S.loiPhien || 0) + 1; S.loiKey = ""; capNguon(); await dungLai(false); }
-		async function napLoi(f) {
+		function xoaLoi() { S.loiGoc = S.loiXL = S.loiTep = S.loiCat = null; S.loiDs = []; S.loiLech = []; S.loiKey = ""; $v("vdLoiTep").value = ""; $v("vdLoiTha").querySelector("b").textContent = "Kéo thả hoặc bấm để chọn file lời đọc"; veLoi(); capNguon(); }
+		async function napLoi(f, o) { o = o || {};
 			if (!f) return; if (f.size > 600 * 1048576) { tt("Tệp quá lớn, hãy chọn tệp dưới 600 MB.", true); return; } tt("Đang đọc file lời đọc…");
-			try { const ac = new OfflineAudioContext(1, SRV, SRV), b = await ac.decodeAudioData(await f.arrayBuffer()); const o = new OfflineAudioContext(1, Math.ceil(b.duration * SRV), SRV), s2 = o.createBufferSource(); s2.buffer = b; s2.connect(o.destination); s2.start(); S.loiGoc = (await o.startRendering()).getChannelData(0).slice(); S.loiLech = []; S.loiSoCau = -1; S.loiCauLuc = layLoiDoc(); if ($v("vdNguon").value !== "file") chonNhom("vdNguon", "file");
-				$v("vdLoiTen").textContent = f.name; $v("vdLoiDai").textContent = gio(b.duration); $v("vdLoiTha").querySelector("b").textContent = "Đổi file lời đọc khác"; await xuLyLoi(); toast("Đã nạp lời đọc " + gio(b.duration) + " — bấm ▶ để xem video có tiếng"); }
+			try { const ac = new OfflineAudioContext(1, SRV, SRV), b = await ac.decodeAudioData(await f.arrayBuffer()); const o = new OfflineAudioContext(1, Math.ceil(b.duration * SRV), SRV), s2 = o.createBufferSource(); s2.buffer = b; s2.connect(o.destination); s2.start(); S.loiGoc = (await o.startRendering()).getChannelData(0).slice(); S.loiLech = (o.lech || []).slice(); S.loiSoCau = o.im ? layLoiDoc().length : -1; S.loiCauLuc = o.cauLuc || layLoiDoc(); S.loiTep = { blob: gonTep(f, S.loiGoc, SRV), ten: f.name }; if (!o.im && $v("vdNguon").value !== "file") chonNhom("vdNguon", "file");
+				$v("vdLoiTen").textContent = f.name; $v("vdLoiDai").textContent = gio(b.duration); $v("vdLoiTha").querySelector("b").textContent = "Đổi file lời đọc khác"; await xuLyLoi(); if (o.im) return true; luuLoi(); toast("Đã nạp lời đọc " + gio(b.duration) + " — bấm ▶ để xem video có tiếng"); return true; }
 			catch (e) { tt("Không đọc được file lời đọc này — thử MP3, M4A hoặc WAV khác.", true); }
 		}
 		$v("vdLoiTep").addEventListener("change", () => napLoi($v("vdLoiTep").files[0]));
@@ -7116,7 +7167,7 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 		function capMay(tt2, trangThai) { const h = $v("vdMayHop"); h.classList.toggle("rieng", trangThai === "ok"); h.classList.toggle("loi", trangThai === "loi"); $v("vdMayTT").textContent = tt2; $v("vdMayKiem").textContent = trangThai === "ok" ? "Làm mới" : "Kết nối"; }
 		async function ketNoiMay(im) {
 			capMay("Đang kết nối trạm giọng…");
-			try { const j = await (await goiMay("/health", null, 4000)).json(); S.may = j; capMay("Đã kết nối · " + (j.giongToi || []).length + " giọng của tôi · " + (j.giongMau || []).length + " giọng mẫu", "ok"); $v("vdMayGiongHop").hidden = false; $v("vdMayCai").open = false;
+			try { const j = await doMay(); S.may = j; capMay("Đã kết nối · " + (j.giongToi || []).length + " giọng của tôi · " + (j.giongMau || []).length + " giọng mẫu", "ok"); $v("vdMayGiongHop").hidden = false; $v("vdMayCai").open = false;
 				const ds = (j.giongToi || []).concat((j.giongMau || []).map(g => g.ten)); if (!ds.includes($v("vdMayGiong").value)) { $v("vdMayGiong").value = ds[0] || ""; luuCai(); } veMayDs(); capNguon(); dungLai(false); }
 			catch (e) { S.may = null; $v("vdMayGiongHop").hidden = true; capMay("Chưa kết nối — bật ChayGiong trên máy rồi bấm Kết nối" + (im ? "" : " (" + e.message + ")"), "loi"); $v("vdMayCai").open = true; }
 		}
@@ -7169,12 +7220,12 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 		// ----- chuyển trang (thẻ có hoạt hình nhỏ)
 		$v("vdChuyenDs").innerHTML = CHUYEN.map(([k, ten]) => '<button type="button" data-v="' + k + '"><span class="vdMini c-' + k + '"><i></i><i></i></span><b>' + ten + "</b><code>" + k + "</code></button>").join("");
 		// ----- lưu thiết lập
-		const CAI = ["vdNhip", "vdMayGiong", "vdMayToc", "vdMayDep", "vdTaoTram", "vdNguon", "vdLoiOn", "vdLoiNen", "vdLoiAm", "vdLoiLang", "vdLoiToc", "vdGioi", "vdGiong", "vdVung", "vdTocDoc", "vdCachDoc", "vdAmNhac", "vdNhacGiam", "vdKho", "vdChuyen", "vdToc", "vdKenh", "vdMauLogo", "vdPhuDe", "vdDam", "vdMoDau", "vdSinhDong"];
+		const CAI = ["vdNhip", "vdMayGiong", "vdMayToc", "vdMayDep", "vdTaoTram", "vdNguon", "vdLoiOn", "vdLoiNen", "vdLoiAm", "vdLoiLang", "vdLoiToc", "vdGioi", "vdGiong", "vdVung", "vdTocDoc", "vdCachDoc", "vdAmNhac", "vdNhacGiam", "vdKho", "vdChuyen", "vdToc", "vdKenh", "vdMauLogo", "vdPhuDe", "vdDam", "vdMoDau", "vdSinhDong", "vdFps", "vdChatLuong"];
 		function luuCai() { const o = {}; CAI.forEach(id => { const e = $v(id); o[id] = e.type === "checkbox" ? e.checked : e.value; }); try { localStorage.setItem("tdk_video_cai", JSON.stringify(o)); } catch (e) { } }
 		function napCai() { let o = {}; try { o = JSON.parse(localStorage.getItem("tdk_video_cai") || "{}") || {}; } catch (e) { } if (o.vdKenh === "TOÁN THẦY KHOA") delete o.vdKenh; CAI.forEach(id => { if (!(id in o)) return; const e = $v(id); if (e.type === "checkbox") e.checked = !!o[id]; else e.value = o[id]; });
 			if (o.vdGiong && o.vdGioi && o.vdGioi !== "tat") S["giong_" + o.vdGioi] = o.vdGiong; document.querySelectorAll("#tabVideo [data-cho]").forEach(n => chonNhom(n.dataset.cho, $v(n.dataset.cho).value, true)); $v("vdAmNhacSo").textContent = $v("vdAmNhac").value; veGiongDs(); capNguon(); veChiPhi(); capKhoa(); }
 		CAI.forEach(id => $v(id).addEventListener("change", () => { luuCai(); if (id !== "vdGioi") dungLai(false); }));
-		$v("vdNhacBD").addEventListener("change", () => dungLai(false));
+		$v("vdNhacBD").addEventListener("change", () => { luuNhac(); dungLai(false); });
 		// ----- soạn kịch bản: tô màu cú pháp + nhảy tới hiệu ứng theo con trỏ
 		const escH = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 		function toDong(l) {
@@ -7182,14 +7233,14 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 			if (/^\s*(-{3,}|={3,})/.test(l)) return '<span class="t-ng">' + escH(l) + "</span>";
 			if (/^\s*>>/.test(l)) return '<span class="t-loi">' + escH(l) + "</span>";
 			const m = l.match(/^(\s*)([a-zA-Z][a-zA-Z0-9]*)(\s*\([^)]*\))?(\s*:)([\s\S]*)$/); let dau = "", than = l;
-			if (m) { dau = escH(m[1]) + '<span class="' + (/^casio$/i.test(m[2]) ? "t-ck" : /^khoi3d$/i.test(m[2]) ? "t-k3" : "t-k") + '">' + m[2] + "</span>" + (m[3] ? '<span class="t-p">' + escH(m[3]) + "</span>" : "") + '<span class="t-k">' + escH(m[4]) + "</span>"; than = m[5]; }
+			if (m) { dau = escH(m[1]) + '<span class="' + (/^casio$/i.test(m[2]) ? "t-ck" : /^(khoi3d|hoathinh|biendoi)$/i.test(m[2]) ? "t-k3" : "t-k") + '">' + m[2] + "</span>" + (m[3] ? '<span class="t-p">' + escH(m[3]) + "</span>" : "") + '<span class="t-k">' + escH(m[4]) + "</span>"; than = m[5]; }
 			return dau + escH(than).replace(/\$[^$]*\$?/g, z => '<span class="t-m">' + z + "</span>").replace(/\[\/?[a-z]*\]/g, z => '<span class="t-c">' + z + "</span>").replace(/\|/g, '<span class="t-s">|</span>').replace(/\\[A-Za-z0-9]+/g, z => window.KCasio && window.KCasio.MAP[z.slice(1)] ? '<span class="t-ck">' + z + "</span>" : z);
 		}
 		const capTo = () => { const v = $v("vdKB").value; $v("vdKBTo").innerHTML = v.split("\n").map(toDong).join("\n") + "\n "; $v("vdKBTo").scrollTop = $v("vdKB").scrollTop; };
 		$v("vdKB").addEventListener("scroll", () => { $v("vdKBTo").scrollTop = $v("vdKB").scrollTop; $v("vdKBTo").scrollLeft = $v("vdKB").scrollLeft; });
 		const theoConTro = () => { const ta = $v("vdKB"), dong = ta.value.slice(0, ta.selectionStart).split("\n").length; $v("vdDongSo").textContent = "Dòng " + dong; if (!S.tl || S.chay || !S.tl.moc) return; let m = null; S.tl.moc.forEach(z => { if (z.dong <= dong && (!m || z.dong >= m.dong)) m = z; }); if (m && Math.abs(m.t - S.t) > 0.05) veTai(m.t); };
 		["click", "keyup"].forEach(k => $v("vdKB").addEventListener(k, () => { clearTimeout(S.henCT); S.henCT = setTimeout(theoConTro, 120); }));
-		$v("vdKB").addEventListener("input", () => { capTo(); clearTimeout(S.hen); try { localStorage.setItem("tdk_video_kb", $v("vdKB").value); } catch (e) { } S.hen = setTimeout(() => dungLai(false), 900); });
+		$v("vdKB").addEventListener("input", () => { capTo(); clearTimeout(S.hen); try { localStorage.setItem("tdk_video_kb", $v("vdKB").value); } catch (e) { } S.hen = setTimeout(() => { S.hen = 0; dungLai(false); }, 900); });
 		$v("vdMoAI").addEventListener("click", () => { const h = $v("vdAIHop"); h.hidden = !h.hidden; $v("vdMoAI").setAttribute("aria-expanded", String(!h.hidden)); if (!h.hidden) $v("vdDe").focus(); });
 		$v("vdCanvas").addEventListener("click", () => $v("vdPhat").click());
 		const mh = $v("vdManHinh"); ["dragover", "dragenter"].forEach(k => mh.addEventListener(k, e => { e.preventDefault(); mh.classList.add("keo"); })); ["dragleave", "drop"].forEach(k => mh.addEventListener(k, () => mh.classList.remove("keo")));
@@ -7197,7 +7248,8 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 
 		// ---------- MP4 (H.264 + AAC/Opus) ----------
 		function taoMp4(o) {
-			const V = [], A = []; let avcC = null, aCfg = null;
+			const V = [], A = [], phan = []; let avcC = null, aCfg = null, pos = 0, mocAm = null;   // pos: vị trí trong mdat
+			const ghi = b => { const r = pos; pos += b.length; if (o.ghi) o.ghi(b); else phan.push(b); return r; };
 			const sao = d => { const b = d instanceof ArrayBuffer ? new Uint8Array(d) : new Uint8Array(d.buffer, d.byteOffset, d.byteLength); return b.slice(); };
 			const u32 = n => [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255], u16 = n => [n >> 8 & 255, n & 255], ch = s => [...s].map(c => c.charCodeAt(0));
 			const noi = ds => { const n = ds.reduce((s2, d) => s2 + d.length, 0), r = new Uint8Array(n); let k = 0; ds.forEach(d => { r.set(d, k); k += d.length; }); return r; };
@@ -7205,16 +7257,18 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 			const fbox = (t, v, f, ...p) => box(t, [v, f >> 16 & 255, f >> 8 & 255, f & 255], ...p);
 			const MT = [].concat(u32(0x10000), u32(0), u32(0), u32(0), u32(0x10000), u32(0), u32(0), u32(0), u32(0x40000000));
 			const stts = (ds, ts) => { const run = []; ds.forEach(s2 => { const d = Math.max(1, Math.round(s2.d * ts / 1e6)); const r = run[run.length - 1]; if (r && r[1] === d) r[0]++; else run.push([1, d]); }); return fbox("stts", 0, 0, u32(run.length), ...run.map(r => u32(r[0]).concat(u32(r[1])))); };
-			const bang = (ds, ts, offs) => [stts(ds, ts), fbox("stsc", 0, 0, u32(1), u32(1), u32(1), u32(1)), fbox("stsz", 0, 0, u32(0), u32(ds.length), ...ds.map(s2 => u32(s2.b.length))), fbox("stco", 0, 0, u32(ds.length), ...offs.map(u32))];
+			const bang = (ds, ts, offs) => [stts(ds, ts), fbox("stsc", 0, 0, u32(1), u32(1), u32(1), u32(1)), fbox("stsz", 0, 0, u32(0), u32(ds.length), ...ds.map(s2 => u32(s2.n))), fbox("stco", 0, 0, u32(ds.length), ...offs.map(u32))];
+			const ftyp = box("ftyp", ch("isom"), u32(512), ch("isom"), ch("iso2"), ch("avc1"), ch("mp41"));
 			return {
-				video(c, m) { if (m && m.decoderConfig && m.decoderConfig.description) avcC = sao(m.decoderConfig.description); const b = new Uint8Array(c.byteLength); c.copyTo(b); V.push({ b, t: c.timestamp, d: c.duration || 1e6 / o.fps, k: c.type === "key" }); },
-				xoaAm() { A.length = 0; aCfg = null; }, datAac(v) { o.aac = v; },
-				am(c, m) { if (m && m.decoderConfig && m.decoderConfig.description) aCfg = sao(m.decoderConfig.description); const b = new Uint8Array(c.byteLength); c.copyTo(b); A.push({ b, t: c.timestamp, d: c.duration || 0 }); },
+				dau: () => noi([ftyp, new Uint8Array(u32(pos + 8).concat(ch("mdat")))]),
+				video(c, m) { if (m && m.decoderConfig && m.decoderConfig.description) avcC = sao(m.decoderConfig.description); const b = new Uint8Array(c.byteLength); c.copyTo(b); V.push({ n: b.length, off: ghi(b), t: c.timestamp, d: c.duration || 1e6 / o.fps, k: c.type === "key" }); },
+				xoaAm() { A.length = 0; aCfg = null; if (!mocAm) mocAm = [phan.length, pos]; else if (!o.ghi) { phan.length = mocAm[0]; pos = mocAm[1]; } }, datAac(v) { o.aac = v; },
+				am(c, m) { if (m && m.decoderConfig && m.decoderConfig.description) aCfg = sao(m.decoderConfig.description); const b = new Uint8Array(c.byteLength); c.copyTo(b); A.push({ n: b.length, off: ghi(b), t: c.timestamp, d: c.duration || 0 }); },
 				xong() {
 					if (!avcC) throw new Error("bộ mã hoá không trả cấu hình H.264");
-					const ftyp = box("ftyp", ch("isom"), u32(512), ch("isom"), ch("iso2"), ch("avc1"), ch("mp41"));
+					if (pos > 4e9) throw new Error("video quá lớn (trên 4 GB) — giảm chất lượng hoặc chia nhỏ");
 					const coAm = A.length > 0; A.forEach(a => { if (!a.d) a.d = (o.aac ? 1024 : 960) * 1e6 / o.sr; });
-					const tongMdat = V.concat(A).reduce((s2, x) => s2 + x.b.length, 0); let off = ftyp.length + 8; const offV = V.map(x => { const r = off; off += x.b.length; return r; }), offA = A.map(x => { const r = off; off += x.b.length; return r; });
+					const goc = ftyp.length + 8, offV = V.map(x => goc + x.off), offA = A.map(x => goc + x.off);
 					const durV = V.reduce((s2, x) => s2 + x.d, 0), durA = A.reduce((s2, x) => s2 + x.d, 0), durMs = Math.round(Math.max(durV, durA) / 1000), TSV = 90000;
 					const hdlr = (t, ten) => fbox("hdlr", 0, 0, u32(0), ch(t), u32(0), u32(0), u32(0), ch(ten), [0]);
 					const dinf = box("dinf", fbox("dref", 0, 0, u32(1), fbox("url ", 0, 1)));
@@ -7231,37 +7285,44 @@ khung: Chỉ có 1 tiệm cận đứng: $x=-3$`]
 					}
 					const mvhd = fbox("mvhd", 0, 0, u32(0), u32(0), u32(1000), u32(durMs), u32(0x10000), u16(0x100), u16(0), u32(0), u32(0), MT, u32(0), u32(0), u32(0), u32(0), u32(0), u32(0), u32(coAm ? 3 : 2));
 					const moov = box("moov", mvhd, trakV, trakA);
-					return new Blob([ftyp, new Uint8Array(u32(tongMdat + 8).concat(ch("mdat"))), ...V.map(x => x.b), ...A.map(x => x.b), moov], { type: "video/mp4" });
+					return o.ghi ? moov : new Blob([this.dau(), ...phan, moov], { type: "video/mp4" });
 				}
 			};
 		}
 		async function xuatMp4() {
-			if (!S.tl || S.xuatDang) return; const tl = S.tl;
+			if (!S.tl || S.xuatDang) return;
 			if (!window.VideoEncoder) { tt("Trình duyệt chưa hỗ trợ mã hoá video — dùng Chrome hoặc Edge bản mới trên máy tính.", true); return; }
-			let vc = null; for (const c of ["avc1.640028", "avc1.4d0028", "avc1.42e028", "avc1.640033"]) { try { if ((await VideoEncoder.isConfigSupported({ codec: c, width: tl.W, height: tl.H, bitrate: 8e6, framerate: FPS })).supported) { vc = c; break; } } catch (e) { } }
-			if (!vc) { tt("Máy này không mã hoá được H.264 — thử Chrome/Edge trên Windows hoặc macOS.", true); return; }
+			const FPS = +$v("vdFps").value === 60 ? 60 : 30, BR = Math.round(({ nhe: 4.5e6, chuan: 8e6, cao: 14e6 }[$v("vdChatLuong").value] || 8e6) * (FPS === 60 ? 1.5 : 1)), tenMp4 = "video-" + DA.tenTep($v("vdKB").value) + ".mp4";
+			let dia = null; if ($v("vdGhiDia").checked && DA.coGhiDia()) { try { dia = await DA.moGhiDia(tenMp4); } catch (e) { tt("Không mở được chỗ lưu trên đĩa: " + (e.message || e), true); return; } if (!dia) return; }
+			if (S.dungP || S.hen) tt("Đang dựng nốt thay đổi vừa rồi…"); await choDung(); const tl = S.tl; if (S.xuatDang) return;
+			let vc = null; for (const c of (FPS === 60 ? ["avc1.64002a", "avc1.4d002a", "avc1.640033"] : ["avc1.640028", "avc1.4d0028", "avc1.42e028", "avc1.640033"])) { try { if ((await VideoEncoder.isConfigSupported({ codec: c, width: tl.W, height: tl.H, bitrate: BR, framerate: FPS })).supported) { vc = c; break; } } catch (e) { } }
+			if (!vc) { if (dia) dia.bo(); tt(FPS === 60 ? "Máy này không mã hoá được 60 khung/giây ở khổ này — chọn 30 fps trong thẻ Hiệu ứng." : "Máy này không mã hoá được H.264 — thử Chrome/Edge trên Windows hoặc macOS.", true); return; }
 			let ac = null; if (tl.am && window.AudioEncoder) for (const c of ["mp4a.40.2", "opus"]) { try { if ((await AudioEncoder.isConfigSupported({ codec: c, sampleRate: SR, numberOfChannels: 1, bitrate: 128000 })).supported) { ac = c; break; } } catch (e) { } }
 			S.xuatDang = true; dungPhat(); $v("vdXuat").disabled = $v("vdDung").disabled = true; $v("vdTai").hidden = true; let loi = null;
 			try {
-				const mux = taoMp4({ w: tl.W, h: tl.H, fps: FPS, sr: SR, kenh: 1, aac: ac === "mp4a.40.2" }), off = document.createElement("canvas"); off.width = tl.W; off.height = tl.H; const ox = off.getContext("2d");
-				const enc = new VideoEncoder({ output: (c, m) => mux.video(c, m), error: e => { loi = e; } }); enc.configure({ codec: vc, width: tl.W, height: tl.H, bitrate: 8e6, framerate: FPS, avc: { format: "avc" } });
+				const mux = taoMp4({ w: tl.W, h: tl.H, fps: FPS, sr: SR, kenh: 1, aac: ac === "mp4a.40.2", ghi: dia && dia.ghi }), off = document.createElement("canvas"); off.width = tl.W; off.height = tl.H; const ox = off.getContext("2d"); if (dia) dia.ghi(mux.dau());
+				const enc = new VideoEncoder({ output: (c, m) => mux.video(c, m), error: e => { loi = e; } }); enc.configure({ codec: vc, width: tl.W, height: tl.H, bitrate: BR, framerate: FPS, avc: { format: "avc" } });
 				const N = Math.ceil(tl.tong * FPS), t0 = performance.now();
 				for (let i = 0; i < N; i++) {
 					if (loi) throw loi; veKhung(ox, tl, i / FPS); const f = new VideoFrame(off, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); enc.encode(f, { keyFrame: i % (FPS * 2) === 0 }); f.close();
-					while (enc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 4));
-					if (i % 15 === 0) { tien(i / N * (ac ? 0.92 : 1)); tt("Đang xuất video " + Math.round(i / N * 100) + "% · còn khoảng " + Math.max(1, Math.round((performance.now() - t0) / 1000 / Math.max(1, i) * (N - i))) + " giây"); await new Promise(r => setTimeout(r, 0)); }
+					if (enc.encodeQueueSize > 8) await DA.choHang(enc, 8); if (dia) await dia.giam();
+					if (i % 15 === 0) { tien(i / N * (ac ? 0.92 : 1)); tt("Đang xuất video " + Math.round(i / N * 100) + "% · còn khoảng " + Math.max(1, Math.round((performance.now() - t0) / 1000 / Math.max(1, i) * (N - i))) + " giây"); await DA.nhuong(); }
 				}
 				await enc.flush(); enc.close(); if (loi) throw loi;
 				const maAm = async codec => { mux.xoaAm(); mux.datAac(codec === "mp4a.40.2"); let du = 0; const ae = new AudioEncoder({ output: (c, m) => { du += c.duration || 0; mux.am(c, m); }, error: e => { loi = e; } }); ae.configure({ codec, sampleRate: SR, numberOfChannels: 1, bitrate: 128000 }); const am = tl.am, B = 4800;
-					for (let k = 0; k < am.length; k += B) { const n = Math.min(B, am.length - k), d = new AudioData({ format: "f32-planar", sampleRate: SR, numberOfFrames: n, numberOfChannels: 1, timestamp: Math.round(k * 1e6 / SR), data: am.slice(k, k + n) }); ae.encode(d); d.close(); while (ae.encodeQueueSize > 3) await ngu(1); if (k % (B * 100) === 0) { tt("Đang ghép âm thanh " + Math.round(k / am.length * 100) + "%"); await ngu(0); } }
+					for (let k = 0; k < am.length; k += B) { const n = Math.min(B, am.length - k), d = new AudioData({ format: "f32-planar", sampleRate: SR, numberOfFrames: n, numberOfChannels: 1, timestamp: Math.round(k * 1e6 / SR), data: am.slice(k, k + n) }); ae.encode(d); d.close(); if (ae.encodeQueueSize > 3) await DA.choHang(ae, 3); if (k % (B * 100) === 0) { tt("Đang ghép âm thanh " + Math.round(k / am.length * 100) + "%"); await DA.nhuong(); } }
 					await ae.flush(); ae.close(); if (loi) throw loi; return du / 1e6; };
 				if (ac) { let du = await maAm(ac); if (du && du < tl.am.length / SR * 0.97 && ac !== "opus") { try { if ((await AudioEncoder.isConfigSupported({ codec: "opus", sampleRate: SR, numberOfChannels: 1, bitrate: 128000 })).supported) { ac = "opus"; du = await maAm("opus"); } } catch (e) { } } }
-				const blob = mux.xong(), a = $v("vdTai"); if (a.href) URL.revokeObjectURL(a.href); a.href = URL.createObjectURL(blob); a.hidden = false; S.blob = blob;
+				if (dia) { dia.ghi(mux.xong()); dia.ghi({ type: "write", position: 0, data: mux.dau() }); await dia.xong(); tien(null); tt("Xong! Video " + gio(tl.tong) + " đã ghi vào " + dia.ten + (tl.am && !ac ? " (máy này không mã hoá được âm thanh — video không có tiếng)" : "") + "."); return; }
+				const blob = mux.xong(), a = $v("vdTai"); if (a.href) URL.revokeObjectURL(a.href); a.download = tenMp4; a.href = URL.createObjectURL(blob); a.hidden = false; S.blob = blob;
 				tien(null); tt("Xong! Video " + gio(tl.tong) + ", " + (blob.size / 1048576).toFixed(1) + " MB" + (tl.am && !ac ? " (máy này không mã hoá được âm thanh — video không có tiếng)" : "") + ". Bấm Tải video về máy.");
-			} catch (e) { tien(null); tt("Xuất video lỗi: " + ((e && e.message) || e), true); }
+			} catch (e) { if (dia) dia.bo(); tien(null); tt("Xuất video lỗi: " + ((e && e.message) || e), true); }
 			finally { S.xuatDang = false; $v("vdXuat").disabled = $v("vdDung").disabled = false; }
 		}
 		$v("vdXuat").addEventListener("click", xuatMp4);
+		$v("vdGhiDiaHop").hidden = !DA.coGhiDia();
+		$v("vdSrt").addEventListener("click", () => { const s2 = S.tl ? DA.srt(S.tl) : ""; if (!s2) { toast("Kịch bản chưa có lời đọc (dòng >>)"); return; } taiVe(new Blob([s2], { type: "application/x-subrip" }), "video-" + DA.tenTep($v("vdKB").value) + ".srt").then(() => toast(S.tl.giong.length ? "Đã tải phụ đề .srt" : "Đã tải phụ đề .srt — video chưa lồng tiếng nên thời điểm là ước lượng"), e => toast(e.message)); });
+		$v("vdBia").addEventListener("click", async () => { if (!S.tl) return; dungPhat(); const c = document.createElement("canvas"); c.width = S.tl.W; c.height = S.tl.H; veKhung(c.getContext("2d"), S.tl, S.t); const b = await new Promise(r => c.toBlob(r, "image/png")); try { await taiVe(b, "bia-" + DA.tenTep($v("vdKB").value) + ".png"); toast("Đã tải ảnh bìa: khung hình tại " + gio(S.t)); } catch (e) { toast(e.message); } });
 
 		// ---------- prompt AI viết kịch bản (toàn diện, mọi dạng bài) ----------
 		const KIEU_VD = { giai: "GIẢI CHI TIẾT: dẫn dắt từ phân tích đề → hướng giải → từng bước tính → kết quả → kiểm tra, chốt phương pháp.", meo: "MẸO NHANH: giới thiệu mẹo/công thức tính nhanh, so sánh với cách thông thường, áp dụng vào đề, lưu ý khi nào mẹo không dùng được.", loi: "CHỮA LỖI SAI: nêu cách làm sai phổ biến (dùng sai:), hỏi người xem sai ở đâu (hoi:), chỉ ra chỗ sai, rồi giải đúng (dung:).", thucte: "BÀI TOÁN THỰC TẾ: kể bối cảnh đời sống ngắn gọn, mô hình hoá bằng toán (đặt ẩn, lập hàm/phương trình, vẽ đồ thị hoặc hình minh hoạ), giải và trả lời bằng ngôn ngữ thực tế, có đơn vị.", lythuyet: "ÔN LÝ THUYẾT: nêu định nghĩa/công thức trọng tâm, ví dụ minh hoạ ngắn, các bẫy hay gặp, câu hỏi tự kiểm tra." };
@@ -7309,15 +7370,19 @@ dothi: y=x^2-4x+3 ; x=-1..5 ; y=-2..6 ; diem=1,3 ; lo=2 ; tc=1 ; chu=CHÚ THÍCH
 hinh:                                             (hình học: dòng sau dán code \\begin{tikzpicture}…\\end{tikzpicture}, toạ độ ≤ 6 cm, nét đơn giản)
 sticker: tên | lời thoại ngắn | giây               (12 nhân vật chibi: chao, tambiet, cuoi, tuyetvoi, votay, colen, nghingoi, ngacnhien, boiroi, buon, chitro, ngaingung)
          thêm cỡ/vị trí trong ngoặc: sticker: colen (to phai) | Cố lên! · sticker: nghingoi (nho trai nang) | Hmm… · cỡ: to/nho hoặc số 0.5–2; vị trí: trai/phai/giua, nang/ha
-cho: 1.5                                          (dừng thêm 1,5 giây)
-Tham số trong ngoặc (tuỳ chọn) sau tên hiệu ứng: cỡ chữ 0.4–2.5; tốc độ hiện nhanh | cham | ngay; KIỂU HIỆN ĐỘNG bay (bay lên) | truot (trượt vào) | bung (bung ra) | nay (rơi nảy) | xoay | rung (rung lắc — hợp với sai:) | sang (phát sáng nhấn mạnh — hợp với kết quả). Ví dụ: khung(1.2 bung): $…$ · dong(nhanh truot): $…$ · sai(rung): … · dong(sang): …
+khoi3d(xoay 360 5 | trải 3 | giữ 3): chóp tứ giác đều; a = 4; h = 5; tô SAB đỏ
+                                                  (khối KHÔNG GIAN xoay thật, tự trải phẳng — dùng cho mọi bài hình không gian thay cho hinh:. Tên hình dùng được: tứ diện đều, hình chóp tứ giác đều, chóp tứ giác, lăng trụ tam giác đều, hình lập phương, bát diện đều, hình trụ, hình nón, mặt cầu. Tham số a, b, h, r. Bỏ "trải 3" nếu không cần trải phẳng; hình trụ, nón có thể thêm "quét 4" để quay tạo khối; hình đứng yên ghi khoi3d(tĩnh): …)
+${window.KHoatHinh && window.KHoatHinh.nhacAI ? window.KHoatHinh.nhacAI() : ""}casio(1 | hiện 3): MENU 9 2 2 =                   (bấm máy tính Casio fx-580VN X, phím hiện lần lượt; phím: SHIFT ALPHA MENU CALC AC DEL FRAC SQRT x2 ^ LN SIN COS TAN ( ) (-) + - * / = X số 0–9; dùng khi bài có cách bấm máy)
+${S.hinhCH.size ? "chenhinh(1.5->0.75 | giua | 3 | 0 | phóng to, thu nhỏ, di chuyển lên trên): hinh_1\n                                                  (chèn ảnh người dùng ĐÃ NẠP SẴN, chỉ được dùng các tên: " + [...S.hinhCH.keys()].join(", ") + "; hiện to rồi thu nhỏ lên trên; dùng khi cần cho xem ảnh đề)\n" : ""}cho: 1.5                                          (dừng thêm 1,5 giây)
+HẸN GIỜ: thêm @số_giây trong ngoặc để hiện đúng lúc, tính từ lúc bắt đầu đọc câu >> ngay trên. Ví dụ: de(@0): … và hinh(@0): … cùng dưới một câu >> thì đề và hình hiện CÙNG LÚC; khung(@2.5): … hiện sau 2,5 giây.
+Tham số trong ngoặc (tuỳ chọn) sau tên hiệu ứng: cỡ chữ 0.4–2.5; tốc độ hiện nhanh | cham | ngay; KIỂU HIỆN ĐỘNG bay (bay lên) | truot (trượt vào) | bung (bung ra) | nay (rơi nảy) | xoay | rung (rung lắc — hợp với sai:) | sang (phát sáng nhấn mạnh — hợp với kết quả) | zoomdam (đập mạnh vào màn hình — câu chốt) | nhun (nhún nảy) | chop (loé sáng) | glitch (nhiễu màu — câu gây sốc) | danhmay (gõ từng chữ — chỉ cho dòng chữ ngắn). Ghép được 1 kiểu chuyển động với rung/sang/chop, ví dụ khung(bung sang): … Ví dụ: khung(1.2 bung): $…$ · dong(nhanh truot): $…$ · sai(rung): … · dong(sang): …
 Dùng kiểu hiện có chủ đích: kết quả quan trọng → bung/sang; câu hỏi → nay; lỗi sai → rung; không lạm dụng (khoảng 1/3 số dòng có kiểu hiện riêng, phần còn lại web tự xử lý).
 
 TÔ MÀU (nhất quán cả video): [vang]…[/] kết quả, từ khoá chính · [do]…[/] sai, chú ý, bẫy · [luc]…[/] đúng · [xanh]…[/] và [cam]…[/] hai đại lượng cần phân biệt · [hong]…[/], [tim]…[/] đại lượng phụ. Dùng được cả bên trong $…$.
 
 CHUẨN LATEX (bắt buộc): công thức trong $…$; phân số \\dfrac{}{}; số thập phân dấu phẩy 2{,}5; tương đương \\Leftrightarrow, suy ra \\Rightarrow; khoảng, đoạn: (a;b), [a;b]; độ 90^\\circ; tích phân \\displaystyle\\int\\limits_a^b f(x)\\,\\mathrm{d}x; vectơ \\overrightarrow{AB}; góc \\widehat{ABC}; hệ \\begin{cases}…\\end{cases}; logarit \\log_a b; không dùng \\frac, \\over, \\bf, $$…$$.
 
-BỐ CỤC MÀN HÌNH DỌC (rất quan trọng): mỗi dòng dong:/khung:/sai:/dung: chỉ chứa công thức NGẮN (khoảng ≤ 30 ký tự hiển thị); biến đổi dài thì tách thành nhiều dòng dong: liên tiếp; hệ phương trình dài thì viết từng phương trình một dòng; không dồn nhiều phép tính vào một dòng.
+BỐ CỤC MÀN HÌNH DỌC (rất quan trọng): mỗi dòng dong:/khung:/sai:/dung: chỉ chứa công thức NGẮN (khoảng ≤ 30 ký tự hiển thị); biến đổi dài thì dùng biendoi(xếp): hoặc tách thành nhiều dòng dong: liên tiếp; hệ phương trình dài thì viết từng phương trình một dòng; không dồn nhiều phép tính vào một dòng.
 
 LỜI ĐỌC (cho giọng AI tiếng Việt): viết như nói thành tiếng, câu ngắn, tự nhiên, xưng “mình – các bạn”; đọc ký hiệu bằng chữ: x bình phương, x mũ ba, căn x trừ ba, a phần b (hoặc a trên b), đen-ta, tích phân từ 0 đến 1 của…, vectơ AB, góc ABC, thuộc, lớn hơn hoặc bằng, suy ra, tương đương. Không đọc ký hiệu LaTeX, không viết ký hiệu toán trong lời đọc.
 
@@ -7337,7 +7402,7 @@ DANH SÁCH KIỂM TRA TRƯỚC KHI TRẢ VỀ:
 ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 		// chuẩn hoá công thức trong kịch bản theo bộ chuẩn hoá của web
 		function chuanMot(x, ct) { const CH = (window.TDK || {}).chuanHoa; if (!CH) return null; try { const r = CH("$" + x + "$", { khoiDinhDanh: false, ghiChuSuaTay: false, thutLe: false, xoaCommentCode: false, xoaCanChinh: false, bocSo: false, bocTenDiem: false }).ketQua.trim(); if (!/^\$[\s\S]*\$$/.test(r)) return null; if (ct) { const m = r.match(/^\$([^$]*)\$$/); return m ? m[1] : null; } return r; } catch (e) { return null; } }
-		function chuanKB(src) { let doi = 0, trongHinh = false; const L = String(src).split("\n").map(l => { const t = l.trim(); if (trongHinh) { if (/\\end\{tikzpicture\}/.test(t)) trongHinh = false; return l; } if (/^hinh\s*:/i.test(t)) { if (!/\\end\{tikzpicture\}/.test(t)) trongHinh = true; return l; } if (!t || t.startsWith(">>") || t.startsWith("//") || /^(dothi|sticker|cho|muc|phan)\s*:/i.test(t)) return l;
+		function chuanKB(src) { let doi = 0, trongHinh = false; const L = String(src).split("\n").map(l => { const t = l.trim(); if (trongHinh) { if (/\\end\{tikzpicture\}/.test(t)) trongHinh = false; return l; } if (/^hinh\s*(?:\([^)]*\))?\s*:/i.test(t)) { if (!/\\end\{tikzpicture\}/.test(t)) trongHinh = true; return l; } if (!t || t.startsWith(">>") || t.startsWith("//") || /^(dothi|sticker|cho|muc|phan|khoi3d|hoathinh|biendoi|casio|chenhinh)\s*(?:\([^)]*\))?\s*:/i.test(t)) return l;
 			const m = l.match(/^(\s*ct\s*:\s*)(.*)$/i); if (m) { const v = m[2].replace(/^\$|\$$/g, ""), r = chuanMot(v, true); if (r != null && r !== v) { doi++; return m[1] + r; } return l; }
 			return l.replace(/\$([^$]+)\$/g, (z, x) => { const r = chuanMot(x); if (r != null && r !== z) { doi++; return r; } return z; }); });
 			return { kb: L.join("\n"), doi }; }
@@ -7363,7 +7428,7 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 		const STK_DS = CHIBI_DS;
 		$v("vdStkMenu").innerHTML = STK_DS.map(([k, ten]) => '<button type="button" data-k="' + k + '" title="sticker: ' + k + '">' + (CHIBI_SRC[k] ? '<img src="' + CHIBI_SRC[k] + '" alt="" loading="lazy">' : '<canvas width="120" height="120"></canvas>') + '<b>' + esc(ten) + "</b><code>" + k + "</code></button>").join("");
 		$v("vdStkMenu").querySelectorAll("canvas").forEach((c, i) => { const x = c.getContext("2d"); x.translate(60, 64); veSticker(x, STK_DS[i][0], 36, 0.6); });
-		$v("vdStk").addEventListener("click", () => { const m = $v("vdStkMenu"); m.hidden = !m.hidden; $v("vdStk").setAttribute("aria-expanded", String(!m.hidden)); $v("vdChenMenu").hidden = true; });
+		$v("vdStk").addEventListener("click", () => { const m = $v("vdStkMenu"); m.hidden = !m.hidden; neoMenu(m, $v("vdStk")); $v("vdStk").setAttribute("aria-expanded", String(!m.hidden)); $v("vdChenMenu").hidden = true; });
 		$v("vdStkMenu").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; const d = STK_DS.find(z => z[0] === b.dataset.k), ta = $v("vdKB"), a = ta.selectionStart, dau = ta.value.slice(0, a); ta.setRangeText((dau && !dau.endsWith("\n") ? "\n" : "") + "sticker: " + d[0] + " | " + d[2], a, ta.selectionEnd, "end"); ta.focus(); $v("vdStkMenu").hidden = true; ta.dispatchEvent(new Event("input")); });
 		const boDauTim = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
 		function veChenMenu(loc) { loc = boDauTim((loc || "").trim());
@@ -7374,7 +7439,7 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 			$v("vdChenMenu").innerHTML = html;
 			const ti = $v("vdChenTim"); if (ti) ti.addEventListener("input", () => { const v = ti.value; veChenMenu(v); const t = $v("vdChenTim"); if (t) { t.value = v; t.focus(); try { t.setSelectionRange(v.length, v.length); } catch (e) { } } }); }
 		veChenMenu("");
-		$v("vdChen").addEventListener("click", () => { const m = $v("vdChenMenu"); const mo = m.hidden; if (mo) veChenMenu(""); m.hidden = !mo; $v("vdChen").setAttribute("aria-expanded", String(mo)); $v("vdStkMenu").hidden = true; if (mo) setTimeout(() => { const t = $v("vdChenTim"); if (t) t.focus(); }, 20); });
+		$v("vdChen").addEventListener("click", () => { const m = $v("vdChenMenu"); const mo = m.hidden; if (mo) veChenMenu(""); m.hidden = !mo; neoMenu(m, $v("vdChen")); $v("vdChen").setAttribute("aria-expanded", String(mo)); $v("vdStkMenu").hidden = true; if (mo) setTimeout(() => { const t = $v("vdChenTim"); if (t) t.focus(); }, 20); });
 		$v("vdChenMenu").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (!b) return; const ta = $v("vdKB"), s = CHEN[+b.dataset.i][1], a = ta.selectionStart, dau = ta.value.slice(0, a), chen = (dau && !dau.endsWith("\n") ? "\n" : "") + s; ta.setRangeText(chen, a, ta.selectionEnd, "end"); ta.focus(); $v("vdChenMenu").hidden = true; $v("vdChen").setAttribute("aria-expanded", "false"); ta.dispatchEvent(new Event("input")); });
 		const HD_CHEP = [], HD_MO = new Set([HDSD[0].nhom]);
 		function veHDSD(loc) { loc = boDauTim((loc || "").trim()); const khong = s => boDauTim(String(s).replace(/<[^>]+>/g, " "));
@@ -7391,14 +7456,14 @@ ${de || "(đề bài nằm trong ảnh đính kèm)"}`;
 		$v("vdHDTim").addEventListener("input", () => veHDSD($v("vdHDTim").value));
 		$v("vdHD").addEventListener("click", () => { const b = $v("vdHDBang"); b.hidden = !b.hidden; $v("vdHD").setAttribute("aria-expanded", String(!b.hidden)); if (!b.hidden) setTimeout(() => { const t = $v("vdHDTim"); if (t) t.focus(); }, 20); });
 		$v("vdHDBang").addEventListener("click", e => { if (e.target.closest("[data-dong]")) { $v("vdHDBang").hidden = true; $v("vdHD").setAttribute("aria-expanded", "false"); } });
-		document.addEventListener("click", e => { if (!e.target.closest("#vdHD, #vdHDBang") && !$v("vdHDBang").hidden) { $v("vdHDBang").hidden = true; $v("vdHD").setAttribute("aria-expanded", "false"); } if (!e.target.closest("#vdChen, #vdChenMenu")) $v("vdChenMenu").hidden = true; if (!e.target.closest("#vdStk, #vdStkMenu")) $v("vdStkMenu").hidden = true; });
+		document.addEventListener("click", e => { if (!e.target.closest("#vdHD, #vdHDBang") && !$v("vdHDBang").hidden) { $v("vdHDBang").hidden = true; $v("vdHD").setAttribute("aria-expanded", "false"); } if (!e.target.closest("#vdChen, #vdChenMenu")) $v("vdChenMenu").hidden = true; if (!e.target.closest("#vdStk, #vdStkMenu")) $v("vdStkMenu").hidden = true; if (!e.target.closest("#vdMau, #vdMauMenu")) $v("vdMauMenu").hidden = true; });
 		let daMo = false;
 		function khoiDong() {
 			if (daMo) return; daMo = true;
 			if (!document.querySelector('link[data-vd-font]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.vdFont = "1"; l.href = "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800;900&display=swap"; document.head.appendChild(l); }
 			let kb = ""; try { kb = localStorage.getItem("tdk_video_kb") || ""; } catch (e) { } $v("vdKB").value = kb; capTo(); napCai();
 			let the = "kb"; try { the = localStorage.getItem("tdk_video_the") || "kb"; } catch (e) { } moThe(the);
-			setTimeout(() => dungLai(false), 300);
+			setTimeout(async () => { try { await moLaiPhan(); } catch (e) { } dungLai(false); }, 300);
 		}
 		return { khoiDong, _S: S, _xuat: xuatMp4 };
 	})();

@@ -8,7 +8,7 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 <title>KMath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="style.css?v=20261225f">
+<link rel="stylesheet" href="style.css?v=20261227c">
 <link rel="stylesheet" href="shape3d.css?v=20261120e">
 <link rel="stylesheet" href="suapdf.css?v=20261216a">
 
@@ -791,13 +791,16 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 							<button class="vdNutNho" type="button" id="vdStk" aria-expanded="false" title="Chọn sticker để chèn">☺ Sticker</button>
 							<button class="vdNutNho" type="button" id="vdChen" aria-expanded="false" title="Chèn hiệu ứng">＋ Chèn</button>
 							<span class="vdVach" aria-hidden="true"></span>
-							<button class="vdNutNho" type="button" id="vdMoKB" title="Mở tệp kịch bản .txt">Mở</button>
-							<button class="vdNutNho" type="button" id="vdLuuKB" title="Lưu kịch bản thành tệp .txt">Lưu</button>
-							<input type="file" id="vdTepKB" accept=".txt,text/plain" hidden>
+							<button class="vdNutNho" type="button" id="vdMau" aria-expanded="false" title="Kho kịch bản mẫu">Mẫu</button>
+							<button class="vdNutNho" type="button" id="vdMoKB" title="Mở dự án .kmvideo hoặc kịch bản .txt">Mở</button>
+							<button class="vdNutNho" type="button" id="vdLuuDA" title="Lưu kịch bản, ảnh, nhạc, lời đọc và thiết lập thành một tệp .kmvideo">Lưu dự án</button>
+							<button class="vdNutNho" type="button" id="vdLuuKB" title="Chỉ lưu chữ của kịch bản thành tệp .txt">Lưu .txt</button>
+							<input type="file" id="vdTepKB" accept=".kmvideo,.txt,text/plain" hidden>
 						</div>
 					</div>
 					<div class="vdChenMenu" id="vdChenMenu" hidden></div>
 					<div class="vdStkMenu" id="vdStkMenu" hidden></div>
+					<div class="vdChenMenu" id="vdMauMenu" hidden></div>
 					<div class="vdAIHop" id="vdAIHop" hidden>
 						<ol class="vdAIBuoc"><li><b>Dán bài toán</b> (code TeX/chữ, hoặc ảnh)</li><li><b>Copy prompt</b> → mở Gemini, dán vào (kèm ảnh nếu có)</li><li>Gemini trả về khung chữ → bấm Copy → <b>Dán kết quả</b></li></ol>
 						<div class="vdDeHop">
@@ -824,6 +827,10 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 					<div class="vdCH" id="vdCHHop">
 						<div class="vdCHDau"><b>🖼 Ảnh chèn vào video</b><span class="vdCHGoi"><b>Ctrl+V</b> dán ảnh chụp ngay trong tab này (hoặc kéo thả vào đây) — web lưu ảnh thành <code>hinh_1</code>, <code>hinh_2</code>… và tự thêm dòng <code>chenhinh(…)</code> tại con trỏ. Cú pháp đầy đủ: bấm 💡 Hướng dẫn → <b>Chèn ảnh &amp; sticker</b>.</span><button class="vdNutNho" type="button" id="vdCHThem">＋ Chọn ảnh</button><input type="file" id="vdCHTep" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></div>
 						<div class="vdCHDs" id="vdCHDs"><span class="vdCHTrong">Chưa có ảnh nào.</span></div>
+					<div class="vdCK vdHTHop" id="vdHTHop">
+						<div class="vdCKDau"><button class="vdNutNho" type="button" id="vdHTMo" aria-expanded="false" aria-controls="vdHTBan">✨ Hoạt hình toán</button><span class="vdCHGoi">Công thức tự biến đổi, tiếp tuyến chạy, bảng biến thiên, tổng tích phân, sơ đồ cây… Chọn mẫu, điền ô, xem thử rồi chèn vào kịch bản</span></div>
+						<div class="vdHTBan" id="vdHTBan" hidden></div>
+					</div>
 					<div class="vdCK" id="vdCKHop">
 						<div class="vdCKDau"><button class="vdNutNho" type="button" id="vdCKMo" aria-expanded="false" aria-controls="vdCKBan">⌨ Phím Casio</button><span class="vdCHGoi">Bấm phím để chèn macro (<code>\shiftk</code>, <code>\calck</code>…) tại con trỏ — dùng được trong dòng <code>casio:</code> và ngay trong chữ của <code>dong:</code>, <code>de:</code>…</span><button class="vdNutNho" type="button" id="vdCKDong">＋ Dòng casio:</button></div>
 						<div class="vdCKBan" id="vdCKBan" hidden></div>
@@ -976,8 +983,12 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 						<div class="vdKhoDs" data-cho="vdKho">
 							<button type="button" data-v="doc"><i class="khoDoc"></i><b>Dọc 9:16</b><span>Reels, TikTok, Shorts</span></button>
 							<button type="button" data-v="ngang"><i class="khoNgang"></i><b>Ngang 16:9</b><span>YouTube, bài giảng</span></button>
+							<button type="button" data-v="bonnam"><i class="khoBonNam"></i><b>Dọc 4:5</b><span>Bảng tin Facebook, Instagram</span></button>
+							<button type="button" data-v="vuong"><i class="khoVuong"></i><b>Vuông 1:1</b><span>Bài đăng, nhóm lớp</span></button>
 						</div>
 						<input type="hidden" id="vdKho" value="doc">
+						<div class="vdMucDau"><b>Độ mượt</b><div class="vdSeg" data-cho="vdFps"><button type="button" data-v="30">30 fps</button><button type="button" data-v="60">60 fps</button></div><input type="hidden" id="vdFps" value="30"></div>
+						<div class="vdMucDau"><b>Chất lượng xuất</b><div class="vdSeg" data-cho="vdChatLuong"><button type="button" data-v="nhe">Nhẹ, dễ gửi</button><button type="button" data-v="chuan">Chuẩn</button><button type="button" data-v="cao">Nét cao</button></div><input type="hidden" id="vdChatLuong" value="chuan"></div>
 					</div>
 					<div class="vdMuc">
 						<b>Chuyển trang <small>(áp dụng cho mọi dấu <code>===</code>; viết <code>=== xoay</code> để chọn riêng từng trang)</small></b>
@@ -1016,7 +1027,12 @@ if (/^(www\.)?k-exam\.io\.vn$/i.test(location.hostname) && !new URLSearchParams(
 					<button class="vt3NutChinh" type="button" id="vdDung"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Dựng & lồng tiếng</button>
 					<button class="vt3Nut" type="button" id="vdXuat" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>Xuất MP4</button>
 				</div>
-				<div class="vdTien" id="vdTien" hidden><i></i></div>
+				<div class="vdXuatPhu">
+						<button class="vdNutNho" type="button" id="vdBia" title="Tải khung hình đang xem thành ảnh PNG">Ảnh bìa</button>
+						<button class="vdNutNho" type="button" id="vdSrt" title="Tải phụ đề rời để đăng kèm lên YouTube, Facebook">Phụ đề .srt</button>
+						<label class="vdCong" id="vdGhiDiaHop" title="Chọn chỗ lưu trước, video ghi dần ra đĩa nên không tốn bộ nhớ — hợp với video dài"><input type="checkbox" id="vdGhiDia"><i aria-hidden="true"></i>Ghi thẳng ra đĩa</label>
+					</div>
+					<div class="vdTien" id="vdTien" hidden><i></i></div>
 				<p class="vdTT" id="vdTT" aria-live="polite"></p>
 				<a class="vt3NutChinh vdTai" id="vdTai" hidden download="video-tdk-math.mp4">Tải video về máy</a>
 			</section>
@@ -2136,7 +2152,7 @@ Lớp: ...</textarea></div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="assets.js?v=20261119"></script>
+<script src="assets.js?v=20261227b"></script>
 <script src="casio.js?v=20261119"></script>
 <script src="kpado.js?v=20261119"></script>
 <script src="core.js?v=20261119"></script>
@@ -2154,7 +2170,11 @@ Lớp: ...</textarea></div>
 <script src="matran.js?v=20261208m"></script>
 <script src="doc-may.js?v=20261225f"></script>
 <script src="doi-ct.js?v=20261225e"></script>
-<script src="app.js?v=20261227a"></script>
+<script src="video-duan.js?v=20261227b"></script>
+<script src="video-hoathinh.js?v=20261227c"></script>
+<script src="video-hoathinh-mau.js?v=20261227c"></script>
+<script src="video-hoathinh-ui.js?v=20261227c"></script>
+<script src="app.js?v=20261227c"></script>
 
 </body>
 </html>
