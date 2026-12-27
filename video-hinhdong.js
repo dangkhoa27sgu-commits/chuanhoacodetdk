@@ -114,7 +114,7 @@
 	}
 	// nội suy bậc ba qua các vị trí đã vẽ (khoảng cách giữa các vị trí không đều)
 	function noiSuy(F, i, s, lay) { // lay(khung, chỉ số khung) → mảng số hoặc null
-		const a = lay(F[i], i), b = lay(F[i + 1], i + 1), h = F[i + 1].u - F[i].u, p = i > 0 ? lay(F[i - 1], i - 1) : null, q = i + 2 < F.length ? lay(F[i + 2], i + 2) : null, h0 = p ? F[i].u - F[i - 1].u : 0, h2 = q ? F[i + 2].u - F[i + 1].u : 0, n = a.length, r = new Float64Array(n), s2 = s * s, s3 = s2 * s, A = 2 * s3 - 3 * s2 + 1, B = s3 - 2 * s2 + s, C = 3 * s2 - 2 * s3, D = s3 - s2;
+		const a = lay(F[i], i), b = lay(F[i + 1], i + 1), h = F[i + 1].u - F[i].u, p = i > 0 && !F[i].gay ? lay(F[i - 1], i - 1) : null, q = i + 2 < F.length && !F[i + 1].gay ? lay(F[i + 2], i + 2) : null, h0 = p ? F[i].u - F[i - 1].u : 0, h2 = q ? F[i + 2].u - F[i + 1].u : 0, n = a.length, r = new Float64Array(n), s2 = s * s, s3 = s2 * s, A = 2 * s3 - 3 * s2 + 1, B = s3 - 2 * s2 + s, C = 3 * s2 - 2 * s3, D = s3 - s2;
 		for (let t = 0; t < n; t++) { const g = (b[t] - a[t]) / h; let ga = g, gb = g; if (p) ga = ((a[t] - p[t]) / h0 * h + g * h0) / (h + h0); if (q) gb = (g * h2 + (q[t] - b[t]) / h2 * h) / (h + h2); if (!p) ga = 2 * g - gb; if (!q) gb = 2 * g - ga; if (!p && !q) ga = gb = g; r[t] = A * a[t] + B * h * ga + C * b[t] + D * h * gb; } return r;
 	}
 	const layMuc = (F, i, x, phia) => { const N = [], g = ghep(F[i], F[i + 1]), a = phia ? g.ba[x] : x, b = phia ? x : g.ab[x]; if (a < 0 || b < 0) return null; N[i] = a; N[i + 1] = b; N[i - 1] = i > 0 ? ghep(F[i - 1], F[i]).ba[a] : -1; N[i + 2] = i + 2 < F.length ? ghep(F[i + 1], F[i + 2]).ab[b] : -1; return (f, j) => N[j] >= 0 ? f.muc[N[j]].v : null; };
@@ -128,28 +128,32 @@
 	function duLieu(ma, C, huy, tienDo) {
 		const kh = ma + "\u0001" + C.khoa; let e = luu.get(kh); if (e) { e.huy.push(huy); e.td.push(tienDo); return e.p; }
 		e = { huy: [huy], td: [tienDo] }; luu.set(kh, e); if (luu.size > 14) luu.delete(luu.keys().next().value);
-		e.p = lamDuLieu(ma, C, () => e.huy.every(f => f && f()), n => e.td.forEach(f => f && f(n))); e.p.catch(() => { if (luu.get(kh) === e) luu.delete(kh); }); return e.p;
+		e.p = (C.lam || lamDuLieu)(ma, C, () => e.huy.every(f => f && f()), n => e.td.forEach(f => f && f(n))); e.p.catch(() => { if (luu.get(kh) === e) luu.delete(kh); }); return e.p;
 	}
-	async function lamDuLieu(ma, C, dung, bao) {
-		const veTikz = cb().veTikz, cuoi = ma.lastIndexOf("\\end{tikzpicture}"); if (cuoi < 0) throw new Error("hinhdong cần mã \\begin{tikzpicture} … \\end{tikzpicture}");
-		let loi = "", dem = 0; const ve1 = async u => { if (dung()) throw new Error(DUNG); const sua = [[cuoi, cuoi, KHUNG + C.dau.map(dauDiem).join("") + "\n"]]; C.chay.forEach(c => sua.push(...c.sua(u))); let s = ma; sua.map((z, i) => [z, i]).sort((a, b) => b[0][0] - a[0][0] || b[1] - a[1]).forEach(([z]) => { s = s.slice(0, z[0]) + z[2] + s.slice(z[1]); });
-			const v = await veTikz(s); bao(++dem); if (v.loi || !v.svg) { loi = loi || String(v.loi || "không vẽ được"); return null; } await napPhong(v.svg); const f = docKhung(v.svg, C.dau.length); f.u = u; return f; };
-		const n0 = C.vong ? 8 : 6, F = []; for (let i = 0; i <= n0; i++) { const f = await ve1(i / n0) || (i === 0 ? await ve1(.02) : i === n0 ? await ve1(.98) : null); if (f) F.push(f); else if (i === 1 && !F.length) break; }
-		if (F.length < 3) throw new Error("hình TikZ lỗi khi cho chạy: " + loi.replace(/\s+/g, " ").slice(0, 140));
+	// vẽ một khung với các chỗ thay thế đã cho; trả null nếu TeX báo lỗi (lời báo ghi vào nhat.loi)
+	async function veKhung(ma, thay, dau, dung, bao, nhat) {
+		const cuoi = ma.lastIndexOf("\\end{tikzpicture}"); if (cuoi < 0) throw new Error("hinhdong cần mã \\begin{tikzpicture} … \\end{tikzpicture}"); if (dung()) throw new Error(DUNG);
+		const sua = [[cuoi, cuoi, KHUNG + dau.map(dauDiem).join("") + "\n"]].concat(thay); let s = ma; sua.map((z, i) => [z, i]).sort((a, b) => b[0][0] - a[0][0] || b[1] - a[1]).forEach(([z]) => { s = s.slice(0, z[0]) + z[2] + s.slice(z[1]); });
+		const v = await cb().veTikz(s); nhat.dem = (nhat.dem || 0) + 1; bao(nhat.dem); if (v.loi || !v.svg) { nhat.loi = nhat.loi || String(v.loi || "không vẽ được"); return null; } await napPhong(v.svg); return docKhung(v.svg, dau.length);
+	}
+	async function lamDuLieu(ma, C, dung, bao) { // C.suaTai, C.moc, C.gay, C.toiDa, C.nhat: chỉ dùng cho hoạt cảnh nhiều vật (video-hoatcanh.js)
+		const nhat = C.nhat || {}, ve1 = async u => { const f = await veKhung(ma, C.suaTai ? C.suaTai(u) : C.chay.flatMap(c => c.sua(u)), C.dau, dung, bao, nhat); if (f) { f.u = u; if (C.gay && C.gay.some(g => Math.abs(g - u) < 1e-9)) f.gay = true; } return f; };
+		const n0 = C.moc ? C.moc.length - 1 : C.vong ? 8 : 6, F = []; for (let i = 0; i <= n0; i++) { const f = await ve1(C.moc ? C.moc[i] : i / n0) || (i === 0 ? await ve1(.02) : i === n0 ? await ve1(.98) : null); if (f) F.push(f); else if (i === 1 && !F.length) break; }
+		if (F.length < 3) throw new Error("hình TikZ lỗi khi cho chạy: " + String(nhat.loi || "").replace(/\s+/g, " ").slice(0, 140));
 		const uoc = new Map(F.slice(0, -1).map(f => [f, Infinity])); // sai số ước lượng của khoảng bắt đầu từ f
-		while (F.length < 60) { let i = -1, mx = .22; F.forEach((f, j) => { if (j + 1 < F.length && uoc.get(f) > mx) { mx = uoc.get(f); i = j; } }); if (i < 0) break; const a = F[i], b = F[i + 1], h = b.u - a.u, g = await ve1((a.u + b.u) / 2); if (!g) { uoc.set(a, 0); continue; }
+		while (F.length < (C.toiDa || 60)) { let i = -1, mx = .22; F.forEach((f, j) => { if (j + 1 < F.length && uoc.get(f) > mx) { mx = uoc.get(f); i = j; } }); if (i < 0) break; const a = F[i], b = F[i + 1], h = b.u - a.u, g = await ve1((a.u + b.u) / 2); if (!g) { uoc.set(a, 0); continue; }
 			const l = lechGiua(F, i, g); let ea, eb; if (l >= 0) ea = eb = l / 8; else { const d = (p, q) => { const x = ghep(p, q).lech; return x === 2 ? (h / 2 > 1 / 90 ? 1e3 * h : 0) : x === 1 ? (h / 2 > 1 / 20 ? 1e3 * h : 0) : 1 + h; }; ea = d(a, g); eb = d(g, b); }
 			F.splice(i + 1, 0, g); uoc.set(a, ea); uoc.set(g, eb); }
 		const hop = RONG(); F.forEach(f => { if (f.hop[0] <= f.hop[2]) noBien(f.hop, hop); }); if (!(hop[0] <= hop[2])) throw new Error("hình không có nét nào để vẽ");
-		return { F, hop: [hop[0] - 1.5, hop[1] - 1.5, hop[2] + 1.5, hop[3] + 1.5], la: Math.max(...F.map(f => f.la)), hong: loi, ten: C.dau };
+		return { F, hop: [hop[0] - 1.5, hop[1] - 1.5, hop[2] + 1.5, hop[3] + 1.5], la: Math.max(...F.map(f => f.la)), hong: nhat.loi || "", ten: C.dau };
 	}
 	const timKhoang = (F, u) => { let a = 0, b = F.length - 2; while (a < b) { const c = (a + b + 1) >> 1; if (F[c].u <= u) a = c; else b = c - 1; } return a; };
-	function viTri(F, u, t) { u = kep(u, F[0].u, F[F.length - 1].u); const i = timKhoang(F, u); if (!F[i].dau[t] || !F[i + 1].dau[t]) return null; return noiSuy(F, i, (u - F[i].u) / (F[i + 1].u - F[i].u), f => f.dau[t] || null); }
+	function viTri(F, u, t) { if (F.D) return F.D.viTri(u, t); u = kep(u, F[0].u, F[F.length - 1].u); const i = timKhoang(F, u); if (!F[i].dau[t] || !F[i + 1].dau[t]) return null; return noiSuy(F, i, (u - F[i].u) / (F[i + 1].u - F[i].u), f => f.dau[t] || null); }
 
 	// ================= vẽ một khung hình =================
 	const noiDuong = (c, lenh, v, j) => { c.beginPath(); for (const L of lenh) { if (L === "M") { c.moveTo(v[j], v[j + 1]); j += 2; } else if (L === "L") { c.lineTo(v[j], v[j + 1]); j += 2; } else if (L === "C") { c.bezierCurveTo(v[j], v[j + 1], v[j + 2], v[j + 3], v[j + 4], v[j + 5]); j += 6; } else if (L === "Q") { c.quadraticCurveTo(v[j], v[j + 1], v[j + 2], v[j + 3]); j += 4; } else c.closePath(); } };
 	function mucTai(D, u) { // các nét ở vị trí u, đã nội suy
-		const F = D.F; u = kep(u, F[0].u, F[F.length - 1].u); const i = timKhoang(F, u), s = (u - F[i].u) / (F[i + 1].u - F[i].u), phia = s >= .5 ? 1 : 0, f = F[i + phia];
+		if (D.mucTai) return D.mucTai(u); const F = D.F; if (D.roi) { const f = F.reduce((a, b) => Math.abs(b.u - u) < Math.abs(a.u - u) ? b : a), r = f.muc.map(o => ({ o, v: o.v })); r.f = f; return r; } u = kep(u, F[0].u, F[F.length - 1].u); const i = timKhoang(F, u), s = (u - F[i].u) / (F[i + 1].u - F[i].u), phia = s >= .5 ? 1 : 0, f = F[i + phia];
 		const r = f.muc.map((o, x) => { const lay = layMuc(F, i, x, phia); return { o, v: lay ? noiSuy(F, i, s, lay) : o.v }; }); r.f = f; return r;
 	}
 	function veHinh(c, D, u, k) { const m = mucTai(D, u); m.forEach(z => veMot(c, z.o, z.v, m.f, k, 1)); } // c: đã đặt gốc và tỉ lệ (đơn vị pt)
@@ -163,7 +167,7 @@
 			c.restore();
 	}
 	async function taoHinhDong(v, o, bao) {
-		const ma = String(v.v || ""), N = docNgoac(v.ts, ma, bao), c = docTS(N.con, z => bao(z.replace(/ — trong ngoặc dùng[\s\S]*$/, " — trong ngoặc dùng: 8 giây, 1.2 (cỡ), giữ 3, @1, M = B..C, M = tròn O, t = 0.1..0.9, vết I, một chiều, 2 lần")));
+		if (K.hoatCanh && K.hoatCanh.coMoi(v.ts)) return K.hoatCanh.tao(v, o, bao); const ma = String(v.v || ""), N = docNgoac(v.ts, ma, bao), c = docTS(N.con, z => bao(z.replace(/ — trong ngoặc dùng[\s\S]*$/, " — trong ngoặc dùng: 8 giây, 1.2 (cỡ), giữ 3, @1, M = B..C, M = tròn O, t = 0.1..0.9, vết I, một chiều, 2 lần")));
 		const ds = [...new Set(N.chay.filter(z => z.diem).map(z => z.ten).concat(N.vet, tenThu(ma, true)))], khoa = String(v.ts || "").split("|").map(z => z.trim()).filter(z => /=/.test(z)).join("|") + "\u0001" + ds.join(",");
 		const D = await duLieu(ma, { chay: N.chay, dau: ds, vong: N.chay.some(z => z.vong), khoa }, o.huy, o.tienDo), F = D.F; if (D.la) bao("hình có " + D.la + " phần tô đặc biệt chưa cho chạy được — đã bỏ qua phần đó"); if (D.hong && F.length < 8) bao("một số vị trí không vẽ được, chuyển động có thể gượng — thử thu hẹp khoảng chạy");
 		const W = D.hop[2] - D.hop[0], H = D.hop[3] - D.hop[1], tl = (v.tile || 1) * c.co, u0 = o.u * tl; let k = Math.min(o.cw * .86 / W, (o.doc ? 760 : 600) * o.u / H, 5.5) * tl; k = Math.min(k, o.cw * .98 / W, o.hMax ? o.hMax / H : Infinity);
@@ -178,5 +182,5 @@
 			N.chay.filter(z => z.diem).forEach(z => { const q = viTri(F, u, ds.indexOf(z.ten)); if (!q) return; const s = .5 + .5 * Math.sin(tau * 5); ctx.save(); ctx.strokeStyle = MAU.vang; ctx.lineWidth = 3 * u0; ctx.globalAlpha *= .9 - .5 * s; ctx.beginPath(); ctx.arc(X(q), Y(q), (11 + 7 * s) * u0, 0, 7); ctx.stroke(); ctx.restore(); });
 			ctx.restore(); } };
 	}
-	Object.assign(K, { taoHinhDong, timChay, phuThuoc, DUNG_HINH: DUNG, _hd: { duLieu, docNgoac, luu, viTri, lechGiua, docKhung, dauDiem, tenThu, themCuoi, mucTai, veMot, noiDuong } });
+	Object.assign(K, { taoHinhDong, timChay, phuThuoc, DUNG_HINH: DUNG, _hd: { duLieu, docNgoac, luu, viTri, lechGiua, docKhung, dauDiem, tenThu, themCuoi, mucTai, veMot, noiDuong, docChay, docSo, so5, veKhung, lamDuLieu, noiSuy, ghep, veHinh, noBien, RONG, docNgoac } });
 })();
